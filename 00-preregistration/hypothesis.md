@@ -78,9 +78,10 @@ A series is included only if it passes **all** of these:
 1. **Public.** Published, so that anyone can obtain the same figures.
 2. **Defined.** It states what it measures. For S, this includes which of the four quantities (section 3.2).
 3. **Dated.** The period the measurement refers to is stated, not just the publication date.
-4. **Consistent.** The same definition is used in at least three yearly periods after L, or a change of definition is documented with a bridging figure.
+4. **Consistent.** The same definition is used for at least four consecutive yearly measurements after L (section 6.4), or a change of definition is documented with a bridging figure.
 5. **Scope.** For S: AI research and development, not software work in general.
-6. **Tagged.** Its source is tagged by independence: [I], [D], [D-B] or [D-A], as in the literature review's Method section.
+6. **Precision (S only).** The series reports the uncertainty of each measurement. This is used in section 6.4.
+7. **Tagged.** Its source is tagged by independence: [I], [D], [D-B] or [D-A], as in the literature review's Method section.
 
 Developer self-reports ([D]) may be included. Results are also reported using only [I] and [D-A] sources where enough exist.
 
@@ -102,7 +103,7 @@ Intervals and qₙ are reported as **descriptive** results only. In the power si
 
 The author has seen historical data. Any analysis of data from before L is **exploratory** and is kept in `04-analysis/exploratory/`. The confirmatory analysis uses only observations that meet **all** of these rules:
 
-1. **Observation date.** The period the measurement refers to begins after L. A capability measurement counts if the model was **released** after L.
+1. **Observation date.** The period the measurement refers to begins after L. A capability measurement counts if the model was **released** after L. So the first S and K measurement refers to a period starting after L. The first window therefore begins about 12 months after L, and five years give four windows.
 2. **Development date.** Models announced or evaluated before L, even if released later, are excluded.
 3. **Publication date.** The figure was first published after L. A later report disclosing measurements of periods before L is excluded.
 4. **Benchmark version.** As in section 3.1, decided before the S data is analysed.
@@ -118,7 +119,7 @@ The author has seen historical data. Any analysis of data from before L is **exp
 For each developer d and each 12-month window w after L:
 
 - **r_{d,w}:** the growth rate of capability in the window. This is the slope of ln C against release date, over the developer's frontier models released in the window. At least three are needed, otherwise the window is dropped.
-- **ΔZ_{d,w}:** the change in Z = ln(1 / (1 − S)) across the window, from the S measurements at its start and end. This needs S measured at consecutive yearly points.
+- **ΔZ_{d,w}:** the change in Z = ln(1 / (1 − S)) across the window, from the S measurements at its start and end. **The S measurement at a window boundary** is the figure for the most recent reporting period, of at most three months, that ends within one month of the boundary. If none exists, the window is dropped.
 - **Δln K_{d,w}:** the change in ln compute across the window.
 
 The regression is
@@ -152,7 +153,7 @@ where r is again the slope of ln C over frontier models in each window, and t_w 
 
 For θ, the **smallest effect of interest (SESOI) is 0.5**.
 - **What it means:** if AI's share rises by 10 percentage points in a year around S = 50% (ΔZ ≈ 0.22), capability growth is faster by at least 0.11 a year in ln C. That is about 7% of the growth rate at a 5-month doubling time.
-- **How it relates to the literature:** under the simulation's calibration (φ ≈ 0.77), it corresponds to λ ≈ 0.12. That is just below the low end (0.15) of Davidson & Houlden's (2025) range for the exponent linking research labour to software progress (median about 0.3). The mapping of their exponent to λ is the author's interpretation.
+- **How it relates to the literature:** θ = λ / (1 − φ) has the same form as the literature's "returns to R&D", r = λ / (1 − φ) (literature review, section 3.2). Forethought's subjective range for its returns parameter is 0.4–3.6, with a median of about 1.2 (section 3.4). A SESOI of 0.5 sits near the bottom of that range. The two are not the same quantity: theirs refers to software efficiency, ours to measured capability, and the two can differ (section 3.6). Under the simulation's calibration (φ ≈ 0.77), θ = 0.5 corresponds to λ ≈ 0.12.
 - **This threshold is a judgement.**
 
 Each test has four possible outcomes. They are mutually exclusive and cover every case:
@@ -161,8 +162,8 @@ Each test has four possible outcomes. They are mutually exclusive and cover ever
 |---|---|
 | **Not identifiable** | The validity check fails (section 6.4), or the regression cannot be estimated |
 | **Supported** | θ > s and lo > 0 |
-| **Contradicted** | hi < s |
-| **Inconclusive** | any other result |
+| **Contradicted** | hi < s, **and** S passes the precision rule (section 6.4) |
+| **Inconclusive** | any other result, including one that would be "contradicted" when S fails the precision rule |
 
 For Q1, the outcomes are "intervals shrinking", "not shrinking" and "inconclusive", by the same rule with s = 0.105.
 
@@ -175,6 +176,10 @@ The confirmatory analysis is run only if:
 - with at least three frontier-model C measurements in each of those windows.
 
 Otherwise, the result for H1 is **"not identifiable with public data"**. An association with S that is not adjusted for compute is reported as exploratory only, because compute is the main alternative explanation.
+
+**Precision rule.** Noise in S biases the estimate of θ towards zero. In simulation this produced false "contradicted" results when S was measured as imprecisely as today's figures ([model](../02-model/README.md), section 5). So:
+- If every included S series reports a measurement uncertainty (standard error) of **at most 1.5 percentage points**, all four outcomes are available.
+- Otherwise, **"contradicted" is not available.** A result that would be "contradicted" is reported as **"inconclusive (S too imprecise to rule out an effect)"**. "Supported" remains available, because the bias points towards zero.
 
 ### 6.5 Timing (no optional stopping)
 
@@ -189,10 +194,11 @@ There is one confirmatory look. A two-look design changed error rates only sligh
 ### 6.6 Expected result
 
 The power simulation ([model](../02-model/README.md), section 5) shows that **measurement quality, more than the number of developers, decides whether this test can succeed.**
-- **At the noise level of today's public figures,** the outcome is "inconclusive" or "not identifiable" in almost every simulated case, even with a strong true effect and ten developers.
-- **With S measured to about ±1 percentage point** and capability measured three times more precisely than today, three developers detect a strong effect about two-thirds of the time, and six to ten developers detect a median-sized one most of the time.
+- **At the noise level of today's public figures,** the outcome is "not identifiable" or "inconclusive" in almost every simulated case, even with a strong true effect and ten developers. Noise in S also biases the estimate towards zero, which is why the precision rule in section 6.4 exists.
 
-**The expected outcome with currently available data is therefore "inconclusive" or "not identifiable".**
+Even with precise measurement of both S and capability, ten developers detect a strong effect only about 60% of the time in five years, and three developers almost never reach a decision.
+
+**The expected outcome with currently available data is therefore "not identifiable" or "inconclusive".**
 
 This is recorded **before** the data, so that:
 - an inconclusive result is not read as evidence against ISH;
@@ -217,7 +223,7 @@ These are reported alongside the primary result. They do not change its outcome.
 ### 7.1 What each H1 outcome means
 
 - **Supported:** at a given rate of compute growth, a faster rise in AI's share of the work is associated with faster capability growth, by at least the smallest effect of interest. This is not proof that the rise in S causes the growth.
-- **Contradicted:** any association is smaller than the smallest effect of interest. This counts against H1 as stated, within the developers and period studied.
+- **Contradicted** (only available if S passes the precision rule): any association is smaller than the smallest effect of interest. This counts against H1 as stated, within the developers and period studied.
 - **Inconclusive:** the data cannot distinguish a meaningful effect from none. This is the expected outcome (section 6.6).
 - **Not identifiable:** the public data needed does not exist. This is a finding about the state of public evidence, not about the hypothesis.
 
@@ -291,3 +297,4 @@ These are reported alongside the primary result. They do not change its outcome.
 | Leave-one-developer-out as control of bias | One robustness check among several | Re-review new finding 15 |
 | No timing | One confirmatory analysis at L + 60 months | Optional stopping |
 | Minimum number of generations "TBD" | Gate: 2 developers × 3 windows; power and required measurement precision reported | Power simulation |
+| — | Precision rule: "contradicted" only if S is measured to ±1.5 points | Simulation: noise in S biases the estimate to zero |

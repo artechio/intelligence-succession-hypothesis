@@ -65,7 +65,7 @@ S_CAP = 0.95
 LEVEL = 0.95
 DT = 1 / 52                           # weekly steps
 YEARS = 5
-NOISE = {"current": (0.3, 0.3), "precise": (0.1, 0.05)}  # (sigma_c, sigma_s)
+NOISE = {"current": (0.3, 0.3), "precise S": (0.3, 0.05), "precise": (0.1, 0.05)}  # (sigma_c, sigma_s)
 
 
 def simulate_developer(rng, lam, sigma_c, sigma_s):
@@ -108,7 +108,9 @@ def simulate_developer(rng, lam, sigma_c, sigma_s):
         k_obs.append(at(ln_k, b) + rng.normal(0, 0.2))
 
     windows = []
-    for w in range(YEARS):
+    # Cutoff rule 1: only measurements of periods after lock count, so the
+    # first admissible S and K point is at year 1; windows run from year 1.
+    for w in range(1, YEARS):
         m = (rel >= w) & (rel < w + 1) & frontier
         slope = np.polyfit(rel[m], measured[m], 1)[0] if m.sum() >= 3 else None
         z0, z1 = math.log(1 / (1 - s_obs[w])), math.log(1 / (1 - s_obs[w + 1]))
@@ -149,6 +151,9 @@ def fit(y, cols, groups):
     return est, est - tq * se, est + tq * se
 
 
+EST = []  # collects primary-test estimates for the bias column
+
+
 def decide(res, sesoi):
     if res is None:
         return "not estimable"
@@ -175,7 +180,10 @@ def analyse(data, look):
         for (t1, s1, _), (t2, s2, _) in zip(iv[:-1], iv[1:]):
             iy.append(-math.log(t2 / t1))
             ix.append(math.log(1 / (1 - s2)) - math.log(1 / (1 - s1)))
-    return (decide(fit(rate[0], [rate[1], rate[2]], rate[3]), SESOI_THETA),
+    primary = fit(rate[0], [rate[1], rate[2]], rate[3])
+    if look == YEARS and primary is not None:
+        EST.append(primary[0])
+    return (decide(primary, SESOI_THETA),
             decide(fit(level[0], [level[1], level[2]], level[3]), SESOI_LAM),
             decide(fit(iy, [ix], [0] * len(iy)), SESOI_LAM))
 
@@ -183,6 +191,7 @@ def analyse(data, look):
 def run(devs, lam, noise, reps=REPS):
     sigma_c, sigma_s = NOISE[noise]
     rng = np.random.default_rng(SEED)
+    EST.clear()
     keys = ["rate_5", "two_looks", "level_5", "interval_5"]
     out = {k: {} for k in keys}
     ratio, doublings = [], []
@@ -195,7 +204,8 @@ def run(devs, lam, noise, reps=REPS):
         seq = r3 if r3 in ("supported", "contradicted") else r5
         for k, v in zip(keys, (r5, seq, l5, i5)):
             out[k][v] = out[k].get(v, 0) + 1
-    return out, float(np.median(ratio)), float(np.median(doublings))
+    mean_est = float(np.mean(EST)) if EST else float("nan")
+    return out, float(np.median(ratio)), float(np.median(doublings)), mean_est
 
 
 def main(path):
@@ -213,8 +223,9 @@ def main(path):
         "confirmatory look at 5 years." % (PHI, MU, S_CAP),
         "",
         "**Noise levels.** *current*: noise 0.3 on ln C per model and 0.3 on logit S (about ±7 percentage points at S = 50%%). "
-        "*precise*: 0.1 on ln C and 0.05 on logit S (about ±1 point). The *precise* level is better than any public "
-        "series available today.",
+        "*precise S*: 0.3 on ln C, 0.05 on logit S (about ±1 point). "
+        "*precise*: 0.1 on ln C and 0.05 on logit S. The precise levels are better than any public series available today. "
+        "S and compute are first measured one year after lock (cutoff rule 1), so five years give four windows.",
         "",
         "**Tests.**",
         "- *Primary (rate form)*: growth rate against the change in Z, SESOI θ = %.1f." % SESOI_THETA,
@@ -229,16 +240,17 @@ def main(path):
         "Each test cell: % supported / contradicted / inconclusive / not estimable. \"Growth ratio\": median ratio of the "
         "true growth rate at 5 years to that at lock. \"Doublings\": median capability doublings in 5 years.",
         "",
-        "| Noise | Developers | true λ | Growth ratio | Doublings | **Primary (rate form), 5 y** | Two looks (rejected) | Level form | Interval (descriptive) |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Noise | Developers | true λ | true θ | mean estimate of θ | Growth ratio | Doublings | **Primary (rate form), 5 y** | Two looks (rejected) | Level form | Interval (descriptive) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
-    for noise in ("current", "precise"):
+    for noise in ("current", "precise S", "precise"):
         for devs in (2, 3, 6, 10):
             for lam in (0.0, 0.15, 0.3, 0.6):
-                out, ratio, dbl = run(devs, lam, noise)
+                out, ratio, dbl, mest = run(devs, lam, noise)
                 cells = [" / ".join("%d" % round(100 * out[k].get(c, 0) / REPS) for c in cats)
                          for k in ("rate_5", "two_looks", "level_5", "interval_5")]
-                lines.append("| %s | %d | %.2f | %.1f | %.0f | %s |" % (noise, devs, lam, ratio, dbl, " | ".join(cells)))
+                lines.append("| %s | %d | %.2f | %.2f | %.2f | %.1f | %.0f | %s |" % (
+                    noise, devs, lam, lam / (1 - PHI), mest, ratio, dbl, " | ".join(cells)))
                 print(lines[-1], flush=True)
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 

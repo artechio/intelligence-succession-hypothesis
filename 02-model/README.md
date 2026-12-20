@@ -159,39 +159,46 @@ The simulation generates data from equation (1) with:
 
 It then applies the pre-registered analysis exactly, including the S ≤ 0.95 cap.
 
-It compares two levels of measurement noise:
+It also applies cutoff rule 1: S and compute are first measured one year after lock, so five years give four yearly windows. It compares three levels of measurement noise:
 
 | Noise level | Noise on ln C per model | Noise on S | Comment |
 |---|---|---|---|
 | **current** | 0.3 | 0.3 on the logit, about ±7 percentage points at S = 50% | Roughly today's public figures |
-| **precise** | 0.1 | 0.05 on the logit, about ±1 point | Better than any public series available today |
+| **precise S** | 0.3 | 0.05 on the logit, about ±1 point | S measured far better than today; capability as today |
+| **precise** | 0.1 | 0.05 on the logit | Both better than any public series available today |
 
 ### Main results
 
-Percentage of runs reaching **"supported"**, five years after lock. λ values are the low end, median and high end of Davidson & Houlden's (2025) range for the exponent linking research labour to software progress. *(The mapping of their exponent to λ here is the author's interpretation.)*
+Percentage of runs reaching **"supported"**, five years after lock. λ values are the low end, median and high end of Davidson & Houlden's (2025) range for the exponent linking research labour to software progress. *(Mapping their exponent to λ here is the author's interpretation.)* The corresponding θ values are 0.64, 1.28 and 2.56.
 
 | Noise | Developers | λ = 0 (no effect) | λ = 0.15 | λ = 0.3 | λ = 0.6 |
 |---|---|---|---|---|---|
-| current | 2 | 0 | 1 | 2 | 2 |
-| current | 3 | 2 | 2 | 4 | 5 |
-| current | 10 | 3 | 4 | 6 | 7 |
-| precise | 2 | 3 | 6 | 15 | 29 |
-| precise | 3 | 3 | 12 | 34 | 65 |
-| precise | 6 | 4 | 28 | 71 | 98 |
-| precise | 10 | 4 | 44 | 93 | 100 |
+| current | 3 | 0 | 0 | 0 | 2 |
+| current | 10 | 2 | 3 | 2 | 3 |
+| precise S | 3 | 0 | 1 | 1 | 3 |
+| precise S | 10 | 2 | 5 | 8 | 17 |
+| precise | 3 | 1 | 2 | 6 | 9 |
+| precise | 6 | 3 | 7 | 17 | 37 |
+| precise | 10 | 3 | 11 | 33 | 61 |
 
-*The full table, including "contradicted", "inconclusive" and "not estimable", is in [`power_results.md`](power_results.md).*
+*The full table, including "contradicted", "inconclusive", "not estimable" and the mean estimate of θ, is in [`power_results.md`](power_results.md).*
 
 **Findings**
 
-1. **Measurement quality is the binding constraint.** At today's noise levels, the test is inconclusive almost regardless of the true effect or the number of developers. With precise measurement of S and C, three developers suffice to detect a strong effect most of the time, and six to ten detect a median-sized one.
-2. **The false "supported" rate is 0–4%** with no effect. The upper end is somewhat above the nominal 2.5% one-sided rate of a 95% interval. Simulation error is about ±1 point, so this is a sign that the intervals are slightly too narrow (likely because of measurement error in S and the small number of windows). The analysis script must check this calibration before lock.
-3. **A test on the level of S fails** under diminishing returns, even with precise data (at most 25% "supported" at λ = 0.6 with ten developers). This is why the primary test uses the rate of rise.
-4. **The interval test does not work as a test of S.** It reaches "supported" about equally rarely at every effect size. The simulation does not isolate why. Candidate causes are irregular release timing, noise in capability measurements, and noise in the differenced S. Intervals are reported descriptively only.
-5. **A two-look design** (3 years, then 5 if inconclusive) changed the error rates only slightly in this simulation. The pre-registration uses a single analysis anyway, which is simpler and leaves no room for optional stopping.
-6. **With 2–3 developers, many runs are "not estimable"** (24–66% for two developers), because windows drop out when they have fewer than three frontier models.
+1. **The test is weak under every realistic scenario.** Even with both S and capability measured far more precisely than today, ten developers detect a strong effect only about 60% of the time in five years. Three developers almost never reach a decision.
+2. **Noise in S biases the estimate towards zero.** At today's noise level, the mean estimate is close to 0 whatever the true θ (for example 0.02 when the true θ is 2.56, with ten developers). This creates **false "contradicted" results**: 10–12% with ten developers when the true effect is above the smallest effect of interest. With S measured to about ±1 point, the estimate is roughly unbiased and false "contradicted" results fall to 0–2%. The pre-registration therefore does not allow "contradicted" unless S is measured precisely enough (pre-registration, section 6.4).
+3. **The false "supported" rate is 0–3%** with no effect, consistent with the nominal 2.5% one-sided rate given simulation error of about ±1 point.
+4. **Many runs are "not estimable"** with 2–3 developers (44–96%), because years with fewer than three frontier models drop out.
+5. **A test on the level of S fails** under diminishing returns, even with precise data. This is why the primary test uses the rate of rise.
+6. **The interval test does not work as a test of S.** It reaches "supported" about equally rarely at every effect size. The simulation does not isolate why. Intervals are reported descriptively only.
+7. **A two-look design** (3 years, then 5 if inconclusive) changed error rates only slightly. The pre-registration uses a single analysis anyway.
 
-**Consequence:** with the public data available today, the expected outcome is **"inconclusive" or "not identifiable"**. This is stated before any data is collected. The test becomes informative only if AI's share of AI R&D is measured much more precisely, and consistently over several years, than any public figure today. This sets a concrete target for the open framework: define an S measurement that developers or independent auditors can publish to that standard.
+**Consequence.** With the public data available today, the expected outcome is **"not identifiable" or "inconclusive"**. This is stated before any data is collected. A decisive test would need all three of these:
+- S measured to about ±1 percentage point, with that uncertainty reported;
+- capability measured more precisely than today's benchmarks allow;
+- around ten developers.
+
+**What this means for the project.** As a test, this design is unlikely to settle H1 within five years. Its value is to define precisely what data would settle it, and to be ready if that data appears. This is a finding about the hypothesis's testability, and the observer may want to weigh it when deciding whether to lock.
 
 **What the simulation leaves out**, so the real figures will be worse:
 - missing years;
