@@ -12,7 +12,8 @@ Empty templates for every file are in [`templates/`](templates/). **No data is c
 
 | Step | Who | What |
 |---|---|---|
-| At lock | Author | Fill `raw/study.json` (the lock date L) and `raw/developers.csv` (the developer list at L, section 4 below). Commit both with the lock. |
+| At lock | Author | Fill `raw/study.json` (the lock date L) and `raw/developers.csv` (the developer list at L, section 4 below). Run `scripts/calibrate_secondary.py` on the models measured on both series before L; it writes the ECI conversion k into `study.json`. Commit all with the lock. |
+| Monthly from lock | Author | Save a dated snapshot of Epoch's published ECI data in `raw/eci_snapshots/` (file name `eci-YYYY-MM-DD.csv`, as downloaded, never edited). |
 | L + 12 to L + 66 months | Author | Enter records in the raw files as figures are published. Record every source; fill the validity-check form (`series.csv`) for each S, K and H series. Never edit a record after entry: a corrected figure is a **new record** with its own publication date. |
 | L + 66 months | Author | Run `python 03-data/scripts/prepare.py --freeze`. This writes `processed/` and `processed/MANIFEST.json` (SHA-256 of every raw and processed file). Commit; the critic reviews the inclusion log and the linking decisions (section 5.3). |
 | After the review | Author | Run `python 04-analysis/confirmatory.py`, unchanged. It refuses to run if any file differs from the manifest. |
@@ -34,6 +35,8 @@ Dates are ISO 8601 (`YYYY-MM-DD`). Numbers use a decimal point. Empty means miss
 | Field | Meaning |
 |---|---|
 | `lock_date` | L, the date the tag `prereg-v1` is created. Boundaries are L + 12, 24, 36, 48 and 60 calendar months (if that day does not exist, the last day of the month). |
+| `secondary_points_per_doubling` | k, ECI points per doubling of the primary series, written by `calibrate_secondary.py` at lock. Absent if the calibration failed: the ECI is then used for Q1 only |
+| `secondary_calibration` | The fit behind k (number of models, a, k, R², decision, date) |
 
 ### 2.2 `developers.csv`: the developer list (section 5.2)
 
@@ -54,18 +57,21 @@ Records for an organisation not in this list are excluded and logged.
 | Column | Meaning |
 |---|---|
 | `record_id` | Unique id |
-| `series` | `primary` (METR 50% time horizon) or `secondary` (the series named at lock) |
+| `series` | `primary` (METR 50% time horizon) or `secondary` (Epoch Capabilities Index) |
 | `developer_id` | Developer of the model |
 | `model_id` | Stable id of the model; the same model on several suite versions has the same id |
 | `model_name` | As published |
 | `release_date` | Public release of the model |
 | `announced_date` | First public announcement, if before release |
 | `first_evaluated_date` | Earliest published evaluation of the model, if known |
-| `suite_version` | Version of the benchmark suite |
-| `horizon_minutes` | The value C (for the primary series, minutes) |
+| `suite_version` | Version of the benchmark suite. For the ECI: the method version, named by the date of its changelog entry |
+| `horizon_minutes` | Primary series: the 50% time horizon in minutes |
+| `index_value` | Secondary series: the ECI value (general index) |
 | `ci_low_minutes`, `ci_high_minutes` | Published interval, recorded but not used |
-| `published_date` | Date this figure was first published |
-| `source_url`, `notes` | |
+| `published_date` | Date this figure was first published. For the ECI: the date of the snapshot it was copied from |
+| `source_url`, `notes` | For the ECI: the snapshot file name |
+
+**ECI records** are copied from each snapshot. A model whose value changes between snapshots gets a new record with the later snapshot's date (one record per model and value change).
 
 **Models from before L are entered too.** They do not enter the analysis, but they count for the frontier rule: a model is a frontier model if its C is at least the highest C of any earlier model of the same developer in the same segment. The same holds for models excluded by rules 5.1.2 and 5.1.3.
 

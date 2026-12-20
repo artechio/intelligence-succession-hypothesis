@@ -62,6 +62,6 @@ Revising the simulation as the critique asked found two further problems, one of
 
 - The S paths, noise levels and calibration remain judgements; no existing S series could calibrate them.
 - Plateaus, declines, missing years, selective disclosure, benchmark changes and heterogeneous human input are not simulated.
-- The secondary capability series is still not named.
+- The secondary capability series was named after this response was first drafted: the Epoch Capabilities Index, converted to the primary series' units by a constant fixed at lock (pre-registration, section 3.1).
 - The data schema and analysis script were written after this response was first drafted ([`03-data/SCHEMA.md`](../03-data/SCHEMA.md), [`04-analysis/confirmatory.py`](../04-analysis/confirmatory.py)). The script matches the simulation's procedure in every one of 900 simulated replications. Several interpretations of the pre-registration they make are listed for the critic (SCHEMA.md, section 5).
 - **The H1 threshold** is not lowered, although with window fixed effects it corresponds to λ ≈ 0.70. The observer directed that it be kept at 0.5; the author agrees, since lowering it after seeing low power would itself be a flexible analysis choice.

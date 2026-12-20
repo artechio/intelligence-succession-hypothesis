@@ -386,7 +386,12 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
                          ("7_secondary_series", dict(series="secondary")),
                          ("9_revised_figures", dict(vintage="latest"))):
             alt = prep.prepare(data_dir, raw=raw, **kw)
-            sens[name] = dict(h1=run_h1(alt["capability"], alt["boundaries"])[0])
+            if name.startswith("7") and not alt["options"]["secondary_calibrated"]:
+                sens[name] = dict(h1=dict(outcome="not used", estimate=None,
+                                          reason="ECI conversion not calibrated at lock; "
+                                                 "Q1 only (its estimand does not depend on the scale)"))
+            else:
+                sens[name] = dict(h1=run_h1(alt["capability"], alt["boundaries"])[0])
             if name.startswith(("7", "9")):
                 sens[name]["q1"] = run_q1(alt["capability"])
     sens["8_lagged_dZ"] = run_h1(cap, bnd, lagged=True)[0]

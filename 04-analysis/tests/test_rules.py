@@ -210,7 +210,9 @@ def test_analysis_gates_and_sensitivity():
             day = LOCK + timedelta(days=15 + 76 * j)
             lnc += 0.3 + rng.normal(0, 0.05)
             add_model(raw, dev, "m%d" % j, day, math.exp(lnc))
-            add_model(raw, dev, "m%d" % j, day, math.exp(lnc + 0.1), series="secondary")
+            add_model(raw, dev, "m%d" % j, day, "", series="secondary",          # ECI, 5 points a doubling
+                      index_value=130 + 5 * lnc / math.log(2))
+    raw["study"]["secondary_points_per_doubling"] = 5.0
     p = prep.prepare(None, raw=raw)
     cap, bnd = p["capability"], p["boundaries"]
     res = conf.analyse(cap, bnd, raw=raw)
@@ -233,8 +235,14 @@ def test_analysis_gates_and_sensitivity():
     # 6: only A has [I] S data (gate fails); A, B and C are [I] or [D-A]
     assert s["6a_independent_only"]["h1"]["outcome"] == conf.NOT_ID
     assert s["6b_independent_and_D-A"]["h1"]["estimate"] is not None
-    # 7: the secondary series is the primary shifted by a constant, so beta is unchanged
+    # 7: the converted ECI is the primary shifted by a constant, so beta and A are unchanged
     assert abs(s["7_secondary_series"]["h1"]["estimate"] - h1["estimate"]) < 1e-9
+    assert abs(s["7_secondary_series"]["q1"]["estimate"] - res["q1"]["estimate"]) < 1e-9
+    # without the conversion, H1 is not run on the ECI, and Q1 is unchanged by the scale
+    del raw["study"]["secondary_points_per_doubling"]
+    unc = conf.analyse(cap, bnd, raw=raw)["sensitivity"]["7_secondary_series"]
+    assert unc["h1"]["outcome"] == "not used"
+    assert abs(unc["q1"]["estimate"] - res["q1"]["estimate"]) < 1e-9
     # 8: window 1 has no lag
     assert s["8_lagged_dZ"]["estimate"] is not None and s["8_lagged_dZ"]["n_windows"] < h1["n_windows"]
     # 9: no revisions in the data, so the same result
@@ -269,6 +277,19 @@ def test_decide():
     assert conf.decide(0.2, 0.0, 0.45, 0.5, contra=0.4) == "inconclusive"
     assert conf.decide(0.2, 0.1, 0.35, 0.5, contra=0.4) == "contradicted"
     assert conf.decide(0.5, 0.1, 0.9, 0.5) == "inconclusive: positive, size unresolved"
+
+
+
+def test_calibrate_secondary():
+    sys.path.insert(0, str(ROOT / "03-data" / "scripts"))
+    import calibrate_secondary as cal
+    rng = np.random.default_rng(1)
+    h = np.exp(rng.uniform(0, 8, 20))
+    eci = 120 + 6 * np.log2(h) + rng.normal(0, 1, 20)
+    res, ok, _ = cal.fit(eci, h)
+    assert ok and abs(res["k"] - 6) < 0.5 and res["r2"] > 0.9
+    assert not cal.fit(eci[:9], h[:9])[1]                                    # too few models
+    assert not cal.fit(rng.normal(130, 10, 20), h)[1]                         # no relation
 
 
 if __name__ == "__main__":

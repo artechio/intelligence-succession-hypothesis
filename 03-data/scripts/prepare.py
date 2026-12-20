@@ -51,7 +51,7 @@ COLUMNS = {
                    "basis_source_url", "notes"],
     "capability": ["record_id", "series", "developer_id", "model_id", "model_name",
                    "release_date", "announced_date", "first_evaluated_date", "suite_version",
-                   "horizon_minutes", "ci_low_minutes", "ci_high_minutes", "published_date",
+                   "horizon_minutes", "index_value", "ci_low_minutes", "ci_high_minutes", "published_date",
                    "source_url", "notes"],
     "suite_versions": ["series", "suite_version", "order", "notes"],
     "series": ["series_id", "quantity", "developer_id", "publisher", "source_tag",
@@ -191,6 +191,30 @@ def check_unique(rows, col, fname):
         seen.add(r[col])
 
 
+def capability_ln(r, series, study):
+    """ln C for a record. Primary: ln of the 50% time horizon in minutes.
+    Secondary (Epoch Capabilities Index, a linear scale that tracks ln C):
+    ln C = ECI * ln 2 / k, with k ECI points per doubling of the primary series,
+    fixed at lock (03-data/scripts/calibrate_secondary.py). Without k the ECI is
+    used as it is ("uncalibrated"), which only Q1 may use (its estimand is
+    unchanged by rescaling)."""
+    rid = r["record_id"]
+    if series == "primary":
+        if not r["horizon_minutes"]:
+            return None
+        v = num(r["horizon_minutes"], "horizon_minutes " + rid)
+        if not 0 < v < math.inf:
+            raise SchemaError("capability.csv %s: horizon must be positive and finite" % rid)
+        return math.log(v)
+    if not r["index_value"]:
+        return None
+    v = num(r["index_value"], "index_value " + rid)
+    if not math.isfinite(v):
+        raise SchemaError("capability.csv %s: index value must be finite" % rid)
+    k = study.get("secondary_points_per_doubling")
+    return v * math.log(2) / float(k) if k else v
+
+
 def prepare_capability(raw, lock, B, roots, series, vintage, log):
     check_unique(raw["capability"], "record_id", "capability.csv")
     for r in raw["capability"]:
@@ -205,13 +229,12 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
             log.append(dict(file="capability.csv", record_id=rid, decision="exclude",
                             rule="5.2", reason="developer not in developer list"))
             continue
-        if not r["release_date"] or not r["published_date"] or not r["horizon_minutes"]:
+        ln_c = capability_ln(r, series, raw["study"])
+        if not r["release_date"] or not r["published_date"] or ln_c is None:
             log.append(dict(file="capability.csv", record_id=rid, decision="exclude",
                             rule="3.4", reason="release date, publication date or value missing"))
             continue
-        v = num(r["horizon_minutes"], "horizon_minutes " + rid)
-        if not 0 < v < math.inf:
-            raise SchemaError("capability.csv %s: horizon must be positive and finite" % rid)
+        r = dict(r, _ln_c=ln_c)
         key = (roots[r["developer_id"]], r["model_id"], r["suite_version"])
         groups.setdefault(key, []).append(r)
     figures = {}
@@ -223,7 +246,7 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
                 log.append(dict(file="capability.csv", record_id=r["record_id"],
                                 decision="exclude", rule="5.1.5",
                                 reason="not the %s-published figure" % vintage))
-        figures[key] = dict(ln_c=math.log(float(chosen["horizon_minutes"])),
+        figures[key] = dict(ln_c=chosen["_ln_c"],
                             release=parse_date(chosen["release_date"]),
                             announced=parse_date(chosen["announced_date"]),
                             evaluated=parse_date(chosen["first_evaluated_date"]),
@@ -488,7 +511,8 @@ def prepare(data_dir, series="primary", vintage="first", tags_allowed=tuple(TAGS
     cap, linking = prepare_capability(raw, lock, B, roots, series, vintage, log)
     bnd = prepare_measurements(raw, lock, B, roots, vintage, set(tags_allowed), log)
     return dict(lock_date=lock.isoformat(), boundaries_dates=[b.isoformat() for b in B],
-                options=dict(series=series, vintage=vintage, tags_allowed=list(tags_allowed)),
+                options=dict(series=series, vintage=vintage, tags_allowed=list(tags_allowed),
+                             secondary_calibrated=bool(raw["study"].get("secondary_points_per_doubling"))),
                 capability=cap, boundaries=bnd, linking=linking, log=log)
 
 
