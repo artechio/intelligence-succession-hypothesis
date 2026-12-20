@@ -33,8 +33,10 @@ Estimands (defined on TRUE quantities, so that estimator bias can be reported):
 
     beta     H1. Population coefficient on dZ in the regression of the true
              window growth rate (ln C at the window's end minus at its start)
-             on the true dZ and dlnK with developer fixed effects, over
-             windows with true S <= 0.95 at both ends.
+             on the true dZ and dlnK with developer fixed effects and
+             industry-by-window fixed effects, over windows with true
+             S <= 0.95 at both ends. (Each replication is one industry, so in
+             the sample this is window fixed effects.)
     A        Q1. Mean over developers of the relative acceleration 2c_d / b_d
              from the fit ln C = a_d + b_d * tau + c_d * tau^2 to true ln C over
              the five years (tau = t - 2.5).
@@ -47,12 +49,15 @@ Registered procedure (pre-registration section 6):
         frontier models and measured S <= 0.95 at both ends. A developer
         qualifies with >= 3 eligible windows; only qualifying developers are
         used; >= 2 must qualify (gate). OLS of r on dZ and dlnK with developer
-        fixed effects, 95 % t-interval. Reliability of dZ (from reported
+        and window fixed effects, 95 % t-interval. Reliability of dZ (from reported
         standard errors, within developers, net of dlnK) must be >= 0.8.
     Q1  all frontier models released in (0, 5]; developer qualifies with >= 6
         and a positive fitted slope; >= 2 must qualify. Quadratic fit for each
         developer; A = mean of 2c_d / b_d; 95 % t-interval across developers
         (D - 1 degrees of freedom).
+    The window fixed effects absorb industry-wide shocks common to all
+    developers in a year (added after v0.4's first run showed 4.1 % false
+    "supported" at the threshold under such shocks).
     Decision (both): not identifiable (gate, reliability, or not estimable);
         supported if lower bound > SESOI; contradicted if upper bound < SESOI
         (for H1: upper bound < R * SESOI, allowing for the attenuation that
@@ -214,11 +219,34 @@ def fe_coef(y, X, g):
     return np.linalg.lstsq(Xd, yd, rcond=None)[0]
 
 
+def fe2_coef(y, X, g1, g2, iters=200, tol=1e-12):
+    """OLS coefficients of y on X with two sets of fixed effects (g1, g2),
+    by alternating within transformations (balanced or nearly balanced panel)."""
+    Z = np.column_stack([y, X])
+    _, i1 = np.unique(g1, return_inverse=True)
+    _, i2 = np.unique(g2, return_inverse=True)
+    n1, n2 = i1.max() + 1, i2.max() + 1
+    c1 = np.bincount(i1, minlength=n1)[:, None]
+    c2 = np.bincount(i2, minlength=n2)[:, None]
+    for _ in range(iters):
+        prev = Z.copy()
+        m1 = np.zeros((n1, Z.shape[1]))
+        np.add.at(m1, i1, Z)
+        Z = Z - (m1 / c1)[i1]
+        m2 = np.zeros((n2, Z.shape[1]))
+        np.add.at(m2, i2, Z)
+        Z = Z - (m2 / c2)[i2]
+        if np.max(np.abs(Z - prev)) < tol:
+            break
+    return np.linalg.lstsq(Z[:, 1:], Z[:, 0], rcond=None)[0]
+
+
 def true_estimands(lam, variant=None, seed=1, pop=POP):
     rng = np.random.default_rng(seed)
     groups = pop // 10 if variant == "industry shocks" else 1
     sim = simulate(rng, pop, lam, variant, groups=groups)
-    ys, dzs, dks, gs = [], [], [], []
+    ys, dzs, dks, gs, ts = [], [], [], [], []
+    industry = np.repeat(np.arange(groups), pop // groups)
     for w in range(1, YEARS):
         s0, s1 = boundary(sim["s"], w), boundary(sim["s"], w + 1)
         ok = (s0 <= S_CAP) & (s1 <= S_CAP)
@@ -226,9 +254,13 @@ def true_estimands(lam, variant=None, seed=1, pop=POP):
         dzs.append(boundary(sim["z"], w + 1) - boundary(sim["z"], w))
         dks.append(boundary(sim["ln_k"], w + 1) - boundary(sim["ln_k"], w))
         gs.append(np.arange(pop))
-    y, dz, dk, g = (np.concatenate(a) for a in (ys, dzs, dks, gs))
+        ts.append(industry * YEARS + w)                    # industry-by-window cell
+    y, dz, dk, g, tcell = (np.concatenate(a) for a in (ys, dzs, dks, gs, ts))
     keep = ~np.isnan(y)
-    beta = fe_coef(y[keep], np.column_stack([dz[keep], dk[keep]]), g[keep])[0]
+    # beta: developer and industry-by-window fixed effects (the registered
+    # regression has developer and window fixed effects; each replication is
+    # one industry)
+    beta = fe2_coef(y[keep], np.column_stack([dz[keep], dk[keep]]), g[keep], tcell[keep])[0]
     # Q1: mean over developers of the relative acceleration of true ln C, weekly
     tau = sim["t"][1:] - 2.5
     lc = sim["ln_c"][:, 1:]
@@ -239,7 +271,7 @@ def true_estimands(lam, variant=None, seed=1, pop=POP):
     return float(beta), float(a_q1), float(capped)
 
 
-def solve_lam(target, which, lo=0.2, hi=0.9, iters=11, variant=None):
+def solve_lam(target, which, lo=0.2, hi=1.6, iters=12, variant=None):
     """Find lam whose true estimand equals target (bisection; monotone in lam)."""
     for _ in range(iters):
         mid = (lo + hi) / 2
@@ -289,6 +321,9 @@ def analyse_h1(sim, obs, rows):
     D = len(qual)
     n = len(y)
     dummies = (g[:, None] == qual[None, :]).astype(float)
+    wins = np.unique(wi)
+    ydum = (wi[:, None] == wins[None, 1:]).astype(float)   # window fixed effects
+    dummies = np.column_stack([dummies, ydum])
     # reliability of dZ, within developers and net of dlnK. The error covariance
     # of dZ is tridiagonal: consecutive windows of a developer share a boundary
     # measurement, so their errors are negatively correlated.
@@ -450,7 +485,7 @@ def main(path):
         "| Test | Scenario | Noise | Developers | λ | true value | % supported (false) | % contradicted (false) | % inconclusive | % not identifiable |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    lam_bs = solve_lam(SESOI_BETA, "beta", lo=0.0, hi=0.4, variant="industry shocks")
+    lam_bs = solve_lam(SESOI_BETA, "beta", variant="industry shocks")
     beta_bs = true_estimands(lam_bs, "industry shocks")[0]
     for variant, lam, bt, noise, devs in ((None, lam_b, truth[lam_b][0], "precise", 3),
                                           (None, lam_b, truth[lam_b][0], "precise", 10),
