@@ -1,4 +1,4 @@
-"""Unit tests for the data rules (pre-registration v0.5 sections 3.1, 3.4, 4,
+"""Unit tests for the data rules (pre-registration v0.6 sections 3.1, 3.4, 4,
 5.1, 5.2) and for parts of the analysis the simulation does not exercise
 (same-day releases, exact boundary dates, rank deficiency, the Q1 gate,
 entrants, sensitivity analyses, generations), several with hand-computed values.
@@ -12,6 +12,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "03-data" / "scripts"))
@@ -242,15 +243,47 @@ def test_segment_intercepts_by_hand():
     assert abs(conf.seg_slope(pts) - 2.0) < 1e-12
     assert conf.seg_slope(pts[:3]) is None                      # 3 models, 2 versions: no residual df
     assert abs(conf.seg_slope(pts[:3] + [(1.2, 1.2, "1")]) - 2.0) < 1e-12
-    # Q1 fit: exact quadratic ln C = 1 + 0.5 tau + 0.1 tau^2, with a jump of 7 at a
-    # version change, gives 2c/b = 0.4 exactly
-    taus = np.linspace(-2.4, 2.4, 9)
-    pts = [(t + 2.5, 1 + 0.5 * t + 0.1 * t * t + (7 if t > 0 else 0), "2" if t > 0 else "1") for t in taus]
-    a, b = conf.q1_fit(pts)
-    assert abs(a - 0.4) < 1e-9 and abs(b - 0.5) < 1e-9
-    assert conf.q1_fit(pts[:5]) == (None, None)                 # fewer than 6 models
+    # Q1 fit (v0.6): exact ln C = a_v + s_v (exp(g tau) - 1) / g with g = 0.3123,
+    # and a new version at tau = 0 that adds 7 and stretches changes by 1.4:
+    # the fit with a scale per version recovers g; the equal-scale fit does not
+    g0 = 0.3123
+    h = lambda t: math.expm1(g0 * t) / g0
+    taus = np.linspace(-2.4, 2.4, 13)
+    pts = [(t + 2.5, (7 + 1.4 * h(t)) if t > 0 else 1 + h(t), "2" if t > 0 else "1") for t in taus]
+    g, why = conf.q1_fit(pts)
+    assert why == "" and abs(g - g0) < 1e-3
+    g_eq, _ = conf.q1_fit(pts, equal_scale=True)
+    assert g_eq is None or abs(g_eq - g0) > 0.02
+    same = [(t + 2.5, (7 + h(t)) if t > 0 else 1 + h(t), "2" if t > 0 else "1") for t in taus]
+    assert abs(conf.q1_fit(same, equal_scale=True)[0] - g0) < 1e-3     # equal scale: both recover g
+    assert abs(conf.q1_fit(same)[0] - g0) < 1e-3
+    assert conf.q1_fit(pts[:5]) == (None, "fewer than 6 frontier models")
     neg = [(t, -y, v) for t, y, v in pts]
-    assert conf.q1_fit(neg)[0] is None and conf.q1_fit(neg)[1] < 0   # slope not positive
+    assert conf.q1_fit(neg) == (None, "a fitted version scale not positive")
+    # every version with two release dates: curvature not identified within any version
+    pairs = [(0.5, 1.0, "1"), (0.9, 1.3, "1"), (1.5, 2.0, "2"), (1.9, 2.4, "2"), (2.5, 3.0, "3"),
+             (2.9, 3.5, "3"), (3.5, 4.0, "4"), (3.9, 4.6, "4"), (4.5, 5.0, "5"), (4.9, 5.7, "5")]
+    assert conf.q1_fit(pairs)[0] is None
+
+
+def test_h1_interval_by_hand():
+    # intercept only (p = 1): coefficient = mean; residual e_i = y_i - mean
+    y = np.array([1.0, 2.0, 4.0, 3.0, 7.0, 5.0, 6.0, 8.0])
+    cl = np.array(["A", "A", "B", "B", "C", "C", "D", "D"])
+    M = np.ones((8, 1))
+    coef, half, info = conf.wider_interval(M, y, cl)
+    e = y - y.mean()
+    n, G = 8, 4
+    se_classical = math.sqrt(e @ e / (n - 1) / n)
+    sums = np.array([e[cl == c].sum() for c in "ABCD"])
+    se_clustered = math.sqrt(G / (G - 1) * (n - 1) / (n - 1) * (sums @ sums) / n ** 2)
+    assert abs(info[1][0] - se_classical) < 1e-12 and abs(info[2][0] - se_clustered) < 1e-12
+    want = max(stats.t.ppf(0.975, n - 1) * se_classical, stats.t.ppf(0.975, G - 1) * se_clustered)
+    assert abs(half[0] - want) < 1e-12 and abs(coef[0] - y.mean()) < 1e-12
+    # one observation per cluster: the clustered SE equals the classical one, so
+    # with the same degrees of freedom the two intervals coincide
+    coef, half, info = conf.wider_interval(M, y, np.arange(8))
+    assert abs(info[1][0] - info[2][0]) < 1e-12
 
 
 def test_rank_deficiency():
@@ -387,6 +420,14 @@ def test_calibrate_secondary():
     assert ok and abs(res["k"] - 6) < 0.5 and res["r2"] > 0.9
     assert not cal.fit(eci[:9], h[:9])[1]                                    # too few models
     assert not cal.fit(rng.normal(130, 10, 20), h)[1]                         # no relation
+    # stability fits (descriptive): developer A has k = 6 throughout; B only 4 models
+    rows = [dict(model_id="m%02d" % i, developer_id="A" if i < 16 else "B",
+                 release_date="2026-%02d-01" % (1 + i % 12) if i < 10 else "2027-%02d-01" % (1 + i % 12),
+                 eci=str(120 + 6 * math.log2(h[i])), horizon_minutes=str(h[i])) for i in range(20)]
+    st = cal.stability(rows)
+    assert abs(st["by_developer"]["A"]["k"] - 6) < 1e-9 and "B" not in st["by_developer"]
+    assert st["by_half"]["earlier"]["n_models"] == 10 and abs(st["by_half"]["later"]["k"] - 6) < 1e-9
+    assert "note" in cal.stability([dict(model_id="x", eci="1", horizon_minutes="2")])
 
 
 

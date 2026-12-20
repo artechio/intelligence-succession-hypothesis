@@ -15,8 +15,11 @@ procedure". This test:
    within 1e-8.
 
 Scenarios include suite turnover (unlinked versions with their own offsets and
-scales), so the intercept-per-version slopes and fits, the per-version frontier
-rule and the gate of three developers are exercised.
+scales, including frequent versions with a wide scale range), so the
+intercept-per-version slopes, the Q1 fit with an intercept and a scale per
+version, the per-version frontier rule, the H1 interval (the wider of the
+classical and the developer-clustered one) and the gate of three developers
+are exercised.
 
 It also runs the full file-based route once (CSV files, freeze, manifest check,
 command-line analysis) and checks it matches the in-memory route.
@@ -57,6 +60,8 @@ SCENARIOS = [                    # (noise, developers, lambda, scenario options,
     ("today", 3, 0.0, {"variant": "reverse"}, 150),   # reverse only with lambda = 0, as in the simulation
     ("today", 4, 0.6, {"s_mult": 3.0, "k_sigma": 0.4}, 150),
     ("today", 3, 0.3, {"turnover": "scale"}, 150),    # few developers: Q1 gate failures
+    ("today", 10, 0.9, {"turnover": "scale", "scale": (0.7, 1.3), "gap": (0.5, 1)}, 100),   # v0.6
+    ("precise", 20, 0.668, {"turnover": "scale", "variant": "industry shocks"}, 60),       # v0.6
 ]
 
 

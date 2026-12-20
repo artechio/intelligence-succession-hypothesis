@@ -1,12 +1,13 @@
-"""The registered confirmatory analysis (pre-registration v0.5, section 6).
+"""The registered confirmatory analysis (pre-registration v0.6, section 6).
 
 Reads the frozen data set made by 03-data/scripts/prepare.py, checks it and the
 code against the manifest (section 5.3), and runs:
 
     H1   section 6.1: yearly windows, slopes with an intercept per suite
-         version, gate, fixed-effects regression, decision rule
-    Q1   section 6.2: per-developer quadratic fit with an intercept per suite
-         version, interval across developers
+         version, gate, fixed-effects regression, the wider of the classical
+         and the developer-clustered interval, decision rule
+    Q1   section 6.2: per-developer fit of g with an intercept and a scale per
+         suite version, interval across developers
     6.5  the sensitivity analyses
     4    generations and intervals (descriptive only)
 
@@ -198,7 +199,7 @@ def fe_design(recs, qual, window_fe, extra=()):
 def reliability(recs, Mz):
     """Descriptive reliability of dZ (section 6.1): 1 - expected noise variance
     from the reported standard errors / residual variance, net of the other
-    regressors. Not used in any decision in v0.5."""
+    regressors. Not used in any decision (since v0.5)."""
     n, pz = Mz.shape
     if n - pz < 1 or np.linalg.matrix_rank(Mz) < pz:
         return None
@@ -224,24 +225,51 @@ def h1_estimate(recs, qual, window_fe=True, extra_h=False, sesoi=SESOI_BETA):
         out["reason"] = "regression not estimable (rank or degrees of freedom)"
         return out
     y = np.array([r["r"] for r in recs])
-    coef, *_ = np.linalg.lstsq(M, y, rcond=None)
-    resid = y - M @ coef
-    cov = (resid @ resid / (n - p)) * np.linalg.inv(M.T @ M)
-    est, se = float(coef[0]), math.sqrt(cov[0, 0])
-    tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
-    out.update(estimate=est, se=se, lo=est - tq * se, hi=est + tq * se, df=n - p,
-               coef_dk=float(coef[1]))
+    units = np.array([r["unit"] for r in recs])
+    coef, half, info = wider_interval(M, y, units)
+    est = float(coef[0])
+    out.update(estimate=est, lo=est - half[0], hi=est + half[0], df=n - p,
+               coef_dk=float(coef[1]), interval_used=info[0], se_classical=info[1][0],
+               se_clustered=info[2][0], n_clusters=info[3])
     if extra_h:
-        se_h = math.sqrt(cov[2, 2])
-        out.update(coef_dh=float(coef[2]), coef_dh_lo=float(coef[2] - tq * se_h),
-                   coef_dh_hi=float(coef[2] + tq * se_h))
+        out.update(coef_dh=float(coef[2]), coef_dh_lo=float(coef[2] - half[2]),
+                   coef_dh_hi=float(coef[2] + half[2]))
     out["outcome"] = decide_h1(out["lo"], sesoi)
     out["reason"] = ""
     return out
 
 
+def wider_interval(M, y, clusters):
+    """Least-squares coefficients and, for each, the half-width of the wider of
+    two 95 % intervals (section 6.1):
+      classical   t interval, n - p degrees of freedom;
+      clustered   by unit (developer), CR1 small-sample factor
+                  G/(G-1) * (n-1)/(n-p), G - 1 degrees of freedom.
+    Returns (coef, half-widths, (which was wider for the first coefficient,
+    classical SEs, clustered SEs, G))."""
+    n, p = M.shape
+    XtXi = np.linalg.inv(M.T @ M)
+    coef = XtXi @ (M.T @ y)
+    e = y - M @ coef
+    se_cl = np.sqrt((e @ e / (n - p)) * np.diag(XtXi))
+    groups = sorted(set(clusters.tolist()))
+    G = len(groups)
+    meat = np.zeros((p, p))
+    for gg in groups:
+        m = clusters == gg
+        u = M[m].T @ e[m]
+        meat += np.outer(u, u)
+    V = G / (G - 1) * (n - 1) / (n - p) * (XtXi @ meat @ XtXi)
+    se_cr = np.sqrt(np.maximum(np.diag(V), 0.0))
+    h_cl = stats.t.ppf(0.5 + LEVEL / 2, n - p) * se_cl
+    h_cr = stats.t.ppf(0.5 + LEVEL / 2, G - 1) * se_cr
+    half = np.maximum(h_cl, h_cr)
+    used = "clustered" if h_cr[0] > h_cl[0] else "classical"
+    return coef, half, (used, se_cl.tolist(), se_cr.tolist(), G)
+
+
 def decide_h1(lo, sesoi=SESOI_BETA):
-    """v0.5: H1 can be supported or inconclusive, not contradicted (section 6.3)."""
+    """Since v0.5: H1 can be supported or inconclusive, not contradicted (section 6.3)."""
     return "supported" if lo > sesoi else "inconclusive"
 
 
@@ -268,36 +296,85 @@ def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=No
 
 # ---------------------------------------------------------------- Q1
 
-def q1_fit(pts):
-    """(2c/b, b) of ln C = a_v + b tau + c tau^2 with an intercept per suite
-    version (tau = t - 2.5); (None, b or None) if not estimable or b <= 0."""
+G_GRID = np.linspace(-3, 3, 1201)      # Q1: values of g searched (step 0.005)
+G_SAFE = np.where(np.abs(G_GRID) < 1e-9, 1e-9, G_GRID)
+
+
+def g_basis(tau):
+    """(exp(g tau) - 1) / g for every g in G_GRID: rows tau, columns g."""
+    return np.expm1(G_SAFE[None, :] * tau[:, None]) / G_SAFE[None, :]
+
+
+def refine(curve):
+    """Minimiser over G_GRID, refined by a parabola through the lowest grid
+    point and its neighbours; (g, index)."""
+    i = int(np.argmin(curve))
+    if i in (0, len(G_GRID) - 1):
+        return float(G_GRID[i]), i
+    y0, y1, y2 = curve[i - 1], curve[i], curve[i + 1]
+    den = y0 - 2 * y1 + y2
+    off = 0.5 * (y0 - y2) / den if den > 0 else 0.0
+    return float(G_GRID[i] + off * (G_GRID[1] - G_GRID[0])), i
+
+
+def q1_fit(pts, equal_scale=False):
+    """Section 6.2, for one developer: ln C_i = a_v + s_v (exp(g tau_i) - 1) / g,
+    tau = t - 2.5, an intercept a_v and a scale s_v for each suite version v,
+    one g; least squares, g profiled over [-3, 3].
+    equal_scale=True (sensitivity 12): one scale shared by all versions.
+    Returns (g or None, reason)."""
     n = len(pts)
-    vs = sorted({p[2] for p in pts})
-    if n < MIN_MODELS_Q1 or n - len(vs) - 2 < 2:
-        return None, None
+    if n < MIN_MODELS_Q1:
+        return None, "fewer than 6 frontier models"
     tau = np.array([p[0] for p in pts]) - 2.5
     y = np.array([p[1] for p in pts])
-    X = np.column_stack([tau, tau * tau] + [np.array([p[2] == v for p in pts], float) for v in vs])
-    if np.linalg.matrix_rank(X) < X.shape[1]:
-        return None, None
-    coef = np.linalg.lstsq(X, y, rcond=None)[0]
-    b, c = float(coef[0]), float(coef[1])
-    return (2 * c / b if b > 0 else None), b
+    sv = np.array([str(p[2]) for p in pts])
+    vers = [sv == v for v in sorted(set(sv.tolist()))]
+    n_scale = 1 if equal_scale else sum(int(m.sum() >= 2) for m in vers)
+    if n - len(vers) - n_scale - 1 < 2:
+        return None, "fewer than 2 residual degrees of freedom"
+    if not any(len(np.unique(tau[m])) >= 3 for m in vers) and not equal_scale:
+        return None, "no suite version with 3 release dates"
+    syy = np.zeros(len(G_GRID))
+    suy_all = np.zeros(len(G_GRID))
+    suu_all = np.zeros(len(G_GRID))
+    tot = np.zeros(len(G_GRID))
+    scales = []
+    for m in vers:
+        if m.sum() < 2:
+            continue
+        U = g_basis(tau[m])
+        U = U - U.mean(0)
+        yy = y[m] - y[m].mean()
+        suu = (U * U).sum(0)
+        suy = yy @ U
+        syy += yy @ yy
+        suy_all += suy
+        suu_all += suu
+        tot += yy @ yy - suy * suy / suu
+        scales.append(suy / suu)
+    if equal_scale:
+        if not np.all(suu_all > 0):
+            return None, "rank deficient"
+        tot = syy - suy_all * suy_all / suu_all
+        scales = [suy_all / suu_all]
+    g, i = refine(tot)
+    if i in (0, len(G_GRID) - 1):
+        return None, "g at the edge of the search range"
+    if np.any(np.array(scales)[:, i] <= 0):
+        return None, "a fitted version scale not positive"
+    return g, ""
 
 
-def run_q1(cap, by_version=False):
+def run_q1(cap, by_version=False, equal_scale=False):
     units = models_by(cap, by_version)
     per = {}
     for u, (dev, models) in sorted(units.items()):
         pts = [p for p in models if 0 < p[0] <= T_END]
-        a_d, b_d = q1_fit(pts)
-        reason = ""
-        if a_d is None:
-            reason = ("fitted slope not positive" if b_d is not None
-                      else "fewer than 6 frontier models or too few degrees of freedom")
-        per[u] = dict(n_models=len(pts), n_versions=len({p[2] for p in pts}), slope=b_d, accel=a_d,
-                      qualifies=a_d is not None, reason=reason)
-    acc = [v["accel"] for v in per.values() if v["qualifies"]]
+        g_d, reason = q1_fit(pts, equal_scale)
+        per[u] = dict(n_models=len(pts), n_versions=len({p[2] for p in pts}), g=g_d,
+                      qualifies=g_d is not None, reason=reason)
+    acc = [v["g"] for v in per.values() if v["qualifies"]]
     qual = [u for u, v in per.items() if v["qualifies"]]
     out = dict(units=per, n_units=len(acc), estimate=None, lo=None, hi=None)
     if n_developers(qual) < MIN_DEVS:
@@ -431,6 +508,7 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
     sens["8_lagged_dZ"] = run_h1(cap, bnd, lagged=True)[0]
     sens["10_versions_as_units"] = dict(h1=run_h1(cap, bnd, by_version=True)[0],
                                         q1=run_q1(cap, by_version=True))
+    sens["12_equal_scale_q1"] = dict(q1=run_q1(cap, equal_scale=True))
     res["sensitivity"] = sens
     return res
 
@@ -454,7 +532,7 @@ def report(res, manifest_note):
              h1["outcome"], fmt_interval(h1), h1.get("n_units"),
              "%.3f" % h1["reliability"] if h1.get("reliability") is not None else "—",
              h1.get("reason") or "—"),
-         "| Q1 (A ≥ 0.105) | **%s** | %s | %s | %s |" % (
+         "| Q1 (g ≥ 0.105) | **%s** | %s | %s | %s |" % (
              q1["outcome"], fmt_interval(q1), q1["n_units"], q1.get("reason") or "—"),
          ""]
     d = h1["dropped"]

@@ -1,7 +1,7 @@
 """Prepare the confirmatory data set from the raw files.
 
 Implements sections 3.1-3.4, 4 (study time), 5.1, 5.2 and 5.3 (manifest) of
-the pre-registration v0.5 (00-preregistration/hypothesis.md). The file formats are
+the pre-registration v0.6 (00-preregistration/hypothesis.md). The file formats are
 described in 03-data/SCHEMA.md. Any difference between this script and those
 sections is an error in one of them.
 

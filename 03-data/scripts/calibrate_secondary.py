@@ -10,9 +10,14 @@ published before L, and then frozen:
     ECI_m = a + k * log2(horizon_m)      ordinary least squares over models m
 
 Input: 03-data/raw/secondary_calibration_overlap.csv, with columns model_id,
-eci, horizon_minutes, source_url: every model with both measures published
-before L (the METR suite version and the ECI version current at L). It is
-committed in raw/, so the manifest covers it.
+developer_id, release_date, eci, horizon_minutes, source_url: every model with
+both measures published before L (the METR suite version and the ECI version
+current at L). It is committed in raw/, so the manifest covers it.
+
+Stability of k (section 3.1; GPT-6.2 re-review, finding 14) is reported, not
+tested: k is also fitted for each developer with at least five overlap models,
+and for the earlier and the later half of the overlap models by release date.
+These fits are written next to k; they do not change it.
 
 The regression direction is fixed: ECI on log2(horizon). Error in the
 horizons biases k towards zero, which inflates the converted ln C; H1 on the
@@ -38,6 +43,7 @@ import numpy as np
 
 MIN_MODELS = 10
 MIN_R2 = 0.8
+MIN_MODELS_STABILITY = 5
 
 
 def fit(eci, horizon_minutes):
@@ -59,6 +65,39 @@ def fit(eci, horizon_minutes):
     return res, True, "calibrated"
 
 
+def slope_only(eci, horizon_minutes):
+    """Least-squares k for a subset (no rules applied); None below five models."""
+    x = np.log2(np.asarray(horizon_minutes, float))
+    y = np.asarray(eci, float)
+    if len(x) < MIN_MODELS_STABILITY or np.ptp(x) == 0:
+        return dict(n_models=len(x), k=None)
+    X = np.column_stack([np.ones(len(x)), x])
+    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    return dict(n_models=len(x), k=float(coef[1]))
+
+
+def stability(rows):
+    """Descriptive fits of k by developer and by half of the release dates."""
+    out = dict(by_developer={}, by_half={})
+    if not rows or "developer_id" not in rows[0] or "release_date" not in rows[0]:
+        out["note"] = "developer_id or release_date missing: stability fits not computed"
+        return out
+    devs = sorted({r["developer_id"] for r in rows})
+    for d in devs:
+        sub = [r for r in rows if r["developer_id"] == d]
+        if len(sub) >= MIN_MODELS_STABILITY:
+            out["by_developer"][d] = slope_only([float(r["eci"]) for r in sub],
+                                                [float(r["horizon_minutes"]) for r in sub])
+    srt = sorted(rows, key=lambda r: (r["release_date"], r["model_id"]))
+    h = len(srt) // 2
+    for name, sub in (("earlier", srt[:h]), ("later", srt[h:])):
+        out["by_half"][name] = dict(slope_only([float(r["eci"]) for r in sub],
+                                               [float(r["horizon_minutes"]) for r in sub]),
+                                    first=sub[0]["release_date"] if sub else None,
+                                    last=sub[-1]["release_date"] if sub else None)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("overlap_csv")
@@ -70,7 +109,8 @@ def main():
     study_path = Path(a.study)
     study = json.loads(study_path.read_text(encoding="utf-8"))
     study["secondary_calibration"] = dict(res, decision=why, date=date.today().isoformat(),
-                                          input=Path(a.overlap_csv).name)
+                                          input=Path(a.overlap_csv).name,
+                                          stability_descriptive=stability(rows))
     if ok:
         study["secondary_points_per_doubling"] = res["k"]
     else:
