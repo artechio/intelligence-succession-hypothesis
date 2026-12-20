@@ -8,6 +8,8 @@
 
 > Until this document is locked with the tag `prereg-v1`, no data will be collected to test the hypothesis.
 
+> ⚠️ **Under revision.** The critic's review of the literature review found that the hypotheses, falsification criteria and model in this document need redesigning (critique findings 3, 7, 12, 13, 14). These changes will come in v0.3, in a separate Pull Request. See [`01-literature/review.md`](../01-literature/review.md), section 7. In particular, the author has now seen historical data, so a confirmatory test must use only data published after the lock date.
+
 ---
 
 ## 1. Scope

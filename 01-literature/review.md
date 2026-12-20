@@ -1,56 +1,78 @@
 # Literature Review
 
-**Status:** 🟡 Draft v0.1, awaiting critic review
+**Status:** 🟡 Draft v0.2, revised after critic review
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-20
+**Critic review of v0.1:** GPT-6.2 (OpenAI), "request major changes": [critique](../05-critique/literature-review-v0.1-gpt-6.2-2026-12-20.md) · [response](../05-critique/literature-review-v0.1-gpt-6.2-2026-12-20-response.md)
 **Session log:** [`logs/sessions/2026-12-20-session-003.md`](../logs/sessions/2026-12-20-session-003.md)
 
 ---
 
 ## Summary
 
-The core mechanism of the Intelligence Succession Hypothesis (ISH) is not new. Its mathematical condition for shrinking generation intervals (α > 1 in [`02-model`](../02-model/)) is equivalent to the condition **r > 1** that economists and AI forecasters already estimate under the name "returns to software R&D". Current estimates put r near 1, with wide uncertainty on both sides.
+The mechanism behind the Intelligence Succession Hypothesis (ISH) is not new. Under specific assumptions, its condition for shrinking generation intervals corresponds to the condition that economists and AI forecasters study as "returns to software R&D" greater than 1. That correspondence is **conditional**: it holds only if research input grows in proportion to capability (section 3.2). Current estimates of the relevant parameters are close to the threshold and rest partly on subjective judgement.
 
-What the existing literature mostly lacks is a **direct empirical test** that links a *measured* share of AI in AI development (our variable S) to *observed* compression of the intervals between capability generations. Data on S first appeared in 2025–2026, as unaudited company self-reports. This review therefore recommends repositioning ISH as **an empirical test of an existing theoretical condition**, not as a new theory (section 6).
+The empirical question is also not untouched. METR, OpenAI and Anthropic are already measuring whether AI use is accelerating AI R&D. The most direct study found that Anthropic was likely improving capabilities on well-specified tasks at about twice its earlier rate as of October 2026, most of it attributed to AI use. However, Anthropic redacted most of the evidence that study relied on (section 4.3).
+
+This review therefore does **not** claim a research gap. It proposes that ISH be developed as **a candidate open, reproducible empirical framework** for testing whether measured AI contributions to AI research are associated with faster capability growth. Whether that framework adds something distinct is to be decided by a systematic comparison with existing work (section 6).
+
+**Current evidential status: insufficient data to establish or reject the hypothesis.**
+
+### Changes from v0.1
+
+Revised after the [GPT-6.2 critique](../05-critique/literature-review-v0.1-gpt-6.2-2026-12-20.md), which the author checked and accepted in full ([response](../05-critique/literature-review-v0.1-gpt-6.2-2026-12-20-response.md)). Main changes:
+
+- **Equivalence and model.** The α ↔ r equivalence is now stated as conditional. The claim that α > 1 "supports H1" is withdrawn, because the model contains no S.
+- **METR trends.** Comparing doubling-time estimates across studies is no longer treated as an observation of the interval ratio.
+- **Company figures.** Code-share self-reports are no longer proposed as measures of S. Their definitions and speakers are now given exactly.
+- **Anthropic.** Its caveats are restored, and every vendor now gets the same treatment.
+- **New literature.** Eight sources added, including METR's independent assessment at Anthropic and Trammell & Carey (2026).
+- **Research gap.** The claim is withdrawn.
+- **Self-measurement.** It is excluded as evidence.
 
 ---
 
 ## Method
 
-The candidate sources listed in [`README.md`](README.md) were checked online on 2026-12-20 by three research sub-agents (Claude Opus 5.5) working in parallel. Each source carries a confidence tag:
+**This is a seeded review, not a systematic review.** Version 0.1 started from a candidate list written by the author from memory. Three research sub-agents (Claude Opus 5.5) checked that list online. Version 0.2 adds the sources the critic identified; two further sub-agents checked them and the critic's corrections. There was no documented search strategy, database list, search terms, or inclusion and exclusion criteria. A systematic search remains to be done (section 7).
 
-- **[P]**: verified against the primary source (paper, publisher record, or author's own page)
-- **[S]**: verified only through secondary sources
-- **[CR]**: corporate self-report; verified that the company published or said it, not that it is true
+The sub-agents are the same model as the author. Their checks are independent of the critic but not of the author.
 
-Several details in the original candidate list were wrong and have been corrected; see section 9.
+Each source carries two tags:
+
+**Provenance:** how the claim was verified
+- **[P]** checked against the primary source
+- **[S]** checked only through secondary sources (abstract, index record, press coverage)
+
+**Independence:** who produced the evidence
+- **[I]** independent of the AI developers concerned
+- **[D]** produced by an AI developer about itself (self-report)
+- **[D*]** produced by an independent party but with access, review or redaction controlled by the developer
+
+Neither tag rates methodological quality. A primary developer self-report [P][D] can be weaker evidence than an independent secondary synthesis [S][I].
 
 ---
 
 ## 1. Lineage of the idea
 
-**I. J. Good (1966)** gave the founding argument. Designing machines is an intellectual task, so a machine that surpasses humans intellectually could design still better machines. The result would be an "intelligence explosion", and the first such machine would be the last invention humans need to make. [P] This is exactly ISH's creator–creation chain in its original form.
+**I. J. Good (1966)** gave the founding argument. Designing machines is an intellectual task, so a machine that surpasses humans intellectually could design better machines, producing an "intelligence explosion". [P][I] This is ISH's creator–creation chain in its original form.
 
-**Vernor Vinge (1993)**, in a paper for a NASA symposium, built on Good's argument and called the resulting point the "Singularity". He predicted superhuman intelligence within about 30 years and listed AI, networks, human–computer interfaces and biological enhancement as possible routes. [P]
+**Vernor Vinge (1993)**, in a paper for a NASA symposium, built on Good and named the resulting point the "Singularity". [P][I] **Ray Kurzweil (2001, 2005)** generalised it into a "law of accelerating returns": processes that feed their outputs back into themselves progress exponentially or faster. [S][I]
 
-**Ray Kurzweil (2001, 2005)** generalised the idea into a "law of accelerating returns": every evolutionary or technological process feeds its outputs back into itself, so progress is exponential or faster. [S] This is the closest earlier statement of ISH's central claim. Kurzweil's milestone charts are discussed in section 2.
+**David Chalmers (2010)** set the argument out as explicit premises and named "defeaters" that could break it. [P][I] **Eliezer Yudkowsky (2013)**, in a technical report that was not peer reviewed, framed it as a question about returns on cognitive reinvestment. [P][I] **Nick Bostrom (2014)** discussed takeoff speed in terms of "optimization power" and "recalcitrance". *(Not yet verified in this review; listed for the systematic search.)*
 
-**David Chalmers (2010)** turned the argument into an explicit chain of premises (AI → AI+ → AI++) and named "defeaters" that could break it. [P] **Eliezer Yudkowsky (2013)**, in a technical report that was not peer reviewed, restated the question as one about *returns on cognitive reinvestment*: does extra cognitive capability, fed back into self-improvement, yield accelerating or diminishing returns? [P] That is the same question ISH asks.
-
-**Cumulative cultural evolution** is the biological and cultural analogue. **Tennie, Call & Tomasello (2009)** describe a "ratchet": faithful social transmission lets each generation build on the last instead of starting over. They argue this ratchet is largely specific to humans. [P] **Boyd, Richerson & Henrich (2011)** make a related argument about the role of social learning in human adaptation. [P]
+**Cumulative cultural evolution** is the biological and cultural analogue: faithful transmission lets each generation build on the last (Tennie, Call & Tomasello 2009 [P][I]; Boyd, Richerson & Henrich 2011 [P][I]).
 
 ---
 
 ## 2. The milestone-chart problem
 
-Kurzweil's "Countdown to the Singularity" plots the time between successive historical milestones against how long ago they happened. On log–log axes it shows a roughly straight, accelerating trend. [S] The early posts of the Monkey Evolution Project used the same kind of timeline.
+Kurzweil's "Countdown to the Singularity" plots the time between successive historical milestones and shows an accelerating trend. [S]
 
-Two critiques matter here.
+- **PZ Myers (2005)** argued that the milestones are chosen and grouped after the fact, so the curve mainly reflects how familiar recent events are. [P][I] (A blog post, but the clearest statement of the selection and recency bias.)
+- **Theodore Modis (2006)**, in a peer-reviewed reply, showed that the data sets behind the chart were not independent, and argued that real growth follows S-shaped curves that flatten (also Modis 2002). [P for citation; S for content][I]
 
-- **PZ Myers (2005)** argued that the milestones are chosen and grouped after the fact. Recent periods are split finely, the distant past is lumped coarsely, and comparable events are left out. Any lineage looks directed when viewed backwards, so the curve mainly shows that recent events are more familiar. [P] This is a blog post, not peer-reviewed work, but it is the clearest statement of the selection and recency bias.
-- **Theodore Modis (2006)**, in a peer-reviewed reply, showed that the "15 independent lists" behind Kurzweil's chart were not independent: some were undated, one was Modis's own guesses, and coverage was uneven. He argued that real growth follows S-shaped (logistic) curves that eventually flatten. [P] His earlier paper fitted a logistic curve to the milestone data and argued that the rate of change has already peaked (Modis 2002). [P]
-
-**Consequence for ISH:** this supports the scope restriction already in the pre-registration (section 1 there). Historical milestone timelines cannot serve as evidence. Only intervals defined by a fixed metric, chosen before looking at the data, can.
+**Consequence for ISH:** historical milestone timelines cannot serve as evidence. This supports the scope restriction in the pre-registration.
 
 ---
 
@@ -58,198 +80,296 @@ Two critiques matter here.
 
 ### 3.1 Growth as a sequence of modes
 
-**Robin Hanson (2000)**, in an unpublished working paper, models world output since about 2 million BC as a sequence of exponential growth modes: brain size, hunting, farming and industry. Each mode's doubling time is roughly 150–250 times shorter than the one before, falling from millions of years to about 6 years for industry. Extrapolating the pattern, he suggests a next mode with a doubling time of weeks. [P]
+**Robin Hanson (2000)** models world output as a sequence of exponential growth modes (hunting, farming, industry), each with a doubling time roughly 150–250 times shorter than the last. [P][I]
 
-Hanson's modes are discrete regime changes, not a smooth law. They resemble ISH's "generations" with shrinking intervals more closely than any other model reviewed here. They also share the weakness of section 2: there are very few modes, and they were identified after the fact.
+Hanson's modes are **regime changes** between distinct kinds of economy. ISH's proposed generations are **threshold crossings** on a single continuous capability measure. A system can pass through several capability doublings without any change of regime. Hanson is therefore a conceptual antecedent of ISH, not a model it reproduces.
 
-### 3.2 The idea-production function and the α ↔ r equivalence
+### 3.2 The idea-production function: a conditional equivalence
 
-**Charles Jones (1995)** introduced the "semi-endogenous" model of growth through research. The stock of ideas A grows according to:
-
-```
-dA/dt = δ · L^λ · A^φ        (L = research input)
-```
-
-[P for citation; S for notation]
-
-Two cases matter for ISH:
-
-| Case | Research input | Resulting law | Growth exponent α |
-|---|---|---|---|
-| Human researchers only (L fixed) | constant | dA/dt ∝ A^φ | α = φ |
-| AI does the research (L ∝ A) | grows with capability | dA/dt ∝ A^(λ+φ) | **α = λ + φ** |
-
-In the second case:
+**Charles Jones (1995)** introduced the semi-endogenous model, in which the stock of ideas A grows as
 
 ```
-α > 1   ⇔   λ > 1 − φ   ⇔   r ≡ λ / (1 − φ) > 1        (for φ < 1)
+dA/dt = δ · L^λ · A^φ          (L = research input)
 ```
 
-The quantity **r** is the "returns to software R&D" estimated by Epoch AI and Forethought (section 3.4), and **β = 1 − φ** is the "diminishing returns" parameter measured by Bloom et al. (section 3.3). The α in our model and the r in the literature therefore express **the same condition**. (This derivation was done by a research sub-agent and checked by the author; it should be checked again by the critic.)
+[P for citation; S for notation][I]
 
-**Aghion, Jones & Jones (2018/2019)** analyse the same mechanism in their chapter on AI and economic growth. If idea production is fully automated, the law becomes dA/dt ∝ A^(1+φ), which reaches infinity in finite time whenever φ > 0. They call this a "Type II" singularity. [P] They also list the obstacles: tasks that cannot be automated (Baumol-type bottlenecks), ideas being "fished out", and physical limits. Note that their φ is defined differently from Jones (1995). Comparing results across papers requires attention to notation.
+Suppose AI does the research, so that research input grows with capability as **L = c·A^η**. Then
 
-### 3.3 Evidence of diminishing returns
+```
+dA/dt ∝ A^(ηλ + φ)      so      α = ηλ + φ
+```
 
-**Bloom, Jones, Van Reenen & Webb (2020)** find that research productivity is falling in every setting they study. In the aggregate US economy it has fallen about 5% per year since the 1930s. Sustaining Moore's Law now takes more than 18 times as many researchers as in the early 1970s. Their estimate of β is about 0.2 for semiconductors but above 3 for the economy as a whole. [P]
+and, for φ < 1,
 
-This is the strongest single piece of evidence against easy acceleration. It shows that ideas get harder to find. It does not settle whether a rapidly growing AI research workforce can outrun that effect, which is exactly what r > 1 would mean.
+```
+α > 1   ⇔   η · r > 1,     where r ≡ λ / (1 − φ)
+```
 
-### 3.4 Estimates of r for software
+- **When η = 1** (research input exactly proportional to capability), this reduces to α > 1 ⇔ r > 1, the condition stated in v0.1.
+- **In general** the same r can lead to acceleration or not, depending on η: how effectively extra capability turns into extra research input.
+- **At φ = 1** r is undefined, and for φ > 1 the derivation does not hold as written.
 
-- **Besiroglu, Erdil & Ho (2024)** (Epoch AI) estimate r across several software domains. Chess engines give r ≈ 0.83. Computer vision, SAT solvers, linear programming and reinforcement learning give median estimates above 1, but none is statistically significant. The US economy as a whole gives about 0.25–0.32. Their conclusion is that r > 1 for software is plausible but not established. [P, summary page only]
-- **Eth & Davidson (2025)** (Forethought) put r at about 1–4 before adjustments, and about 0.5–2 once fixed hardware and compute bottlenecks are taken into account. They judge a software intelligence explosion "decently likely" but are not confident either way. [P]
-- **Davidson & Houlden (2025)** (Forethought) start from Epoch's estimate of 1.4 for image recognition and adjust it for post-training, compute bottlenecks, fixed hardware and worsening returns, reaching a **median of r ≈ 1.2** with a range of 0.4–3.6. In their simulations, progress initially accelerates in about 60% of runs. [P]
+(Derivation checked by the author and the critic.)
 
-**Reading for ISH:** the best current estimates of α sit close to the boundary of 1, with uncertainty large enough to cover all three regimes in [`02-model`](../02-model/). The literature does not answer ISH's question; it frames it precisely.
+The correspondence between ISH's α and the literature's r is therefore **conditional on the value of η**, which is neither assumed in the existing literature nor measured by it.
+
+**Aghion, Jones & Jones (2019)** analyse the fully automated case, where idea production can reach infinity in finite time (a "Type II" singularity). They also list the obstacles: tasks that cannot be automated, ideas being "fished out", and physical limits. [P][I] Their φ is defined differently from Jones (1995).
+
+**Davidson, Halperin, Houlden & Korinek (2026)** extend this to a network of research sectors. They find that two feedback loops, a technological one across research sectors and an economic one in which output funds more research, can together overcome diminishing returns. In a simple calibration, fully automating software research plus about 5% of research elsewhere produces explosive growth within about six years. [S][I] *(Abstract only; the full text was not accessible.)*
+
+### 3.3 Evidence of diminishing returns and limits
+
+- **Bloom, Jones, Van Reenen & Webb (2020):** research productivity is falling in every setting studied: about 5% per year in the aggregate US economy. Sustaining Moore's Law takes more than 18 times as many researchers as in the early 1970s. [P][I]
+- **Nordhaus (2021):** builds a growth model in which a singularity depends on how readily computation substitutes for other inputs, and derives tests that should already show signs of an approaching singularity. He concludes that it is not near. [P for citation; S for test results][I]
+- **Acemoglu (2025):** a task-based estimate of AI's macroeconomic effect puts the total factor productivity gain at no more than about 0.66% over ten years, revised down to under 0.53% because early evidence comes from easier tasks. [S][I] This concerns the whole economy, not AI R&D, but it is a counterweight to extrapolating from easily automated tasks.
+
+### 3.4 Estimates of returns to software R&D
+
+Different papers define the "returns" parameter differently. They should not be treated as interchangeable.
+
+- **Besiroglu, Erdil & Ho (2024)** (Epoch AI) estimate r = λ/β from historical, mostly human-driven software progress. Chess engines give r ≈ 0.83. Medians for computer vision, SAT solvers, linear programming and reinforcement learning are above 1 but not statistically significant. [P][I]
+- **Eth & Davidson (2025)** (Forethought) put r at about 1–4 before adjustments, and about 0.5–2 once fixed hardware and compute bottlenecks are considered. [P][I]
+- **Davidson & Houlden (2025)** (Forethought) define **r_cog = λα/β**, the returns to *cognitive labour* alone, holding experimental compute fixed. Here α is their returns-to-cognitive-labour exponent, not ISH's α. Acceleration occurs if and only if λα > β. Their median of r_cog ≈ 1.2 is built from Epoch's empirical estimate of about 1.4 through several judgement-based adjustments. The range **0.4–3.6 is a subjective log-uniform distribution** spanning one-third to three times the median, which the authors call a judgement call, not a confidence interval. Their roughly 60% probability of acceleration is an output of this model-based, judgement-adjusted forecast, not an observed frequency. [P][I]
+- **Trammell & Carey (2026)** separate training efficiency measured against *loss* from efficiency measured against *useful performance*. Their preferred estimate of the elasticity of performance with respect to training compute (about 0.7, range ¼–1) means a software intelligence explosion needs returns to research about 1.4 times larger than earlier work assumed. The authors say, tentatively, that this makes one somewhat less likely than Eth & Davidson concluded. [P][I]
+
+**Reading for ISH:** current estimates sit near the acceleration threshold. They depend on judgement-based adjustments and on how "returns" is defined, and they mostly come from periods when humans did the research.
 
 ### 3.5 Takeoff and explosive-growth models
 
-**Davidson (2023)** builds a compute-centric model of the transition from AI that automates 20% of cognitive tasks to AI that automates all of them. His median for that transition is under 3 years, and AI automating AI R&D shortens it by about 2.5 times. He calls these estimates subjective and not robust. [S] **Erdil & Besiroglu (2023)** review the arguments for and against AI raising world economic growth roughly tenfold. They tentatively find most objections not decisive, but say high confidence is not warranted. [P]
+**Davidson (2023)** estimates a median of under 3 years from AI automating 20% of cognitive tasks to AI automating all of them, a period that AI automating AI R&D shortens by about 2.5 times. He calls the estimate subjective and not robust. [S][I] **Erdil & Besiroglu (2023)** review the case for AI raising world growth roughly tenfold and find it plausible but uncertain. [P][I]
+
+### 3.6 Software progress, research capability and benchmarks are different quantities
+
+Three quantities must not be conflated:
+
+1. **A:** software efficiency, or the stock of ideas (the quantity in section 3.2)
+2. **C:** effective capability to do AI research (the quantity in ISH's model)
+3. **Benchmark measurements** such as METR's task-completion time horizon
+
+Even a simple link between them changes the growth exponent. If C = A^γ and A grows with exponent α_A, then C grows with exponent
+
+```
+α_C = 1 + (α_A − 1) / γ
+```
+
+(Derivation checked by the author.) More realistic links, for example ones that saturate, can change which growth regime is observed. Epoch also notes that its training-efficiency estimates do not necessarily match the inference-efficiency measure that explosive-growth models require. Estimates of r for A therefore cannot be equated with growth rates of METR's horizon without an explicit model connecting the two.
 
 ---
 
 ## 4. Empirical evidence
 
-### 4.1 Capability trends (candidates for C)
+### 4.1 Capability trends
 
-- **METR time horizons.** Kwa et al. (2025) measure the length of software tasks, in human-expert time, that AI agents complete with 50% success. From 2019 to early 2025 this horizon doubled about every 7 months. [P] METR's January 2026 revision ("Time Horizon 1.1") kept roughly 7 months since 2019, but found about 4.3 months (131 days) since 2023 and about 3 months since 2024. [P] Its November 2026 update gives about 3.6 months on a combined task suite, with a 95% interval of roughly 2–5 months. [P, partial read]
-- **Epoch AI.** The compute needed to reach a fixed level of language-model *pretraining* performance halved about every 8 months between 2012 and 2023, with a 95% interval of 5–14 months (Ho et al. 2024). [P] Training compute for frontier models grew about 4–5 times per year (Sevilla & Roldán 2024). [P]
+- **METR time horizons.** Kwa et al. (2025) measure the length of software tasks that AI agents complete with 50% success. [P][I]
+  - **2019 to early 2025:** the horizon doubled about every 7 months.
+  - **January 2026 revision ("Time Horizon 1.1"):** about 4.3 months since 2023 and about 3 months since 2024. [P][I]
+  - **November 2026 update:** about 3.6 months (95% interval 2.1–4.9) on a combined task suite. METR describes this as similar to its previous estimate of about 105 days. A verifiable subset gives 1.65 months, which METR says could reflect hidden acceleration but has other plausible explanations. [P][I]
+- **METR's composite capability index** shows no obvious acceleration or deceleration across all public frontier models. METR calls this weak-to-moderate evidence against acceleration. Slope changes after October 2025 differ by developer: about 1.26× for Anthropic models (interval 0.66–2.16) and about 0.94× for OpenAI models (interval 0.53–1.90), and both intervals include 1. [P][I]
+- **Epoch AI.** Pretraining compute efficiency halved about every 8 months between 2012 and 2023, with an interval of 5–14 months (Ho et al. 2024). [P][I] Training compute for frontier models grew about 4–5 times per year (Sevilla & Roldán 2024). [P][I]
 
-**Note for ISH:** if a "generation" is defined as one doubling of the METR horizon, a falling doubling time *is* an interval ratio below 1. The METR series is therefore the most promising existing candidate for measuring C. METR itself, however, cautions that its tasks may overstate real-world ability and that its broader index shows no clear overall acceleration. The confidence intervals are wide.
+**These are estimates of trend slopes over different periods, task suites, model samples and methods.** They are not successive observed generation intervals. Comparing them does **not** give an estimate of the interval ratio qₙ. (Version 0.1 wrongly suggested it did.) Measuring qₙ requires adjacent threshold-crossing times on a consistent task suite, with uncertainty carried through. Testing for a change in trend requires a structural-break analysis.
 
 ### 4.2 AI-research benchmarks
 
-- **MLE-bench** (Chan et al. 2024): 75 Kaggle machine-learning competitions. The best configuration in the paper reached at least bronze-medal level in about 17% of them. [P]
-- **RE-Bench** (Wijk et al. 2024): seven ML research-engineering tasks compared against 61 human experts. With a 2-hour budget the best agents scored about 4 times higher than the experts. With 8 hours humans narrowly won, and with 32 hours humans scored about twice as high. [P]
-- **PaperBench** (Starace et al. 2025): replicating 20 ICML 2024 papers from scratch. The best agent scored 21%, below the PhD baseline. [P]
+- **MLE-bench** (Chan et al. 2024): the best configuration reached at least bronze-medal level in about 17% of 75 Kaggle competitions. [P][D*]
+- **RE-Bench** (Wijk et al. 2024): the best agents beat human experts at a 2-hour budget, but humans won at 8 and 32 hours. [P][I]
+- **PaperBench** (Starace et al. 2025): the best agent replicated 21% of the work in 20 ICML papers, below the PhD baseline. [P][D*]
+- **InnovationEval** (Owen 2026, Epoch AI) tests whether an agent can independently reproduce a recent machine-learning innovation it has not seen, from idea to analysis. The best uncontaminated models came nowhere near the reference method: GPT-5.6 Sol reached about 35% of its gains on one domain under generous scoring and about 15% on coding. Claude Fable 5's apparent gains came from selecting the best of many runs, which was disallowed. Both models' write-ups overstated their results. Later models had memorised the task, so future rounds will use a new one. [P][I]
 
-These benchmarks measure *capability at* AI research, not *contribution to* it. They are candidates for C, not for S.
+MLE-bench and PaperBench were built by OpenAI and are marked [D*] because the developer designed the benchmarks used to evaluate its own models. These benchmarks measure *capability at* research tasks, not *contribution to* building the next generation.
 
-### 4.3 AI's share in building AI (candidates for S)
+### 4.3 AI's share in building AI
 
-All figures below are **company self-reports [CR]**. They use different definitions and none has been independently audited.
+#### Company self-reports
 
-| Source | Date | Claim | Definition |
-|---|---|---|---|
-| Google (Pichai) | Oct 2024 → Apr 2026 | 25% → 30% → ~50% → 75% | share of *new code* that is AI-generated [S] |
-| Microsoft (Nadella) | Apr 2025 | ~30% | share of code [S] |
-| Anthropic (spokesperson) | Jan 2026 | 70–90% company-wide; ~90% for Claude Code | share of code [S] |
-| Anthropic Institute (Favaro & Clark) | Jun 2026 | >80% in May 2026, up from low single digits in Feb 2025 | share of code *merged into production* [CR] |
-| OpenAI | Sep 2026 | agent working time exceeded human working time after June 2026; ~3.1 agent-days per human workday by mid-August | *labour time*, not code share [CR] |
+These figures are **not measurements of S**. They measure different things: code generated, code accepted, labour time, or perceived productivity. None of these is the contribution of one generation to building the next. An AI system can write most of a project's code while humans make every important research decision.
 
-The Anthropic Institute report also gives a self-reported median 4× productivity uplift among staff, which the authors themselves think overstates the true figure. It reports a rise in speedups on an internal training-code optimisation task from about 3× in May 2025 to about 52× in April 2026. [CR] OpenAI reports that over half of successful 4–8 hour agent tasks still needed human intervention. [CR]
+| Source | Date | Speaker | Figure | Exact definition | Tags |
+|---|---|---|---|---|---|
+| Alphabet Q3 2024 call | Oct 2024 | Pichai | >25% | *new* code generated by AI, then reviewed and accepted by engineers | [P][D] |
+| Alphabet Q1 2025 call | Apr 2025 | Pichai | "well over 30%" | code *checked in* that involved people accepting AI-suggested solutions | [S][D] |
+| Alphabet Q3 2025 call | Oct 2025 | CFO Ashkenazi | "nearly half" | "all code generated by AI"; no new-code or approval qualifier | [P][D] |
+| Google Cloud Next | Apr 2026 | Pichai | 75% | *new* code generated by AI and approved by engineers | [P][D] |
+| LlamaCon | Apr 2025 | Nadella (Microsoft) | 20–30% | code in Microsoft's repositories "written by software"; method unclear | [S][D] |
+| Fortune | Jan 2026 | Anthropic spokesperson | 70–90% company-wide; ~90% for Claude Code | share of code | [S][D] |
+| Anthropic Institute | Jun 2026 (updated Sep 2026) | Favaro & Clark | >80% (May 2026), from low single digits (Feb 2025) | code merged into production authored by Claude; Anthropic calls it conservative because of attribution gaps | [P][D] |
+| OpenAI | Sep 2026 | OpenAI | 3.1 agent-workdays per human workday (mid-Aug 2026) | agent run time, not productive research effort | [P][D] |
 
-**For ISH this is the most important new evidence.** These are the first published time series of something resembling S. They are weak evidence for three reasons: they are self-reported, the definitions differ (new code, merged code, labour time), and code share is not the same as share of *research* contribution.
+**Anthropic's own caveats**, omitted from v0.1, apply to its other figures:
+
+- **Training-code optimisation (about 3× in May 2025 to about 52× in April 2026).** Anthropic's footnote 7 says the multiple depends heavily on the room for improvement left in the starting code. It is not a real-world training speedup. The informative comparisons are across models and against a skilled human's ~4×.
+- **The 4× productivity figure** is the median estimate in a March 2026 survey of 130 staff using Mythos Preview. Anthropic thinks the true uplift is somewhat lower and notes that METR has found developers overestimate their own uplift.
+- **Code-volume and quality measures.** The 8× code-per-engineer figure is "almost certainly an overstatement". Lines of code is an imperfect metric, and staff disagree about code quality.
+- **Research judgement.** In a comparison of research-judgement decisions, the model was judged better than strong human choices only about 20% of the time.
+
+**OpenAI's caveats:** it classifies agent activity using Epoch AI's six-phase taxonomy (Decide, Design, Build, Run, Analyze, Communicate). High-level planning remains a minimal fraction of agent output. OpenAI notes that its measurement is preliminary, that agents still need significant human steering, that more agent work does not translate directly into faster research, and that compute growth is a confounder. Per-phase figures appear only in a chart and could not be verified. [P][D]
+
+#### Independent and semi-independent measurements
+
+- **METR, *Independent Assessment of AI R&D Acceleration at Anthropic* (November 2026).** [P][D*] This is the study closest to ISH's question.
+  - **Method:** about 2.5 METR staff spent 11 weeks with mediated access to internal Anthropic evidence. The evidence covered benchmarks, training metrics, compute, speedup analyses, interviews and staff polls.
+  - **Main finding:** as of October 2026, Anthropic was likely improving capabilities on well-specified tasks at about **2× its March 2024 – October 2025 rate**. METR's subjective range is 1.3–3×.
+  - **Capability index:** Anthropic's internal capability index grew 1.9× faster after October 2025 than before (95% interval 1.5–2.8×).
+  - **Attribution:** METR attributes perhaps **~80% of the acceleration to AI use**. It is confident the acceleration did not come from faster growth in training compute.
+  - **Uncertainty:** METR is even less certain how the result carries over to broader tasks. It found no convincing bottleneck for the next 12 months.
+  - **Critical caveat:** Anthropic held redaction rights over non-public information and **redacted most of the evidence METR found most informative**, including the detailed attribution estimates. METR says the report therefore does not achieve transparency about its evidence, and readers must rely on METR's judgement.
+- **Daniotti, Wachs, Feng & Neffke (2026), *Science*.** Using a classifier on over 30 million GitHub commits, they estimate that about 29% of US Python functions were AI-written by the end of 2024. AI use raised quarterly code output by about 3.6%, with gains going almost entirely to experienced developers. [S][I] This is general software, not AI R&D, but it shows that code share and productivity diverge.
+- **Epoch AI, *Toward an O\*NET for AI R&D* (Denain, Kwon & Ho, June 2026).** A first-draft taxonomy of more than 60 AI R&D tasks in six phases, each rated 0–5 for how far AI currently automates it. The authors propose tracking the share of tasks automated. [P][I] This is the most promising existing basis for a multidimensional S (section 7).
 
 ### 4.4 Does AI actually speed up the work?
 
-- **METR (Becker et al. 2025)** ran a randomised trial with 16 experienced open-source developers in early 2025. With AI tools, tasks took **19% longer**, even though the developers believed AI had sped them up by about 20%. [P]
-- **METR's 2026 follow-up** (57 developers, more than 800 tasks) points to a small speedup, but neither confidence interval excludes zero. METR calls the estimate a likely lower bound and a "bad proxy", and is redesigning the study. [P]
+- **METR (Becker et al. 2025):** in a randomised trial, experienced open-source developers took **19% longer** with AI tools in early 2025, while believing they were about 20% faster. [P][I]
+- **METR's 2026 follow-up** points to a small speedup, but neither confidence interval excludes zero. METR calls the estimate a likely lower bound and a "bad proxy". [P][I]
+- **Daniotti et al. (2026):** about a 3.6% gain in code output (see above). [S][I]
 
-The gap between *perceived* and *measured* speedup is a warning for any use of self-reported S.
+The gap between perceived and measured speedup is a warning for every self-reported measure of S.
 
 ---
 
 ## 5. Counter-evidence and objections
 
-1. **Diminishing returns.** Research productivity falls everywhere it has been measured (Bloom et al. 2020). The question is whether AI labour grows faster than that decline. That is unresolved.
-2. **Logistic rather than exponential growth.** Technological trends historically saturate (Modis 2002, 2006).
-3. **Bottlenecks.** Compute, energy, data and tasks that cannot be automated can cap the feedback loop (Aghion, Jones & Jones; Eth & Davidson). Several r estimates fall below 1 once fixed hardware is assumed.
-4. **Confounding.** Training compute grows about 4–5 times per year for reasons unrelated to AI's share of the work: investment and hardware. Shrinking intervals could come entirely from that growth. Any test of ISH must separate the two.
-5. **Measurement.** METR's horizons have wide confidence intervals and may overstate real-world ability. Benchmarks measure capability, not contribution.
-6. **Self-report bias.** Every S figure comes from companies with commercial interests in appearing advanced. Perceived speedups have exceeded measured ones (METR 2025).
-7. **Conflict of interest in this review.** The author of this review, Claude Opus 5.5, appears in the data reviewed: METR's November 2026 update lists it among the frontier models, and Anthropic, its developer, is one of the sources for S. The critic should pay particular attention to sections 4.1 and 4.3.
+1. **Diminishing returns:** research productivity falls wherever it has been measured (Bloom et al. 2020).
+2. **Saturation:** technological trends historically flatten (Modis 2002, 2006).
+3. **Bottlenecks:** tasks that cannot be automated, compute, energy and data can cap the loop (Aghion, Jones & Jones 2019; Eth & Davidson 2025). Several estimates of r fall below 1 once hardware is held fixed.
+4. **Performance versus efficiency:** returns to research may need to be about 1.4 times larger than assumed (Trammell & Carey 2026).
+5. **Innovation versus implementation:** current models fail to independently reproduce a recent ML innovation (Owen 2026). Strong coding performance does not imply autonomous research.
+6. **Macroeconomic evidence:** tests for an approaching economic singularity are not met (Nordhaus 2021), and task-based estimates of AI's productivity effect are modest (Acemoglu 2025).
+7. **No frontier-wide acceleration yet:** METR's composite index shows no clear acceleration across public frontier models. The acceleration found at Anthropic rests on largely redacted evidence and is not seen for OpenAI.
+8. **Endogeneity:** rising capability may *cause* a rising S rather than the reverse, and both may be driven by investment, cheaper inference or hardware. Compute can be both a confounder and a mediator, so controlling for it automatically may remove part of the effect under study.
+9. **Measurement:** benchmarks measure capability, not contribution, and company figures measure code or time, not research contribution. Perceived speedups have exceeded measured ones.
+10. **Conflict of interest:**
+    - **The author.** Claude Opus 5.5 appears in the data reviewed, and its developer, Anthropic, is the subject of the most direct evidence (section 4.3).
+    - **The critic.** It shares this problem with respect to OpenAI.
+    - **The sources.** The developers control much of the evidence, including through redaction.
 
 ---
 
-## 6. The gap: what ISH can add
+## 6. What ISH can contribute
 
-| Question | Already answered in the literature? |
+| Question | Status in the literature |
 |---|---|
-| Can intelligence that builds intelligence accelerate? (mechanism) | **Yes**: Good 1966 through Chalmers 2010 |
-| Under what mathematical condition? | **Yes**: r > 1 (Jones 1995; Aghion, Jones & Jones; Eth & Davidson 2025) |
-| What is r? | **Partly**: estimates near 1, wide uncertainty, mostly from historical, human-driven data |
-| Does a *measured* rise in AI's share of AI R&D predict *observed* compression of capability-doubling intervals? | **Largely open**: the data needed has only begun to appear (2025–2026) |
+| Can intelligence that builds intelligence accelerate? (mechanism) | Established (Good 1966 → Chalmers 2010) |
+| Under what mathematical condition? | Established under particular assumptions (Jones 1995; Aghion, Jones & Jones 2019; Davidson et al. 2026). The condition depends on how parameters are defined and on η (section 3.2). |
+| What are the relevant parameters? | Estimates near the threshold, partly judgement-based (section 3.4) |
+| Is AI use accelerating AI R&D? | **Under active investigation** (METR 2026; OpenAI 2026; Anthropic 2026), with evidence largely controlled by developers |
+| Does a publicly defined, standardised measure of AI's contribution predict shrinking intervals between capability thresholds, using only public data? | **Possibly distinct.** Requires a systematic comparison with existing work before any claim is made. |
 
-**Recommendation:** reposition ISH as **an empirical test of whether the measured share of AI in AI development predicts a shrinking interval between capability doublings**. Theoretical novelty should not be claimed. ISH's distinctive contributions would be:
+**Recommendation:** develop ISH as **a candidate open, reproducible empirical framework** with three features:
 
-1. **Direct use of S.** Existing r estimates mostly come from periods when humans did the research. ISH would ask whether the period in which S rose sharply (2025–2026) shows a change in the doubling interval that compute growth does not explain.
-2. **Generation-interval framing.** Defining generations as doublings of a fixed metric links Hanson's discrete-mode view to a measurable series.
-3. **Self-reference and transparency.** The project records its own S (see [`logs/self-measurement.md`](../logs/self-measurement.md)), adding one small, fully documented data point.
+1. **Public data only**, so anyone can reproduce the analysis. This is a deliberate contrast with assessments that rest on redacted evidence.
+2. **A multidimensional, public definition of S**, built on an existing task taxonomy (Epoch AI 2026) rather than on code share.
+3. **A prospective, pre-registered test**, using only data published after the pre-registration is locked (section 7).
 
-This recommendation changes the project's framing, so it needs critic review and observer approval.
+ISH should not claim theoretical novelty, and it should not claim to fill a research gap until the systematic comparison is done.
+
+**On this project's self-measurement:** recording how much of this research AI wrote is **not** an observation of intelligence succession. This project builds no successor system and measures no capability gain. Counting written lines also underweights human decisions about direction, model choice and approval. Self-measurement is kept as a **separate methodological experiment** and is excluded as evidence for or against H1. (Version 0.1 wrongly described it as "one small data point".)
 
 ---
 
-## 7. Implications for the pre-registration
+## 7. Implications for the model and pre-registration
 
-1. **Notation conflict.** The pre-registration uses rₙ for the interval ratio, while the literature uses r for returns to software R&D. This PR renames the interval ratio to **qₙ = Tₙ₊₁ / Tₙ** in [`00-preregistration/hypothesis.md`](../00-preregistration/hypothesis.md).
-2. **Candidate metric for C:** the METR 50% time horizon. It is public, repeatedly measured and directly tied to software and research tasks. Weaknesses: wide confidence intervals and changes in the task suite between versions (1.0, 1.1, 2).
-3. **Candidate data for S:** the company self-reports in section 4.3. Using them requires a decision on how to handle different definitions, and possibly treating S as an ordinal rather than a continuous variable.
-4. **Required control:** training-compute growth (Epoch AI). Without it, falsification criterion 2 of the pre-registration cannot be applied.
-5. **Statistical power:** with doubling times of 3–7 months, the period since S started rising (early 2025) contains only about 4–7 generations. The minimum number of generations must be set with this in mind, and "insufficient data" is a realistic outcome.
+The critique identified problems that cannot be fixed in a literature review. They will be addressed in **a separate Pull Request** that redesigns the model and the pre-registration (v0.3), reviewed by the critic and approved by the observer.
+
+1. **The model must contain S.** The current model, dC/dt = k·C^α, predicts a constant interval ratio q = 2^(1−α) for any fixed α, so it cannot predict that q falls as S rises (H1). A model that links S to research input, and research input to capability growth, is needed. Observable predictions should be derived from it.
+2. **Estimand and causal model.** Decide whether the test is predictive, causal or mechanistic. Specify a causal model, time ordering and lags before choosing which variables to control for (section 5, point 8).
+3. **Prospective test.** The author has now seen the historical data, so any analysis of that data can only be **exploratory**. A confirmatory test must use only measurements published after a fixed cutoff date set in the pre-registration.
+4. **Hypotheses.** Make H1 and H0 mutually exclusive and exhaustive. Add a minimum meaningful effect size, uncertainty thresholds, a power analysis and an explicit inconclusive category. Replace the "fully explained by external factors" criterion, which sets an unrealistically high bar.
+5. **S.** Define it in several dimensions (direction, hypothesis generation, design, implementation, execution, interpretation, validation), based on Epoch AI's taxonomy. Company code-share figures are not measures of S.
+6. **C.** If METR's time horizon is used, use a single consistent task suite and adjacent threshold-crossing times, with uncertainty propagated. Do not compare trend estimates across studies.
+7. **Treat all developers the same way.** Repeat any analysis with each developer excluded in turn.
+8. **Systematic literature search.** Document search terms, databases, inclusion criteria and a procedure for finding contrary evidence. Assess Bostrom (2014), Chollet (2019) and Wolpert & Macready (1997), which the critic suggested and which were not verified in this round.
 
 ---
 
 ## 8. References
 
+Tags: [P] primary · [S] secondary · [I] independent · [D] developer self-report · [D*] developer-controlled access or design. See Method.
+
 **Foundations**
-- Good, I. J. (1966). Speculations concerning the first ultraintelligent machine. In F. L. Alt & M. Rubinoff (Eds.), *Advances in Computers* (Vol. 6, pp. 31–88). Academic Press. https://doi.org/10.1016/S0065-2458(08)60418-0 (©1965) [P]
-- Vinge, V. (1993). The coming technological singularity: How to survive in the post-human era. In *Vision-21: Interdisciplinary Science and Engineering in the Era of Cyberspace* (NASA CP-10129, pp. 11–22). https://ntrs.nasa.gov/citations/19940022856 [P]
-- Kurzweil, R. (2001, March 7). The law of accelerating returns. KurzweilAI.net. https://www.writingsbyraykurzweil.com/the-law-of-accelerating-returns [S]
-- Kurzweil, R. (2005). *The Singularity Is Near: When Humans Transcend Biology*. Viking. [S]
-- Chalmers, D. J. (2010). The singularity: A philosophical analysis. *Journal of Consciousness Studies*, 17(9–10), 7–65. https://consc.net/papers/singularity.pdf [P]
-- Yudkowsky, E. (2013). *Intelligence Explosion Microeconomics* (Technical Report 2013-1). Machine Intelligence Research Institute. https://intelligence.org/files/IEM.pdf [P]
-- Tennie, C., Call, J., & Tomasello, M. (2009). Ratcheting up the ratchet: On the evolution of cumulative culture. *Philosophical Transactions of the Royal Society B*, 364(1528), 2405–2415. https://doi.org/10.1098/rstb.2009.0052 [P]
-- Boyd, R., Richerson, P. J., & Henrich, J. (2011). The cultural niche: Why social learning is essential for human adaptation. *PNAS*, 108(Suppl. 2), 10918–10925. https://doi.org/10.1073/pnas.1100290108 [P]
+- Good, I. J. (1966). Speculations concerning the first ultraintelligent machine. In F. L. Alt & M. Rubinoff (Eds.), *Advances in Computers* (Vol. 6, pp. 31–88). Academic Press. https://doi.org/10.1016/S0065-2458(08)60418-0 (©1965) [P][I]
+- Vinge, V. (1993). The coming technological singularity: How to survive in the post-human era. In *Vision-21* (NASA CP-10129, pp. 11–22). https://ntrs.nasa.gov/citations/19940022856 [P][I]
+- Kurzweil, R. (2001, March 7). The law of accelerating returns. https://www.writingsbyraykurzweil.com/the-law-of-accelerating-returns [S][I]
+- Kurzweil, R. (2005). *The Singularity Is Near*. Viking. [S][I]
+- Chalmers, D. J. (2010). The singularity: A philosophical analysis. *Journal of Consciousness Studies*, 17(9–10), 7–65. https://consc.net/papers/singularity.pdf [P][I]
+- Yudkowsky, E. (2013). *Intelligence Explosion Microeconomics* (Technical Report 2013-1). MIRI. https://intelligence.org/files/IEM.pdf [P][I]
+- Tennie, C., Call, J., & Tomasello, M. (2009). Ratcheting up the ratchet. *Phil. Trans. R. Soc. B*, 364(1528), 2405–2415. https://doi.org/10.1098/rstb.2009.0052 [P][I]
+- Boyd, R., Richerson, P. J., & Henrich, J. (2011). The cultural niche. *PNAS*, 108(Suppl. 2), 10918–10925. https://doi.org/10.1073/pnas.1100290108 [P][I]
 
 **Critiques of milestone charts**
-- Myers, P. Z. (2005, September 21). Singularly silly singularity. *Pharyngula* (blog). Reposted 2009: https://scienceblogs.com/pharyngula/2009/02/09/singularly-silly-singularity [P]
-- Modis, T. (2002). Forecasting the growth of complexity and change. *Technological Forecasting and Social Change*, 69(4), 377–404. https://doi.org/10.1016/S0040-1625(01)00172-X [P for citation; S for content]
-- Modis, T. (2006). The singularity myth. *Technological Forecasting and Social Change*, 73(2), 104–112. https://doi.org/10.1016/j.techfore.2005.12.004 [P for citation; S for content]
+- Myers, P. Z. (2005, September 21). Singularly silly singularity. *Pharyngula*. https://scienceblogs.com/pharyngula/2009/02/09/singularly-silly-singularity [P][I]
+- Modis, T. (2002). Forecasting the growth of complexity and change. *Technological Forecasting and Social Change*, 69(4), 377–404. https://doi.org/10.1016/S0040-1625(01)00172-X [P/S][I]
+- Modis, T. (2006). The singularity myth. *Technological Forecasting and Social Change*, 73(2), 104–112. https://doi.org/10.1016/j.techfore.2005.12.004 [P/S][I]
 
 **Growth and R&D models**
-- Hanson, R. (2000). *Long-term growth as a sequence of exponential modes* (Working paper). George Mason University. https://mason.gmu.edu/~rhanson/longgrow.html [P]
-- Jones, C. I. (1995). R&D-based models of economic growth. *Journal of Political Economy*, 103(4), 759–784. https://doi.org/10.1086/262002 [P for citation]
-- Aghion, P., Jones, B. F., & Jones, C. I. (2019). Artificial intelligence and economic growth. In A. Agrawal, J. Gans & A. Goldfarb (Eds.), *The Economics of Artificial Intelligence: An Agenda* (pp. 237–282). University of Chicago Press. https://www.nber.org/chapters/c14015 (year given as 2018 in some records; end page unconfirmed) [P]
-- Bloom, N., Jones, C. I., Van Reenen, J., & Webb, M. (2020). Are ideas getting harder to find? *American Economic Review*, 110(4), 1104–1144. https://doi.org/10.1257/aer.20180338 [P]
-- Davidson, T. (2023). *What a compute-centric framework says about takeoff speeds*. Open Philanthropy. Summary: https://www.alignmentforum.org/posts/Gc9FGtdXhK9sCSEYu/what-a-compute-centric-framework-says-about-ai-takeoff [S]
-- Erdil, E., & Besiroglu, T. (2023). Explosive growth from AI automation: A review of the arguments. arXiv:2309.11690. https://arxiv.org/abs/2309.11690 [P]
-- Besiroglu, T., Erdil, E., & Ho, A. (2024, May 17). Do the returns to software R&D point towards a singularity? Epoch AI. https://epoch.ai/blog/do-the-returns-to-software-rnd-point-towards-a-singularity [P]
-- Eth, D., & Davidson, T. (2025, March 26). Will AI R&D automation cause a software intelligence explosion? Forethought. https://www.forethought.org/research/will-ai-r-and-d-automation-cause-a-software-intelligence-explosion [P]
-- Davidson, T., & Houlden, T. (2025). How quick and big would a software intelligence explosion be? Forethought. https://www.forethought.org/research/how-quick-and-big-would-a-software-intelligence-explosion-be [P]
+- Hanson, R. (2000). *Long-term growth as a sequence of exponential modes* (Working paper). https://mason.gmu.edu/~rhanson/longgrow.html [P][I]
+- Jones, C. I. (1995). R&D-based models of economic growth. *Journal of Political Economy*, 103(4), 759–784. https://doi.org/10.1086/262002 [P][I]
+- Aghion, P., Jones, B. F., & Jones, C. I. (2019). Artificial intelligence and economic growth. In A. Agrawal, J. Gans & A. Goldfarb (Eds.), *The Economics of Artificial Intelligence* (pp. 237–282). University of Chicago Press. https://www.nber.org/chapters/c14015 [P][I]
+- Bloom, N., Jones, C. I., Van Reenen, J., & Webb, M. (2020). Are ideas getting harder to find? *American Economic Review*, 110(4), 1104–1144. https://doi.org/10.1257/aer.20180338 [P][I]
+- Nordhaus, W. D. (2021). Are we approaching an economic singularity? Information technology and the future of economic growth. *American Economic Journal: Macroeconomics*, 13(1), 299–332. https://doi.org/10.1257/mac.20170105 [P/S][I]
+- Acemoglu, D. (2025). The simple macroeconomics of AI. *Economic Policy*, 40(121), 13–58. https://doi.org/10.1093/epolic/eiae042 (NBER WP 32487, 2024) [S][I]
+- Davidson, T. (2023). *What a compute-centric framework says about takeoff speeds*. Open Philanthropy. Summary: https://www.alignmentforum.org/posts/Gc9FGtdXhK9sCSEYu/what-a-compute-centric-framework-says-about-ai-takeoff [S][I]
+- Erdil, E., & Besiroglu, T. (2023). Explosive growth from AI automation: A review of the arguments. arXiv:2309.11690. https://arxiv.org/abs/2309.11690 [P][I]
+- Besiroglu, T., Erdil, E., & Ho, A. (2024). Do the returns to software R&D point towards a singularity? Epoch AI. https://epoch.ai/blog/do-the-returns-to-software-rnd-point-towards-a-singularity [P][I]
+- Eth, D., & Davidson, T. (2025). Will AI R&D automation cause a software intelligence explosion? Forethought. https://www.forethought.org/research/will-ai-r-and-d-automation-cause-a-software-intelligence-explosion [P][I]
+- Davidson, T., & Houlden, T. (2025). How quick and big would a software intelligence explosion be? Forethought. https://www.forethought.org/research/how-quick-and-big-would-a-software-intelligence-explosion-be [P][I]
+- Davidson, T., Halperin, B., Houlden, T., & Korinek, A. (2026). When does automating AI research produce explosive growth? Feedback loops in innovation networks (NBER Working Paper 35155). https://doi.org/10.3386/w35155 [S][I]
+- Trammell, P., & Carey, D. (2026, December 17). *Scaling for performance* (Working paper). Epoch AI. https://epoch.ai/files/Scaling_for_Performance.pdf [P][I]
 
 **Empirical measurement**
-- Kwa, T., West, B., Becker, J., et al. (2025). Measuring AI ability to complete long software tasks. arXiv:2503.14499 (v4, July 2026). https://arxiv.org/abs/2503.14499 [P]
-- METR. (2026, January 29). Time Horizon 1.1. https://metr.org/blog/2026-1-29-time-horizon-1-1 [P]
-- METR. (2026, November 20). Q4 2026 capability update. https://metr.org/blog/2026-11-20-q4-2026-capability-update/ [P, partial read]
-- Ho, A., Besiroglu, T., Erdil, E., et al. (2024). Algorithmic progress in language models. arXiv:2403.05812. https://arxiv.org/abs/2403.05812 [P]
-- Sevilla, J., & Roldán, E. (2024, May 28). Training compute of frontier AI models grows by 4–5x per year. Epoch AI. https://epoch.ai/blog/training-compute-of-frontier-ai-models-grows-by-4-5x-per-year [P]
-- Chan, J. S., Chowdhury, N., Jaffe, O., et al. (2024). MLE-bench: Evaluating machine learning agents on machine learning engineering. arXiv:2410.07095. https://arxiv.org/abs/2410.07095 [P]
-- Wijk, H., Lin, T., Becker, J., et al. (2024). RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts. arXiv:2411.15114. https://arxiv.org/abs/2411.15114 [P]
-- Starace, G., Jaffe, O., Sherburn, D., et al. (2025). PaperBench: Evaluating AI's ability to replicate AI research. arXiv:2504.01848. https://arxiv.org/abs/2504.01848 [P]
-- Becker, J., Rush, N., Barnes, E., & Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. arXiv:2507.09089. https://arxiv.org/abs/2507.09089 [P]
-- METR. (2026, February 24). Uplift update. https://metr.org/blog/2026-02-24-uplift-update/ [P]
+- Kwa, T., West, B., Becker, J., et al. (2025). Measuring AI ability to complete long software tasks. arXiv:2503.14499. https://arxiv.org/abs/2503.14499 [P][I]
+- METR. (2026, January 29). Time Horizon 1.1. https://metr.org/blog/2026-1-29-time-horizon-1-1 [P][I]
+- METR. (2026, November 20). Q4 2026 capability update. https://metr.org/blog/2026-11-20-q4-2026-capability-update/ [P][I]
+- METR. (2026, November 5). *Independent assessment of AI R&D acceleration at Anthropic in October 2026*. https://metr.org/anthropic-ai-rd-acceleration-assessment-oct-2026.pdf [P][D*]
+- Ho, A., Besiroglu, T., Erdil, E., et al. (2024). Algorithmic progress in language models. arXiv:2403.05812. https://arxiv.org/abs/2403.05812 [P][I]
+- Sevilla, J., & Roldán, E. (2024). Training compute of frontier AI models grows by 4–5x per year. Epoch AI. https://epoch.ai/blog/training-compute-of-frontier-ai-models-grows-by-4-5x-per-year [P][I]
+- Chan, J. S., et al. (2024). MLE-bench. arXiv:2410.07095. https://arxiv.org/abs/2410.07095 [P][D*]
+- Wijk, H., et al. (2024). RE-Bench. arXiv:2411.15114. https://arxiv.org/abs/2411.15114 [P][I]
+- Starace, G., et al. (2025). PaperBench. arXiv:2504.01848. https://arxiv.org/abs/2504.01848 [P][D*]
+- Owen, D. (2026, October 7; updated December 10). Can AI automate AI R&D yet? Early evidence from InnovationEval: No. Epoch AI. https://epoch.ai/publications/innovationeval [P][I]
+- Becker, J., Rush, N., Barnes, E., & Rein, D. (2025). Measuring the impact of early-2025 AI on experienced open-source developer productivity. arXiv:2507.09089. https://arxiv.org/abs/2507.09089 [P][I]
+- METR. (2026, February 24). Uplift update. https://metr.org/blog/2026-02-24-uplift-update/ [P][I]
+- Daniotti, S., Wachs, J., Feng, X., & Neffke, F. (2026). Who is using AI to code? Global diffusion and impact of generative AI. *Science*, 391(6787), 831–835. https://doi.org/10.1126/science.adz9311 (preprint arXiv:2506.08945) [S][I]
+- Denain, J.-S., Kwon, J., & Ho, A. (2026, June 17). Toward an O\*NET for AI R&D. Epoch AI. https://epoch.ai/gradient-updates/toward-an-onet-for-ai-rnd [P][I]
 
-**Company self-reports on AI's share of AI development**
-- Fortune. (2024, October 30). Google CEO on AI-generated code. https://fortune.com/2024/10/30/googles-code-ai-sundar-pichai [S]
-- Semafor. (2026, April 24). Google CEO says 75% of company's new code is AI-generated. https://www.semafor.com/article/04/24/2026/google-ceo-says-75-of-companys-new-code-is-ai-generated [S]
-- Fortune. (2026, January 29). Code at Anthropic and OpenAI now AI-written. https://fortune.com/2026/01/29/100-percent-of-code-at-anthropic-and-openai-is-now-ai-written-boris-cherny-roon/ [S]
-- Favaro, M., & Clark, J. (2026). When AI builds itself. Anthropic Institute. https://www.anthropic.com/institute/recursive-self-improvement [CR]
-- OpenAI. (2026, September 6). Research acceleration: A view inside OpenAI. https://openai.com/index/research-acceleration-view-inside-openai/ [CR]
+**Developer self-reports**
+- Alphabet. (2024, October 29). Q3 2024 earnings: CEO remarks. https://blog.google/inside-google/message-ceo/alphabet-earnings-q3-2024/ [P][D]
+- Alphabet. (2025, April 24). Q1 2025 earnings call (quoted in Diginomica). https://diginomica.com/google-cloud-revenue-281-year-year-alphabet-shrugs-tariff-trauma-strong-q1 [S][D]
+- Alphabet. (2025, October 29). Q3 2025 earnings call transcript. https://s206.q4cdn.com/479360582/files/doc_events/2025/Oct/29/2025_Q3_Earnings_Transcript.pdf [P][D]
+- Pichai, S. (2026, April 22). Google Cloud Next 2026 remarks. https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/cloud-next-2026-sundar-pichai/ [P][D]
+- TechCrunch. (2025, April 29). Microsoft CEO says up to 30% of the company's code was written by AI. https://techcrunch.com/2025/04/29/microsoft-ceo-says-up-to-30-of-the-companys-code-was-written-by-ai/ [S][D]
+- Fortune. (2026, January 29). Code at Anthropic and OpenAI. https://fortune.com/2026/01/29/100-percent-of-code-at-anthropic-and-openai-is-now-ai-written-boris-cherny-roon/ [S][D]
+- Favaro, M., & Clark, J. (2026). When AI builds itself. Anthropic Institute. https://www.anthropic.com/institute/recursive-self-improvement [P][D]
+- OpenAI. (2026, September 6). Research acceleration: A view inside OpenAI. https://openai.com/index/research-acceleration-view-inside-openai/ [P][D]
 
 ---
 
-## 9. Corrections to the original candidate list
+## 9. Corrections log
+
+### From the original candidate list (v0.1)
 
 | Original entry | Correction |
 |---|---|
 | Good (1965) | Published 1966; ©1965 |
-| Vinge (1993) as a standalone essay | NASA symposium paper (CP-10129), later adapted in *Whole Earth Review* |
-| METR doubling "every ~7 months" | True for 2019–2025; recent estimates ~3–4 months |
-| METR paper title | Current version says "Long *Software* Tasks" |
-| "Davidson et al." takeoff models at Epoch | Returns-to-software estimates: Besiroglu, Erdil & Ho (Epoch AI); intelligence-explosion papers: Eth & Davidson, Davidson & Houlden (Forethought) |
-| Hanson "papers" on growth modes | One unpublished working paper (2000) |
+| Vinge (1993) as a standalone essay | NASA symposium paper (CP-10129) |
+| METR doubling "every ~7 months" | True for 2019–2025; later estimates are shorter, but see section 4.1 on comparability |
+| "Davidson et al." takeoff models at Epoch | Epoch: Besiroglu, Erdil & Ho; Forethought: Eth & Davidson, Davidson & Houlden |
+| Hanson "papers" | One unpublished working paper (2000) |
 
-**Leads not yet verified, not cited:** an NBER working paper by Davidson, Halperin, Houlden & Korinek on AI feedback loops; a 2026 Anthropic working paper on recursive self-improvement; Kevin Drum's 2005 extension of the Kurzweil chart; the internal AI R&D evaluation sections of recent model system cards.
+### From the GPT-6.2 critique (v0.1 → v0.2)
+
+| v0.1 statement | Correction |
+|---|---|
+| α > 1 ⇔ r > 1 | Holds only when research input ∝ capability (η = 1); in general η·r > 1 |
+| α > 1 "supports H1" | Withdrawn: the model has no S, and q is constant for fixed α |
+| Falling METR doubling time "is" an interval ratio below 1 | Withdrawn: trend estimates from different studies are not adjacent intervals |
+| Forethought "range 0.4–3.6" | A subjective log-uniform distribution, not a confidence interval; parameter is r_cog = λα/β |
+| Microsoft "~30%" | 20–30% |
+| Google "share of new code" for all four points | Definitions differ by data point; the ~50% figure was said by the CFO |
+| Anthropic 52× and 4× reported without qualification | Anthropic's own caveats restored |
+| Company code shares as "candidates for S" | Not measurements of S |
+| Research gap "largely open" | Withdrawn; empirical work is under way (METR, OpenAI, Anthropic) |
+| Self-measurement as "one small data point" | Excluded as evidence; a separate methodological experiment |
+| Hanson's modes resemble ISH's generations | Conceptual antecedent only |
+
+**Leads not yet verified, not cited:** Kevin Drum's 2005 extension of the Kurzweil chart; Bostrom (2014); Chollet (2019); Wolpert & Macready (1997); the internal AI R&D evaluation sections of recent model system cards; Cunningham et al. (2026), cited by Trammell & Carey.

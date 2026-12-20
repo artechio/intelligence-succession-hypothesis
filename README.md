@@ -42,7 +42,7 @@ Full details in [PROTOCOL.md](PROTOCOL.md).
 | [`02-model/`](02-model/) | Mathematical model | 🟡 Early draft |
 | [`03-data/`](03-data/) | Data and collection scripts | ⚪ Not started |
 | [`04-analysis/`](04-analysis/) | Analysis and figures | ⚪ Not started |
-| [`05-critique/`](05-critique/) | Critiques and responses | ⚪ Not started |
+| [`05-critique/`](05-critique/) | Critiques and responses | 🟢 Active |
 | [`06-findings/`](06-findings/) | Conclusions | ⚪ Not started |
 | [`logs/`](logs/) | Session logs and human interventions | 🟢 Active |
 
