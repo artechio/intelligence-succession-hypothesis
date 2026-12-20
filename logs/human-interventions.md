@@ -19,5 +19,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Choose model | Chose OpenAI GPT as the critic model: "OpenAI GPT" | session-003 |
 | 2026-12-20 | Lead observer | Relay | Opened ChatGPT in the browser pane for the author to run the critic review: "I've opened chatgpt for you in the browser pan". The author, not the observer, pasted the prompt and retrieved the answer (see session-003). | session-003 |
 | 2026-12-20 | Lead observer | Set direction | Asked for the critic to re-review literature review v0.2 before merging: "Re-run GPT review" | session-003 |
+| 2026-12-20 | Lead observer | Approve | Approved merging PR #1 (literature review v0.3) and directed the redesign of the model and pre-registration: "Merge and redesign". The author ran the merge command. | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
