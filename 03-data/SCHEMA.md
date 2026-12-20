@@ -1,0 +1,160 @@
+# Data schema
+
+**Status:** 🟡 Draft for pre-registration v0.4 (not yet locked)
+
+This file defines the raw data files for the confirmatory analysis. It implements sections 3.1–3.4, 5.1 and 5.2 of the [pre-registration](../00-preregistration/hypothesis.md). [`scripts/prepare.py`](scripts/prepare.py) applies those rules mechanically; [`04-analysis/confirmatory.py`](../04-analysis/confirmatory.py) runs section 6 on its output. Any difference between this file, the scripts and the pre-registration is an error in one of them.
+
+Empty templates for every file are in [`templates/`](templates/). **No data is collected before the lock** (pre-registration, section 5).
+
+---
+
+## 1. Workflow
+
+| Step | Who | What |
+|---|---|---|
+| At lock | Author | Fill `raw/study.json` (the lock date L) and `raw/developers.csv` (the developer list at L, section 4 below). Commit both with the lock. |
+| L + 12 to L + 66 months | Author | Enter records in the raw files as figures are published. Record every source; fill the validity-check form (`series.csv`) for each S, K and H series. Never edit a record after entry: a corrected figure is a **new record** with its own publication date. |
+| L + 66 months | Author | Run `python 03-data/scripts/prepare.py --freeze`. This writes `processed/` and `processed/MANIFEST.json` (SHA-256 of every raw and processed file). Commit; the critic reviews the inclusion log and the linking decisions (section 5.3). |
+| After the review | Author | Run `python 04-analysis/confirmatory.py`, unchanged. It refuses to run if any file differs from the manifest. |
+
+**Rules for entering records**
+- **One record per published figure.** If a figure is published again with a different value, enter it again with the new publication date. The first-published figure is used in the primary analysis; the latest only in sensitivity analysis 9 (section 5.1, rule 5).
+- **Copy figures as published.** Enter a range as a range and a rounded value with its rounding step. Do not convert units or round.
+- **Every record has a source URL.** Record whether the page is archived in `notes`.
+- **Judgements** (the "pass" checks in `series.csv`, which organisation a model belongs to) are explained in `notes`. The critic reviews them at the freeze.
+
+---
+
+## 2. Files in `raw/`
+
+Dates are ISO 8601 (`YYYY-MM-DD`). Numbers use a decimal point. Empty means missing. All files are UTF-8 CSV with a header row.
+
+### 2.1 `study.json`
+
+| Field | Meaning |
+|---|---|
+| `lock_date` | L, the date the tag `prereg-v1` is created. Boundaries are L + 12, 24, 36, 48 and 60 calendar months (if that day does not exist, the last day of the month). |
+
+### 2.2 `developers.csv`: the developer list (section 5.2)
+
+| Column | Meaning |
+|---|---|
+| `developer_id` | Short stable id, e.g. `anthropic` |
+| `name` | Organisation name |
+| `parent_id` | If a subsidiary, the parent's `developer_id`; its data is counted with the parent |
+| `inclusion_basis` | `measured_12m_before_L` (released a model measured on METR's time-horizon suite in the 12 months before L) or `top10_after_L` (a model entered the top ten on that suite after L) |
+| `basis_date` | Date of the release or ranking that qualified it |
+| `basis_source_url` | Where that is shown |
+| `notes` | |
+
+Records for an organisation not in this list are excluded and logged.
+
+### 2.3 `capability.csv`: capability measurements (section 3.1)
+
+| Column | Meaning |
+|---|---|
+| `record_id` | Unique id |
+| `series` | `primary` (METR 50% time horizon) or `secondary` (the series named at lock) |
+| `developer_id` | Developer of the model |
+| `model_id` | Stable id of the model; the same model on several suite versions has the same id |
+| `model_name` | As published |
+| `release_date` | Public release of the model |
+| `announced_date` | First public announcement, if before release |
+| `first_evaluated_date` | Earliest published evaluation of the model, if known |
+| `suite_version` | Version of the benchmark suite |
+| `horizon_minutes` | The value C (for the primary series, minutes) |
+| `ci_low_minutes`, `ci_high_minutes` | Published interval, recorded but not used |
+| `published_date` | Date this figure was first published |
+| `source_url`, `notes` | |
+
+**Models from before L are entered too.** They do not enter the analysis, but they count for the frontier rule: a model is a frontier model if its C is at least the highest C of any earlier model of the same developer in the same segment. The same holds for models excluded by rules 5.1.2 and 5.1.3.
+
+### 2.4 `suite_versions.csv`: order of benchmark versions
+
+| Column | Meaning |
+|---|---|
+| `series` | `primary` or `secondary` |
+| `suite_version` | As in `capability.csv` |
+| `order` | Integer, increasing with time |
+| `notes` | |
+
+Needed when a series has more than one version.
+
+### 2.5 `series.csv`: S, K and H series, with the validity-check form (section 3.4)
+
+One row per series: one publisher's figures for one quantity for one developer, under one definition.
+
+| Column | Meaning | Validity check |
+|---|---|---|
+| `series_id` | Unique id | |
+| `quantity` | `S`, `K` or `H` | |
+| `developer_id` | Developer the figures describe | |
+| `publisher` | Who published them | |
+| `source_tag` | `I`, `D-A`, `D-B` or `D` (literature review, Method) | 8. Tagged |
+| `definition_url` | Where the definition is stated | |
+| `sampling_design` | For S: the sampling design of the standard errors | 7. Uncertainty |
+| `check_public` | `pass` if published so that anyone can obtain the same figures | 1. Public |
+| `check_defined` | `pass` if it states what it measures; for S, follows section 3.2 or documents each difference | 2. Defined |
+| `check_scope` | `pass` if, for S, it covers AI R&D as in section 3.2 (for K and H: research and training compute, research staff) | 6. Scope |
+| `deviations` | Each documented difference from section 3.2 | |
+| `ai_systems` | For S: which AI systems did the work, if reported | |
+| `author_exposure` | `yes` if the author received non-public information about the series (rule 5.1.6); the series is then excluded | |
+| `notes` | Reasons for the judgements above | |
+
+Checks 3 (dated), 4 (aligned) and 5 (consistent) are applied by the script to the measurements (section 3 below).
+
+### 2.6 `measurements.csv`: S, K and H figures
+
+| Column | Meaning |
+|---|---|
+| `record_id` | Unique id |
+| `series_id` | The series in `series.csv` |
+| `period_start`, `period_end` | The period the figure refers to. For S and K: the calendar quarter ending at a yearly boundary. For H: `period_end` is the date of the count |
+| `value` | S as a fraction between 0 and 1; K as a positive rate (FLOP a year); H as a head count |
+| `range_low`, `range_high` | If a range was published instead of a value |
+| `rounding_step` | If the value was published rounded (e.g. `0.05` for "about 40%") |
+| `se_reported` | The reported standard error, in the same units as the value (required for S) |
+| `unit` | Unit as published |
+| `published_date` | Date this figure was first published |
+| `source_url`, `notes` | |
+
+---
+
+## 3. What `prepare.py` does
+
+**Capability (section 3.1, 5.1)**
+1. Excludes records of unlisted developers or with no release date, publication date or value.
+2. Keeps one figure per developer, model and suite version: the first published (or, for sensitivity 9, the latest).
+3. **Links consecutive suite versions** if at least five models were measured on both, spanning at least one doubling, the 95% interval of b in ln C_new = a + b·ln C_old contains 1, and |b − 1| ≤ 0.15. Otherwise the new version starts a new **segment**. Values are converted to the newest version of their segment; a model measured on several versions of a segment uses the newest.
+4. Marks a model as an **observation** if it was released after L, was not announced or evaluated on or before L, and its figure was first published after L.
+5. Marks **frontier** models, within each developer and segment, in release order, over all models including those before L.
+6. Computes **study time**: exactly k at boundary k, linear in days between boundaries.
+
+**S, K and H (sections 3.2–3.4, 5.1, 5.2)**
+1. Excludes a series if a judged check is not `pass`, its tag is missing, S has no sampling design, the author was exposed, or its developer is not listed.
+2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest).
+3. Excludes a measurement if its period does not end within 31 days of a boundary; or, for S and K, if it is not a quarter (80–100 days); or if it begins on or before L; or if it was first published on or before L; or if it has no value; or if, for S, no standard error is reported.
+4. Converts ranges to their midpoint, and adds width/√12 and rounding step/√12 to the standard error (section 5.2).
+5. Excludes a series with fewer than four consecutive yearly measurements left (check 5).
+6. If several series pass for one developer and quantity, uses the highest tag ([I] > [D-A] > [D-B] > [D]); then, for S, the smaller mean standard error; then the earliest first publication.
+
+Every exclusion is written, with its rule, to `processed/inclusion_log.csv`.
+
+**Outputs in `processed/`**: `capability.csv` (one row per model and segment, with study time, ln C on the segment scale, frontier and observation flags), `boundaries.csv` (S, SE(S), ln K and ln H for each developer at boundaries 1–5), `linking.csv`, `inclusion_log.csv`, `study.json`, and, after `--freeze`, `MANIFEST.json`.
+
+---
+
+## 4. The developer list at L
+
+The list is defined by a rule (section 5.2) that refers to L. It is therefore filled in **at lock**, from METR's published results for the 12 months before L, and committed with the lock. It is not filled in now, because L is not yet known.
+
+---
+
+## 5. Interpretations the critic should check
+
+The pre-registration leaves these open; the scripts resolve them as follows.
+- **Frontier rule across the cutoff.** Models released before L, or excluded by rules 5.1.2–5.1.3, still count when deciding whether a later model is a frontier model, as "the highest measured C of any model from that developer so far" requires. They are not observations.
+- **Q1 units.** Q1 uses the same units as H1: a developer within one benchmark segment.
+- **Covariance across segments.** In the reliability rule, two windows share measurement error whenever they use the same developer's S at the same boundary, even in different segments.
+- **Lagged ΔZ (sensitivity 8).** Window w uses Z at boundaries w − 1 and w, so window 1 has no lag and is dropped; the S cap applies to the boundaries used.
+- **Sensitivity 5 (each developer separately)** needs at least five windows for a regression with ΔZ and Δln K; with four windows it is never estimable, and the windows are listed instead.

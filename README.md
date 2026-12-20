@@ -42,8 +42,8 @@ Full details in [PROTOCOL.md](PROTOCOL.md).
 | [`00-preregistration/`](00-preregistration/) | Hypothesis, definitions, falsification criteria | 🟡 Draft v0.4, awaiting critic review |
 | [`01-literature/`](01-literature/) | Literature review | 🟡 Draft |
 | [`02-model/`](02-model/) | Mathematical model and power simulation | 🟡 Draft v0.4, awaiting critic review |
-| [`03-data/`](03-data/) | Data and collection scripts | ⚪ Not started |
-| [`04-analysis/`](04-analysis/) | Analysis and figures | ⚪ Not started |
+| [`03-data/`](03-data/) | Data schema and preparation script | 🟡 Schema drafted; no data (waiting for the lock) |
+| [`04-analysis/`](04-analysis/) | Analysis and figures | 🟡 Confirmatory script drafted, tested on simulated data |
 | [`05-critique/`](05-critique/) | Critiques and responses | 🟢 Active |
 | [`06-findings/`](06-findings/) | Conclusions | ⚪ Not started |
 | [`logs/`](logs/) | Session logs and human interventions | 🟢 Active |

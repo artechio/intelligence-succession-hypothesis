@@ -1,6 +1,17 @@
 # Analysis
 
-**Status:** ⚪ Not started
+**Status:** 🟡 Confirmatory script drafted and tested on simulated data (pre-registration v0.4); not run on real data
+
+- [`confirmatory.py`](confirmatory.py): the registered analysis (pre-registration, section 6): H1, Q1, the nine sensitivity analyses, and the descriptive generation counts (section 4). It checks the data against the frozen manifest first and refuses to run if anything changed.
+- [`tests/test_against_simulation.py`](tests/test_against_simulation.py): generates data with the power simulation, writes it in the raw-data schema, runs the whole pipeline, and checks that every replication gets the same outcome and estimate as the simulation's own procedure.
+- [`tests/test_rules.py`](tests/test_rules.py): unit tests for the data rules (cutoffs, vintages, ranges, source hierarchy, linking and segments) and the gates.
+
+Run the tests (Python 3.10+, numpy, scipy):
+
+```
+python 04-analysis/tests/test_against_simulation.py
+python 04-analysis/tests/test_rules.py
+```
 
 - **Confirmatory** analyses are only those specified in the pre-registration.
 - Any other analysis is labelled **exploratory** and placed in `exploratory/`.

@@ -339,8 +339,9 @@ The two results are reported side by side. Neither is used to explain the other.
 - [x] The false "supported" and false "contradicted" rates at the thresholds are each at most 3.5% in every simulated row (section 6.1): 0.2–3.2%, after window fixed effects entered the primary regression
 - [x] The H1 threshold β = 0.5 confirmed, now that it corresponds to λ ≈ 0.70 in the main scenario (section 6.3); kept, by the observer's direction
 - [ ] Name the secondary capability series (section 3.1)
-- [ ] Data-schema file in `03-data/` implementing sections 3.2–3.4 and 5.2, with the validity-check form and the developer list at L
-- [ ] Analysis script in `04-analysis/` implementing section 6 exactly, tested on simulated data only, and checked to give the same results as the simulation's procedure
+- [x] Data-schema file in `03-data/` implementing sections 3.2–3.4 and 5.2, with the validity-check form ([`03-data/SCHEMA.md`](../03-data/SCHEMA.md), [`prepare.py`](../03-data/scripts/prepare.py)). The developer list is defined relative to L and is filled in at lock.
+- [x] Analysis script in `04-analysis/` implementing section 6 exactly ([`confirmatory.py`](../04-analysis/confirmatory.py)), tested on simulated data only, and checked to give the same results as the simulation's procedure: identical outcomes and estimates in 900 of 900 simulated replications ([tests](../04-analysis/tests/))
+- [ ] Fill in the developer list at L (`03-data/raw/developers.csv`) and commit it with the lock
 - [ ] Observer approves the lock
 
 ---
