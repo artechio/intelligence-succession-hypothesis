@@ -17,14 +17,23 @@ Who ran it:    The observer opened ChatGPT in the browser pane; the author paste
 Earlier run:   The author first sent the same prompt in an ordinary (personalized) chat.
                After the observer's suggestion, the author left that chat without reading the
                answer; it is not used. It remains in the observer's ChatGPT history.
+               Disclosure: while looking for the Stop button in that chat, a page search
+               returned three sentences of its answer: "Organizations making disappointing
+               progress stop reporting.", "Reporting Q1 estimates at month 36 creates an
+               interim analysis, even if the study cannot stop." and "A fixed final analysis
+               date is useful and addresses one form of optional stopping." Nothing else of it
+               was read.
 Transcription: Not converted. The text below is GPT's own Markdown, read from ChatGPT's stored
                copy of the conversation (conversation 6b27a54d-5fc8-83eb-b44f-52f53de726f5,
                message 9888e7ac-8fa8-4c43-af11-48c17f7b5fd7) and saved by the observer as a
                file. ChatGPT's Copy button failed in the browser pane.
                ChatGPT stored a second message (0f647b0b-...) that is an exact copy of this
                message from "## Derivations checked" to the end; it is omitted.
-               Known artefact: one "<card>...</card>" block with an inline SVG chart (finding
-               5) is ChatGPT's rich-display markup; it is kept as written.
+               Known artefacts: ChatGPT's rich-display markup is kept as written. It includes
+               "<card>...</card>" blocks (charts and tables drawn in the chat, under findings 5,
+               7 and 27 and in "Derivations checked" and "Simulation checked"), "{@body ...}"
+               lines (code for an interactive chart) and "<Cite .../>" tags (citation markers
+               whose targets were not exported).
 SHA-256 of the critique body below (UTF-8, everything after this comment):
                6ed15c65833bd02654b76206899132f218edd3d4df8ab3aefc621fc6115f977c
                It matched the hash computed inside the page before export.

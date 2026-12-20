@@ -23,5 +23,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Relay | Opened ChatGPT in the browser pane for the methodology review: "chatgpt is opened in browser". The author pasted the fixed prompt and sent it. | session-003 |
 | 2026-12-20 | Lead observer | Set direction | Asked for the critic to run in a ChatGPT Temporary chat so it could not use the observer's ChatGPT memory: "you can use a feature called temporary chat in chatgpt to avoid accessing the memory". The author abandoned the first (personalized) run unread and re-ran the review in an unpersonalized Temporary chat. | session-003 |
 | 2026-12-20 | Lead observer | Set direction | Asked the author to export the answer as Markdown after ChatGPT's Copy button failed: "find a way to extract the season as markdown please" *(sic)*. The author exported GPT's stored Markdown; the observer saved the file and reported where: "In Downloads". | session-003 |
+| 2026-12-20 | Lead observer | Set direction | Directed the revision after the methodology critique: "Write v0.4 redesign". | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)

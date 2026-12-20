@@ -1,50 +1,69 @@
-"""Power simulation for the ISH pre-registration (v0.3).
+"""Power simulation for the ISH pre-registration (v0.4).
 
 Question: if the model in 02-model/README.md is true, how often would the
-pre-registered tests reach a decision with data that could realistically
-become public after the pre-registration is locked?
+registered confirmatory procedure (00-preregistration/hypothesis.md, section 6)
+reach each outcome, with data that could become public after the lock?
 
-Data-generating process, per developer d (t in years since lock), from
+This script implements the registered procedure in full: the cutoff, the
+frontier rule, the S cap, the data gate, the reliability rule and the decision
+rules for H1 and Q1. Any difference between this script and section 6 of the
+pre-registration is an error in one of them.
+
+Data-generating process, per developer (t in years since lock), from
 equation (1) of the model page:
 
     d ln C/dt = r = r0 * exp((phi - 1) * ln C + lam * (Z - Z0) + mu * ln K)
 
-    S       AI share of AI R&D work: logistic path starting at 30-60 %,
-            rising 0.5-1 logit units a year; Z = ln(1 / (1 - S))
-    K       research compute: ln K grows 1.0-1.6 a year on average for each
-            developer, varying from year to year (sd 0.3)
-    phi     diminishing returns, calibrated so that with lam = 0 the growth
-            rate stays roughly steady while compute grows:
-            (1 - phi) * r0 = mu * 1.3
-    releases  random gaps of 2-6 months; ln C measured with noise sigma_c
-    S, K    measured once a year, at each window boundary, with noise
-            (logit noise sigma_s on S; noise 0.2 on ln K)
+    S        AI share of AI R&D work: starts at 10-40 %; its logit rises by
+             0.3-0.9 a year on average for each developer, varying from year
+             to year (sd 0.3); Z = ln(1 / (1 - S)). A robustness scenario
+             ("smooth") uses the v0.3 paths: start 30-60 %, smooth rise
+             0.5-1 logit units a year.
+    K        research compute: ln K grows 1.0-1.6 a year on average for each
+             developer, varying from year to year (sd 0.3)
+    phi      diminishing returns, calibrated so that with lam = 0 the growth
+             rate stays roughly steady while compute grows:
+             (1 - phi) * r0 = mu * 1.3
+    releases random gaps of 2-6 months; ln C measured with noise sigma_c
+    S, K     measured at yearly boundaries 1..5 (cutoff rule 1), S with noise
+             sigma_s in percentage points (reported as its standard error),
+             ln K with noise 0.2
 
-With phi < 1 the *level* of S affects the level of C but not, in the long run,
-its growth rate. The growth rate depends on how fast S *rises* (model page,
-section 1.3). The pre-registered primary test therefore uses the change in Z:
+Estimands (defined on TRUE quantities, so that estimator bias can be reported):
 
-    primary (rate form)   r_w = a_d + theta * dZ_w + kappa * dlnK_w + e
-                          theta = lam / (1 - phi): the long-run effect of a
-                          sustained rise in Z on the growth rate
-    level form            ln r_w = a_d + lam * Z_w + mu * ln K_w + e
-                          (the form in the first v0.3 draft; shown for
-                          comparison: it is misspecified when phi < 1)
-    interval              descriptive test of S on ln q_n
-    two looks             rejected design for the primary test (3 years, then
-                          5 if inconclusive)
+    beta     H1. Population coefficient on dZ in the regression of the true
+             window growth rate (ln C at the window's end minus at its start)
+             on the true dZ and dlnK with developer fixed effects, over
+             windows with true S <= 0.95 at both ends.
+    A        Q1. Mean over developers of the relative acceleration 2c_d / b_d
+             from the fit ln C = a_d + b_d * tau + c_d * tau^2 to true ln C over
+             the five years (tau = t - 2.5).
 
-Windows: 12 months; only frontier models count (a release whose measured C is
-the developer's highest so far); a window needs >= 3 of them and a slope > 0;
-windows with measured S above 0.95 are dropped.
+Both are computed for each scenario from a large noise-free population.
 
-Decision rule: supported if estimate > SESOI and lower bound > 0; contradicted
-if upper bound < SESOI; otherwise inconclusive; "not estimable" if the
-regression cannot be run. 95 % t-intervals. SESOI: theta = 0.5 for the rate
-form; lam = 0.15 for the level form.
+Registered procedure (pre-registration section 6):
+
+    H1  windows w = 1..4 (boundaries w and w+1). Window eligible if it has >= 3
+        frontier models and measured S <= 0.95 at both ends. A developer
+        qualifies with >= 3 eligible windows; only qualifying developers are
+        used; >= 2 must qualify (gate). OLS of r on dZ and dlnK with developer
+        fixed effects, 95 % t-interval. Reliability of dZ (from reported
+        standard errors, within developers, net of dlnK) must be >= 0.8.
+    Q1  all frontier models released in (0, 5]; developer qualifies with >= 6
+        and a positive fitted slope; >= 2 must qualify. Quadratic fit for each
+        developer; A = mean of 2c_d / b_d; 95 % t-interval across developers
+        (D - 1 degrees of freedom).
+    Decision (both): not identifiable (gate, reliability, or not estimable);
+        supported if lower bound > SESOI; contradicted if upper bound < SESOI;
+        otherwise inconclusive. SESOI: beta = 0.5; A = 0.105 per year.
+
+Robustness scenarios (10 developers, precise measurement): industry-wide
+shocks, developers with different lam, reverse causation (S rises faster
+after fast capability growth, lam = 0) and selective attribution (reported S
+inflated after fast growth, lam = 0).
 
 Run:  python 02-model/power_simulation.py      (writes 02-model/power_results.md)
-Fixed seed: results are reproducible.
+Fixed seed: results are reproducible. Runtime: several minutes.
 """
 
 import math
@@ -55,205 +74,394 @@ import numpy as np
 from scipy import stats
 
 SEED = 20261220
-REPS = 500
-SESOI_THETA = 0.5
-SESOI_LAM = 0.15
+REPS = 1000
+REPS_BOUNDARY = 5000
+SESOI_BETA = 0.5
+SESOI_Q1 = 0.105                       # ln(1/0.9): intervals 10 % shorter a year
 MU = 0.3
-R0 = math.log(2) / (5 / 12)          # doubling every 5 months at lock
+R0 = math.log(2) / (5 / 12)            # doubling every 5 months at lock
 PHI = 1 - MU * 1.3 / R0
 S_CAP = 0.95
+REL_MIN = 0.8                          # reliability of dZ
 LEVEL = 0.95
-DT = 1 / 52                           # weekly steps
+DT = 1 / 52
 YEARS = 5
-NOISE = {"current": (0.3, 0.3), "precise S": (0.3, 0.05), "precise": (0.1, 0.05)}  # (sigma_c, sigma_s)
+STEPS = int(round(YEARS / DT))
+MAX_REL = 31
+SIGMA_K = 0.2
+# noise scenarios: (sigma on ln C per model, sigma on S in percentage points / 100)
+NOISE = {
+    "today": (0.3, 0.07),
+    "precise S": (0.3, 0.015),
+    "precise": (0.1, 0.015),
+    "very precise": (0.1, 0.005),
+}
+POP = 20000                            # developers in the noise-free population
 
 
-def simulate_developer(rng, lam, sigma_c, sigma_s):
-    steps = int(round(YEARS / DT))
-    t = np.arange(steps + 1) * DT
-    s0 = rng.uniform(0.3, 0.6)
-    logit0 = math.log(s0 / (1 - s0))
-    s = 1 / (1 + np.exp(-(logit0 + rng.uniform(0.5, 1.0) * t)))
-    z = np.log(1 / (1 - s))
-    gk_year = rng.uniform(1.0, 1.6) + rng.normal(0, 0.3, YEARS)
-    gk = gk_year[np.minimum((t[:-1]).astype(int), YEARS - 1)]
-    ln_k = np.concatenate([[0.0], np.cumsum(gk * DT)])
-    ln_c = np.zeros(steps + 1)
-    r = np.zeros(steps + 1)
-    for i in range(steps + 1):
-        r[i] = R0 * math.exp((PHI - 1) * ln_c[i] + lam * (z[i] - z[0]) + MU * ln_k[i])
-        if i < steps:
-            ln_c[i + 1] = ln_c[i] + r[i] * DT
+# ---------------------------------------------------------------- simulation
 
-    rel = [0.0]
-    while True:
-        nxt = rel[-1] + rng.uniform(2, 6) / 12
-        if nxt > YEARS:
+def simulate(rng, n, lam, variant=None, groups=1):
+    """Simulate n developers (n = groups * devs; groups share industry shocks).
+
+    Returns true paths and measured data as arrays.
+    """
+    devs = n // groups
+    t = np.arange(STEPS + 1) * DT
+    yr = np.minimum(t[:-1].astype(int), YEARS - 1)
+    lam_d = np.full(n, lam)
+    if variant == "heterogeneous":
+        lam_d = rng.uniform(0, 2 * lam, n)
+    if variant == "smooth":                            # v0.3 paths: high start, smooth rise
+        s0 = rng.uniform(0.3, 0.6, n)
+        slope = np.repeat(rng.uniform(0.5, 1.0, n)[:, None], YEARS, axis=1)
+    else:                                              # uneven adoption, year by year
+        s0 = rng.uniform(0.1, 0.4, n)
+        slope = rng.uniform(0.3, 0.9, n)[:, None] + rng.normal(0, 0.3, (n, YEARS))
+    logit = np.log(s0 / (1 - s0))
+    gk_year = rng.uniform(1.0, 1.6, n)[:, None] + rng.normal(0, 0.3, (n, YEARS))
+    shock_r = np.zeros((n, YEARS))
+    if variant == "industry shocks":
+        common = rng.normal(0, 1, (groups, YEARS))
+        common = np.repeat(common, devs, axis=0)
+        gk_year = gk_year + 0.3 * common              # common compute shocks
+        shock_r = 0.15 * common                        # common shocks to progress
+        slope = slope + 0.3 * common                   # and to adoption of AI
+
+    ln_c = np.zeros((n, STEPS + 1))
+    ln_k = np.zeros((n, STEPS + 1))
+    z = np.zeros((n, STEPS + 1))
+    s_path = np.zeros((n, STEPS + 1))
+    lg = logit.copy()
+    z0 = np.log(1 / (1 - 1 / (1 + np.exp(-lg))))
+    for i in range(STEPS + 1):
+        s_now = 1 / (1 + np.exp(-lg))
+        s_path[:, i] = s_now
+        z[:, i] = np.log(1 / (1 - s_now))
+        if i == STEPS:
             break
-        rel.append(nxt)
-    rel = np.array(rel)
-    idx = np.minimum(np.round(rel / DT).astype(int), steps)
-    measured = ln_c[idx] + rng.normal(0, sigma_c, len(rel))
-    running = np.maximum.accumulate(measured)
-    frontier = measured >= running
+        y = yr[i]
+        r = R0 * np.exp((PHI - 1) * ln_c[:, i] + lam_d * (z[:, i] - z0) + MU * ln_k[:, i]
+                        + shock_r[:, y])
+        ln_c[:, i + 1] = ln_c[:, i] + r * DT
+        ln_k[:, i + 1] = ln_k[:, i] + gk_year[:, y] * DT
+        rise = slope[:, y]
+        if variant == "reverse":
+            rise = rise + 1.0 * (r / R0 - 1)           # faster growth -> faster adoption
+        lg = lg + rise * DT
 
-    def at(arr, time):
-        return arr[min(int(round(time / DT)), steps)]
+    gaps = rng.uniform(2, 6, (n, MAX_REL)) / 12
+    rel = np.concatenate([np.zeros((n, 1)), np.cumsum(gaps, axis=1)], axis=1)[:, :MAX_REL]
+    valid = rel <= YEARS
+    idx = np.minimum(np.round(rel / DT).astype(int), STEPS)
+    true_c_rel = np.take_along_axis(ln_c, idx, axis=1)
+    return dict(n=n, t=t, ln_c=ln_c, ln_k=ln_k, z=z, s=s_path, rel=rel, valid=valid,
+                true_c_rel=true_c_rel)
 
-    s_obs, k_obs = [], []
-    for b in range(YEARS + 1):  # yearly measurements at window boundaries
-        true = at(s, b)
-        lg = math.log(true / (1 - true)) + rng.normal(0, sigma_s)
-        s_obs.append(1 / (1 + math.exp(-lg)))
-        k_obs.append(at(ln_k, b) + rng.normal(0, 0.2))
 
-    windows = []
-    # Cutoff rule 1: only measurements of periods after lock count, so the
-    # first admissible S and K point is at year 1; windows run from year 1.
+def boundary(arr, b):
+    return arr[:, int(round(b / DT))]
+
+
+def measure(rng, sim, sigma_c, sigma_s, variant=None):
+    """Add measurement noise and apply the frontier rule."""
+    n = sim["n"]
+    measured = sim["true_c_rel"] + rng.normal(0, sigma_c, sim["true_c_rel"].shape)
+    m_masked = np.where(sim["valid"], measured, -np.inf)
+    running = np.maximum.accumulate(m_masked, axis=1)
+    frontier = sim["valid"] & (m_masked >= running)
+    s_obs = np.zeros((n, YEARS + 1))
+    k_obs = np.zeros((n, YEARS + 1))
+    for b in range(1, YEARS + 1):
+        s_true = boundary(sim["s"], b)
+        noise = rng.normal(0, sigma_s, n)
+        if variant == "selective" and b >= 2:
+            growth = boundary(sim["ln_c"], b) - boundary(sim["ln_c"], b - 1)
+            noise = noise + 0.05 * (growth - R0) / 0.3      # more credit to AI after good years
+        s_obs[:, b] = np.clip(s_true + noise, 0.001, 0.999)
+        k_obs[:, b] = boundary(sim["ln_k"], b) + rng.normal(0, SIGMA_K, n)
+    return dict(measured=measured, frontier=frontier, s_obs=s_obs, k_obs=k_obs, sigma_s=sigma_s)
+
+
+def window_slopes(rel, y, mask):
+    """Per-row OLS slope of y on rel over masked entries; nan if < 3 points."""
+    w = mask.astype(float)
+    cnt = w.sum(1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mx = (w * rel).sum(1) / cnt
+        my = (w * np.where(mask, y, 0)).sum(1) / cnt
+        sxy = (w * (rel - mx[:, None]) * (np.where(mask, y, 0) - my[:, None])).sum(1)
+        sxx = (w * (rel - mx[:, None]) ** 2).sum(1)
+        slope = sxy / sxx
+    return np.where(cnt >= 3, slope, np.nan)
+
+
+# ---------------------------------------------------------------- estimands
+
+def fe_coef(y, X, g):
+    """OLS coefficients of y on X with group fixed effects (within transform)."""
+    yd = y.copy()
+    Xd = X.copy()
+    for gg in np.unique(g):
+        m = g == gg
+        yd[m] -= yd[m].mean()
+        Xd[m] -= Xd[m].mean(0)
+    return np.linalg.lstsq(Xd, yd, rcond=None)[0]
+
+
+def true_estimands(lam, variant=None, seed=1, pop=POP):
+    rng = np.random.default_rng(seed)
+    groups = pop // 10 if variant == "industry shocks" else 1
+    sim = simulate(rng, pop, lam, variant, groups=groups)
+    ys, dzs, dks, gs = [], [], [], []
     for w in range(1, YEARS):
-        m = (rel >= w) & (rel < w + 1) & frontier
-        slope = np.polyfit(rel[m], measured[m], 1)[0] if m.sum() >= 3 else None
-        z0, z1 = math.log(1 / (1 - s_obs[w])), math.log(1 / (1 - s_obs[w + 1]))
-        windows.append(dict(end=w + 1, r=slope, s_max=max(s_obs[w], s_obs[w + 1]),
-                            dz=z1 - z0, zm=(z0 + z1) / 2,
-                            dk=k_obs[w + 1] - k_obs[w], km=(k_obs[w] + k_obs[w + 1]) / 2))
-
-    crossings, k = [0.0], 1
-    for time, val in zip(rel, running):
-        while val >= running[0] + k * math.log(2):
-            crossings.append(time)
-            k += 1
-    intervals = []
-    for a, b in zip(crossings[:-1], crossings[1:]):
-        if b > a:
-            true = at(s, (a + b) / 2)
-            lg = math.log(true / (1 - true)) + rng.normal(0, sigma_s)
-            intervals.append((b - a, 1 / (1 + math.exp(-lg)), b))
-    return windows, intervals, r[-1] / r[0], ln_c[-1] / math.log(2)
+        s0, s1 = boundary(sim["s"], w), boundary(sim["s"], w + 1)
+        ok = (s0 <= S_CAP) & (s1 <= S_CAP)
+        ys.append(np.where(ok, boundary(sim["ln_c"], w + 1) - boundary(sim["ln_c"], w), np.nan))
+        dzs.append(boundary(sim["z"], w + 1) - boundary(sim["z"], w))
+        dks.append(boundary(sim["ln_k"], w + 1) - boundary(sim["ln_k"], w))
+        gs.append(np.arange(pop))
+    y, dz, dk, g = (np.concatenate(a) for a in (ys, dzs, dks, gs))
+    keep = ~np.isnan(y)
+    beta = fe_coef(y[keep], np.column_stack([dz[keep], dk[keep]]), g[keep])[0]
+    # Q1: mean over developers of the relative acceleration of true ln C, weekly
+    tau = sim["t"][1:] - 2.5
+    lc = sim["ln_c"][:, 1:]
+    X = np.column_stack([np.ones_like(tau), tau, tau ** 2])
+    coefs = np.linalg.lstsq(X, lc.T, rcond=None)[0]       # 3 x pop
+    a_q1 = float(np.mean(2 * coefs[2] / coefs[1]))
+    capped = 1 - keep.mean()
+    return float(beta), float(a_q1), float(capped)
 
 
-def fit(y, cols, groups):
-    """OLS with group fixed effects; returns (estimate, lo, hi) for cols[0]."""
-    if not y:
-        return None
-    y = np.asarray(y, float)
-    gs = sorted(set(groups))
-    dummies = [np.array([1.0 if g == gg else 0.0 for g in groups]) for gg in gs]
-    M = np.column_stack([np.asarray(c, float) for c in cols] + dummies)
-    n, p = M.shape
-    if n - p < 2 or np.linalg.matrix_rank(M) < p:
-        return None
-    beta, *_ = np.linalg.lstsq(M, y, rcond=None)
-    resid = y - M @ beta
-    cov = (resid @ resid / (n - p)) * np.linalg.inv(M.T @ M)
-    est, se = beta[0], math.sqrt(cov[0, 0])
-    tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
-    return est, est - tq * se, est + tq * se
+def solve_lam(target, which, lo=0.2, hi=0.9, iters=11):
+    """Find lam whose true estimand equals target (bisection; monotone in lam)."""
+    for _ in range(iters):
+        mid = (lo + hi) / 2
+        b, a, _ = true_estimands(mid)
+        val = b if which == "beta" else a
+        lo, hi = (mid, hi) if val < target else (lo, mid)
+    return (lo + hi) / 2
 
 
-EST = []  # collects primary-test estimates for the bias column
+# ---------------------------------------------------------------- analysis
 
-
-def decide(res, sesoi):
-    if res is None:
-        return "not estimable"
-    est, lo, hi = res
-    if est > sesoi and lo > 0:
+def decide(est, lo, hi, sesoi):
+    if lo > sesoi:
         return "supported"
     if hi < sesoi:
         return "contradicted"
     return "inconclusive"
 
 
-def analyse(data, look):
-    rate = ([], [], [], [])
-    level = ([], [], [], [])
-    iy, ix = [], []
-    for d, (windows, intervals, _, _) in enumerate(data):
-        for w in windows:
-            if w["end"] <= look and w["r"] is not None and w["r"] > 0 and w["s_max"] <= S_CAP:
-                for acc, v in zip(rate, (w["r"], w["dz"], w["dk"], d)):
-                    acc.append(v)
-                for acc, v in zip(level, (math.log(w["r"]), w["zm"], w["km"], d)):
-                    acc.append(v)
-        iv = [x for x in intervals if x[2] <= look]
-        for (t1, s1, _), (t2, s2, _) in zip(iv[:-1], iv[1:]):
-            iy.append(-math.log(t2 / t1))
-            ix.append(math.log(1 / (1 - s2)) - math.log(1 / (1 - s1)))
-    primary = fit(rate[0], [rate[1], rate[2]], rate[3])
-    if look == YEARS and primary is not None:
-        EST.append(primary[0])
-    return (decide(primary, SESOI_THETA),
-            decide(fit(level[0], [level[1], level[2]], level[3]), SESOI_LAM),
-            decide(fit(iy, [ix], [0] * len(iy)), SESOI_LAM))
+def analyse_h1(sim, obs, rows):
+    """Registered H1 procedure for one replication (developer rows `rows`)."""
+    rel, meas, fr = sim["rel"][rows], obs["measured"][rows], obs["frontier"][rows]
+    s_obs, k_obs = obs["s_obs"][rows], obs["k_obs"][rows]
+    sig = obs["sigma_s"]
+    recs = []
+    capped = 0
+    for w in range(1, YEARS):
+        m = fr & (rel >= w) & (rel < w + 1)
+        r = window_slopes(rel, meas, m)
+        s0, s1 = s_obs[:, w], s_obs[:, w + 1]
+        cap_ok = (s0 <= S_CAP) & (s1 <= S_CAP)
+        capped += int((~cap_ok).sum())
+        dz = np.log(1 / (1 - s1)) - np.log(1 / (1 - s0))
+        se2 = (sig / (1 - s0)) ** 2 + (sig / (1 - s1)) ** 2
+        for d in range(len(rows)):
+            if not np.isnan(r[d]) and cap_ok[d]:
+                recs.append((d, r[d], dz[d], k_obs[d, w + 1] - k_obs[d, w], se2[d]))
+    if not recs:
+        return "not identifiable", None, capped
+    arr = np.array(recs)
+    devs, counts = np.unique(arr[:, 0], return_counts=True)
+    qual = devs[counts >= 3]
+    if len(qual) < 2:
+        return "not identifiable", None, capped
+    arr = arr[np.isin(arr[:, 0], qual)]
+    g, y, dz, dk, se2 = arr[:, 0], arr[:, 1], arr[:, 2], arr[:, 3], arr[:, 4]
+    D = len(qual)
+    n = len(y)
+    dummies = (g[:, None] == qual[None, :]).astype(float)
+    # reliability of dZ, within developers and net of dlnK
+    Mz = np.column_stack([dk, dummies])
+    if n - Mz.shape[1] < 1 or np.linalg.matrix_rank(Mz) < Mz.shape[1]:
+        return "not identifiable", None, capped
+    res_z = dz - Mz @ np.linalg.lstsq(Mz, dz, rcond=None)[0]
+    var_z = res_z @ res_z / (n - Mz.shape[1])
+    reliability = 1 - se2.mean() / var_z if var_z > 0 else -np.inf
+    M = np.column_stack([dz, dk, dummies])
+    p = M.shape[1]
+    if n - p < 2 or np.linalg.matrix_rank(M) < p:
+        return "not identifiable", None, capped
+    beta, *_ = np.linalg.lstsq(M, y, rcond=None)
+    resid = y - M @ beta
+    cov = (resid @ resid / (n - p)) * np.linalg.inv(M.T @ M)
+    est, se = beta[0], math.sqrt(cov[0, 0])
+    if reliability < REL_MIN:
+        return "not identifiable", est, capped
+    tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
+    return decide(est, est - tq * se, est + tq * se, SESOI_BETA), est, capped
 
 
-def run(devs, lam, noise, reps=REPS):
+def accel(tau, y):
+    """Relative acceleration 2c/b of a quadratic fit y = a + b*tau + c*tau^2."""
+    X = np.column_stack([np.ones_like(tau), tau, tau * tau])
+    a, b, c = np.linalg.lstsq(X, y, rcond=None)[0]
+    return 2 * c / b if b > 0 else np.nan
+
+
+def analyse_q1(sim, obs, rows):
+    """Registered Q1 procedure: per-developer acceleration, interval across developers."""
+    rel, meas, fr = sim["rel"][rows], obs["measured"][rows], obs["frontier"][rows]
+    use = fr & (rel > 0)
+    acc = []
+    for d in range(len(rows)):
+        if use[d].sum() >= 6:
+            a_d = accel(rel[d][use[d]] - 2.5, meas[d][use[d]])
+            if not np.isnan(a_d):
+                acc.append(a_d)
+    D = len(acc)
+    if D < 2:
+        return "not identifiable", None
+    a = float(np.mean(acc))
+    se = float(np.std(acc, ddof=1) / math.sqrt(D))
+    tq = stats.t.ppf(0.5 + LEVEL / 2, D - 1)
+    return decide(a, a - tq * se, a + tq * se, SESOI_Q1), a
+
+
+CATS = ["supported", "contradicted", "inconclusive", "not identifiable"]
+
+
+def run(devs, lam, noise, reps, variant=None, seed_offset=0):
     sigma_c, sigma_s = NOISE[noise]
-    rng = np.random.default_rng(SEED)
-    EST.clear()
-    keys = ["rate_5", "two_looks", "level_5", "interval_5"]
-    out = {k: {} for k in keys}
-    ratio, doublings = [], []
-    for _ in range(reps):
-        data = [simulate_developer(rng, lam, sigma_c, sigma_s) for _ in range(devs)]
-        ratio += [x[2] for x in data]
-        doublings += [x[3] for x in data]
-        r3, _, _ = analyse(data, 3)
-        r5, l5, i5 = analyse(data, 5)
-        seq = r3 if r3 in ("supported", "contradicted") else r5
-        for k, v in zip(keys, (r5, seq, l5, i5)):
-            out[k][v] = out[k].get(v, 0) + 1
-    mean_est = float(np.mean(EST)) if EST else float("nan")
-    return out, float(np.median(ratio)), float(np.median(doublings)), mean_est
+    rng = np.random.default_rng(SEED + seed_offset)
+    h1 = dict.fromkeys(CATS, 0)
+    q1 = dict.fromkeys(CATS, 0)
+    est_h1, est_q1, capped = [], [], 0
+    chunk = max(1, 4000 // devs)                       # replications simulated at once
+    for start in range(0, reps, chunk):
+        m = min(chunk, reps - start)
+        sim = simulate(rng, m * devs, lam, variant, groups=m)
+        obs = measure(rng, sim, sigma_c, sigma_s, variant)
+        for k in range(m):
+            rows = np.arange(k * devs, (k + 1) * devs)
+            o, e, c = analyse_h1(sim, obs, rows)
+            h1[o] += 1
+            capped += c
+            if e is not None:
+                est_h1.append(e)
+            o, e = analyse_q1(sim, obs, rows)
+            q1[o] += 1
+            if e is not None:
+                est_q1.append(e)
+    return dict(h1=h1, q1=q1, est_h1=float(np.median(est_h1)) if est_h1 else float("nan"),
+                est_q1=float(np.median(est_q1)) if est_q1 else float("nan"),
+                capped=capped / (reps * devs * (YEARS - 1)))
+
+
+def pct(d, reps):
+    return " / ".join("%.1f" % (100 * d[c] / reps) for c in CATS)
 
 
 def main(path):
-    cats = ["supported", "contradicted", "inconclusive", "not estimable"]
-    lines = [
-        "# Power simulation results",
+    lam_b = solve_lam(SESOI_BETA, "beta")
+    lam_q = solve_lam(SESOI_Q1, "q1")
+    lams = [0.0, 0.3, 0.6]
+    truth = {l: true_estimands(l) for l in sorted(set(lams + [lam_b, lam_q]))}
+    print("lam_b %.4f lam_q %.4f" % (lam_b, lam_q), truth, flush=True)
+
+    L = [
+        "# Power simulation results (v0.4)",
         "",
-        "Generated by [`power_simulation.py`](power_simulation.py) (seed %d, %d replications per row). "
-        "Do not edit by hand." % (SEED, REPS),
+        "Generated by [`power_simulation.py`](power_simulation.py) (seed %d). Do not edit by hand." % SEED,
         "",
-        "**Setup.** Doubling time 5 months at lock. Diminishing returns φ = %.2f, calibrated so that with no effect of S "
-        "the growth rate stays roughly steady while compute grows 3–5x a year (μ = %.1f). Releases every 2–6 months; only "
-        "frontier models count, at least 3 per 12-month window. S starts at 30–60%% and rises 0.5–1 logit units a year. "
-        "S and compute are measured once a year. Windows with measured S above %.2f are dropped. 95%% t-intervals; one "
-        "confirmatory look at 5 years." % (PHI, MU, S_CAP),
+        "**Setup.** Doubling time 5 months at lock. Diminishing returns φ = %.3f, calibrated so that with no "
+        "effect of S the growth rate stays roughly steady while compute grows 3–5x a year (μ = %.1f). Releases every "
+        "2–6 months. S starts at 10–40%%; its logit rises 0.3–0.9 a year on average, varying from year to year (sd 0.3). S and compute are measured at yearly "
+        "boundaries 1–5 after lock, giving four windows. The registered procedure is applied exactly: frontier rule, "
+        "S cap %.2f, data gate, reliability of ΔZ ≥ %.1f, decision rules (supported: lower bound > SESOI; "
+        "contradicted: upper bound < SESOI)." % (PHI, MU, S_CAP, REL_MIN),
         "",
-        "**Noise levels.** *current*: noise 0.3 on ln C per model and 0.3 on logit S (about ±7 percentage points at S = 50%%). "
-        "*precise S*: 0.3 on ln C, 0.05 on logit S (about ±1 point). "
-        "*precise*: 0.1 on ln C and 0.05 on logit S. The precise levels are better than any public series available today. "
-        "S and compute are first measured one year after lock (cutoff rule 1), so five years give four windows.",
+        "**Noise scenarios.** Standard deviation of measurement error on ln C per model / on S in percentage points: "
+        + "; ".join("*%s*: %.1f / %.1f" % (k, v[0], 100 * v[1]) for k, v in NOISE.items())
+        + ". The S figures are also used as the reported standard errors. Error on ln K: %.1f. None of these levels is "
+        "calibrated against an existing S series, because none exists; *today* is a judgement." % SIGMA_K,
         "",
-        "**Tests.**",
-        "- *Primary (rate form)*: growth rate against the change in Z, SESOI θ = %.1f." % SESOI_THETA,
-        "- *Level form*: the first draft's form, SESOI λ = %.2f, shown because it is misspecified when φ < 1." % SESOI_LAM,
-        "- *Two looks*: the rejected design for the primary test.",
-        "- *Interval*: descriptive only.",
+        "**True estimands** (noise-free population of %d developers):" % POP,
         "",
-        "λ values: 0 (no effect), 0.15, 0.3 and 0.6. These are the low end, median and high end of Davidson & Houlden's "
-        "(2025) range for the exponent linking research labour to the rate of software progress. The corresponding "
-        "θ = λ / (1 − φ) values are 0, %.2f, %.2f and %.2f." % tuple(l / (1 - PHI) for l in (0.15, 0.3, 0.6)),
-        "",
-        "Each test cell: % supported / contradicted / inconclusive / not estimable. \"Growth ratio\": median ratio of the "
-        "true growth rate at 5 years to that at lock. \"Doublings\": median capability doublings in 5 years.",
-        "",
-        "| Noise | Developers | true λ | true θ | mean estimate of θ | Growth ratio | Doublings | **Primary (rate form), 5 y** | Two looks (rejected) | Level form | Interval (descriptive) |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| λ | θ = λ/(1−φ) | true β (H1) | true A (Q1) | windows above S cap |",
+        "|---|---|---|---|---|",
     ]
-    for noise in ("current", "precise S", "precise"):
-        for devs in (2, 3, 6, 10):
-            for lam in (0.0, 0.15, 0.3, 0.6):
-                out, ratio, dbl, mest = run(devs, lam, noise)
-                cells = [" / ".join("%d" % round(100 * out[k].get(c, 0) / REPS) for c in cats)
-                         for k in ("rate_5", "two_looks", "level_5", "interval_5")]
-                lines.append("| %s | %d | %.2f | %.2f | %.2f | %.1f | %.0f | %s |" % (
-                    noise, devs, lam, lam / (1 - PHI), mest, ratio, dbl, " | ".join(cells)))
-                print(lines[-1], flush=True)
-    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for l, (b, a, cp) in truth.items():
+        tag = " (β at SESOI)" if l == lam_b else (" (A at SESOI)" if l == lam_q else "")
+        L.append("| %.3f%s | %.2f | %.3f | %.3f | %.0f%% |" % (l, tag, l / (1 - PHI), b, a, 100 * cp))
+    L += [
+        "",
+        "## Main results",
+        "",
+        "%d replications per row. Each cell: %% supported / contradicted / inconclusive / not identifiable. "
+        "\"Median estimate\": median over replications where an estimate exists." % REPS,
+        "",
+        "| Noise | Developers | λ | true β | H1 outcome | H1 median estimate | true A | Q1 outcome | Q1 median estimate |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    grid_lams = sorted([0.0, lam_b, 0.3, 0.6])
+    for noise in NOISE:
+        for devs in (2, 3, 6, 10, 20):
+            for l in grid_lams:
+                res = run(devs, l, noise, REPS)
+                b, a, _ = truth[l]
+                L.append("| %s | %d | %.3f | %.2f | %s | %.2f | %.3f | %s | %.3f |" % (
+                    noise, devs, l, b, pct(res["h1"], REPS), res["est_h1"], a,
+                    pct(res["q1"], REPS), res["est_q1"]))
+                print(L[-1], flush=True)
+
+    L += [
+        "",
+        "## Error rates at the threshold",
+        "",
+        "%d replications per row. The true estimand equals the SESOI, so \"supported\" is a false result. With a "
+        "valid one-sided 2.5%% test its rate should be at most 2.5%% (simulation error about ±0.4 points)." % REPS_BOUNDARY,
+        "",
+        "| Test | Noise | Developers | λ | true value | % supported (false) | % contradicted | % inconclusive | % not identifiable |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for noise, devs in (("precise", 10), ("precise", 20), ("very precise", 20)):
+        res = run(devs, lam_b, noise, REPS_BOUNDARY, seed_offset=7)
+        h = res["h1"]
+        L.append("| H1 | %s | %d | %.3f | β = %.3f | %s |" % (noise, devs, lam_b, truth[lam_b][0],
+                 " | ".join("%.1f" % (100 * h[c] / REPS_BOUNDARY) for c in CATS)))
+        print(L[-1], flush=True)
+    for noise, devs in (("today", 3), ("today", 10), ("precise", 10)):
+        res = run(devs, lam_q, noise, REPS_BOUNDARY, seed_offset=11)
+        q = res["q1"]
+        L.append("| Q1 | %s | %d | %.3f | A = %.3f | %s |" % (noise, devs, lam_q, truth[lam_q][1],
+                 " | ".join("%.1f" % (100 * q[c] / REPS_BOUNDARY) for c in CATS)))
+        print(L[-1], flush=True)
+
+    L += [
+        "",
+        "## Robustness scenarios",
+        "",
+        "10 developers, *precise* noise, %d replications. In the reverse-causation and selective-attribution "
+        "scenarios S has no effect on capability (λ = 0). A \"supported\" result there is an association produced "
+        "without the ISH mechanism." % REPS,
+        "",
+        "| Scenario | λ | true β | H1 outcome | H1 median estimate | true A | Q1 outcome |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for variant, l in (("smooth", 0.3), ("smooth", 0.6), ("industry shocks", 0.0), ("industry shocks", 0.3), ("heterogeneous", 0.3),
+                       ("reverse", 0.0), ("selective", 0.0)):
+        b, a, _ = true_estimands(l, variant if variant != "selective" else None)
+        res = run(10, l, "precise", REPS, variant=variant, seed_offset=13)
+        L.append("| %s | %.2f | %.2f | %s | %.2f | %.3f | %s |" % (
+            variant, l, b, pct(res["h1"], REPS), res["est_h1"], a, pct(res["q1"], REPS)))
+        print(L[-1], flush=True)
+    Path(path).write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     main(sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).with_name("power_results.md")))

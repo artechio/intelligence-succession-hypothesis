@@ -1,14 +1,14 @@
 # Pre-registration
 
 **Status:** 🟡 Draft (not yet locked)
-**Version:** 0.3
+**Version:** 0.4
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-20
-**Critic review of this document:** not yet performed. It must be reviewed before it is locked (condition set in the re-review of the literature review).
+**Critic review:** v0.3 was reviewed by GPT-6.2 ([critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md), "request major changes"; [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md)). v0.4 must be reviewed again before it is locked.
 
 > Until this document is locked with the tag `prereg-v1`, no data will be collected to test the hypothesis. The lock date is written **L** below.
 
-> **What changed from v0.2.** This version redesigns the hypotheses, model, measures and analysis in response to the critique of the literature review (findings 3, 7, 12, 13 and 14) and its re-review (new findings 2, 8, 12 and 15). The changes are listed in section 11.
+> **What changed from v0.3.** The test now has a defined finite-period estimand, a positive definition of S, a reliability rule for S that applies to every outcome, a "supported" rule that requires the effect to be at least the smallest effect of interest, a separately defined Q1 test, data-adjudication rules, and a simulation that runs this exact procedure. The changes are listed in section 11.
 
 ---
 
@@ -16,31 +16,39 @@
 
 This research examines **only** successions in which **the builder is itself an intelligent agent**, i.e. the chain human → AI → AI → …
 
-Earlier stages (physics → chemistry → life → humans) are philosophical background and are not part of the testable claim. Nature is not an intelligent agent, and lists of "historical milestones" drawn up from the present produce an accelerating pattern through selection and recency bias.
+Earlier stages (physics → chemistry → life → humans) are philosophical background and are not part of the testable claim.
+
+**What the empirical study can and cannot reach.** ISH says that each intelligence builds its successor, and that the time between generations shrinks. This study measures two observable implications of that claim (section 2):
+- whether capability growth sped up;
+- whether AI-assisted AI research is associated with faster capability growth.
+
+It does **not** establish that a model built its own successor. A "generation" here is a doubling of measured capability, not a distinct model, and the AI systems counted in S may be a developer's own predecessors, older internal systems or other developers' models. Which systems did the work is recorded where the S series reports it (section 3.2), and reported descriptively.
 
 ---
 
 ## 2. Questions and hypotheses
 
-The Intelligence Succession Hypothesis makes two separate claims. They are tested separately, because either can hold without the other ([model](../02-model/README.md), "Level and change").
+### Q1: Did capability growth speed up?
 
-### Q1: Descriptive. Did capability growth speed up?
+**Estimand A:** the relative acceleration of frontier capability over the study period, averaged over developers: the mean of 2c_d / b_d from each developer's fit ln C = a_d + b_d·τ + c_d·τ² (section 6.2). A = 0.105 a year means the growth rate rises by about 10.5% a year, so generation intervals shorten by about 10% a year.
 
-Did the growth rate of frontier capability rise over the study period, so that generation intervals got shorter?
+- **Q1 holds (meaningfully):** A ≥ 0.105.
+- **Q1 fails:** A < 0.105.
 
-*Limit:* with at most five yearly windows, a rising trend cannot distinguish a one-off step up in the growth rate from intervals that keep shrinking (literature review, section 4.3). Q1 answers only "did growth speed up over this period".
+*Limit:* over five years, a quadratic trend cannot distinguish a one-off step up in the growth rate from intervals that keep shrinking (literature review, section 4.3). Q1 answers only "did growth speed up over this period".
 
-### Q2: Main hypothesis. Is AI's share of the work associated with faster progress?
+### H1: Is a faster rise in AI's share of the work associated with faster capability growth?
 
-> **H1:** At a given rate of compute growth, periods in which the share of AI R&D work done by AI systems (S) rises faster are associated with faster capability growth, and therefore shorter generation intervals.
->
-> **H0:** The rate of rise of S is not associated with capability growth at a given rate of compute growth, or the association is smaller than the smallest effect of interest (section 6.3).
+**Estimand β:** the coefficient on ΔZ in the population regression of a developer's yearly capability growth on the yearly rise in Z = ln(1/(1−S)), at a given rate of compute growth, within developers (section 6.1). β is a **finite-period association**. It is not the model's long-run parameter θ = λ/(1−φ). Under the model, β > 0 exactly when λ > 0, but its size depends on the period and on the paths of S and compute ([model](../02-model/README.md), section 2).
 
-**Why H1 is about the rise of S, not its level.** The original wording ("the greater the share, the shorter the interval") is about the level of S. Under diminishing returns (φ < 1), the model shows that the level of S affects the level of capability, while its *rate of rise* affects the growth rate ([model](../02-model/README.md), section 1.3). A test on the level of S fails in simulation even with precise data. The level form is kept as a sensitivity analysis (section 6.7), for the case φ ≥ 1.
+- **H1:** β ≥ 0.5 (the smallest effect of interest, section 6.3).
+- **H0:** β < 0.5.
 
-**The full hypothesis (ISH)** is supported only if Q1 finds that growth sped up **and** H1 is supported. The combinations are interpreted in section 7.3.
+**Why H1 is about the rise of S, not its level.** Under diminishing returns (φ < 1), the level of S affects the level of capability, while its rise affects the growth rate ([model](../02-model/README.md), section 1.3). More exactly, what matters is ΔZ, the proportional shrinking of the human share 1 − S. The same rise of 5 percentage points in S gives a larger ΔZ when S is already high.
 
-**This is a test of association, not causation.** It does not exclude reverse causation from capability to S, and conditioning on compute removes any part of the effect of S that works through compute. See [model](../02-model/README.md), section 2.
+**This is a test of association, not causation.** It does not exclude reverse causation from capability to S, common trends that drive both, or selective attribution of credit to AI after good years. The regression conditions on measured compute growth; it does not remove confounding through compute ([model](../02-model/README.md), section 2).
+
+**ISH and the two questions.** If Q1 and H1 both hold, two observable implications of ISH hold over this period. That is consistent with ISH; it does not confirm the feedback mechanism (section 7.3).
 
 ---
 
@@ -50,171 +58,214 @@ Did the growth rate of frontier capability rise over the study period, so that g
 
 **Primary series:** the METR 50%-success time horizon of each developer's frontier models, in the version of METR's task suite current at L. `[P]` (Kwa et al. 2025; METR Time Horizon 1.1)
 
-- **Frontier model:** a model that, when released, has the highest measured C of any model from that developer so far.
-- **If METR revises or replaces its suite**, which is likely over five years (at current rates capability doubles about a dozen times in that period): link the series. Use models measured on both the old and the new version, and estimate the offset as the median difference in ln C. This needs **at least three** models measured on both. Apply the offset to put all measurements on one scale. The linking is done before any S data is analysed, and the unlinked series are reported too.
-- **If no such overlap exists,** the capability series is broken. The windows on either side of the break are analysed only within each segment (developer fixed effects absorb the level). If fewer than the windows required in section 6.4 remain, the result is **"not identifiable"**.
-- **Secondary series:** a second capability index chosen at lock from published options, so that the result does not rest on one benchmark. *(To be named before lock; Epoch AI's capabilities index is a candidate `[unverified]`.)*
+- **Frontier model:** a model that, when released, has the highest measured C of any model from that developer so far. **This is the target quantity:** the "measured frontier", which is what the public sees. It is not an unbiased measure of latent capability. Record-high selection favours models with positive measurement error, and the simulation reports the resulting bias against the true estimands (section 6.6).
+- **Linking suite versions.** METR is likely to revise its suite over five years. Two versions are linked only if **at least five** models were measured on both, spanning **at least one doubling** of C. Fit ln C_new = a + b·ln C_old by least squares. Link (by the fitted line) only if the 95% interval for b contains 1 **and** |b − 1| ≤ 0.15. Linking decisions are made, recorded and reviewed (section 5.3) before any regression on capability is run. The unlinked series are reported too.
+- **If two versions cannot be linked,** each version's data forms a separate **segment**. Segments are treated as separate units: windows are computed within a segment only, and each developer-segment gets its own fixed effect. If fewer windows than section 6.4 requires remain, the result is **"not identifiable"**.
+- **Secondary series:** a second capability index chosen at lock from published options. *(To be named before lock; Epoch AI's capabilities index is a candidate `[unverified]`.)*
 - **Limitation:** METR's suite measures software tasks, not the whole of AI research.
 
 ### 3.2 AI share of AI R&D work (S)
 
-S is AI's **contribution** to building the developer's next models: the share of research work done by AI systems. Of the four quantities separated in the literature review (section 4.3), S must measure **contribution**, or **adoption weighted by contribution**. These do **not** qualify:
+**Definition.** For a developer and a reporting period:
 
-- automation-capability ratings, including Epoch AI's task ratings, which measure what AI *can* do;
-- share of code written or merged (critique finding 7);
-- agent run time without a link to research output.
+```
+S = A / (A + H_h)
+```
 
-Epoch AI's AI R&D task taxonomy (Denain, Kwon & Ho 2026) may be used to **classify** the work that an S series covers. It is not itself a measure of S.
+- **H_h:** hours worked by humans on the developer's AI research and development. This includes time spent specifying, supervising, reviewing, correcting and validating AI work.
+- **A:** the **human-equivalent hours** of AI R&D tasks completed by AI systems, counting only output that was used in the research process. Human-equivalent hours are the time a competent member of the developer's research staff would have needed for the same task.
+- **Joint tasks** are split into subtasks, and each subtask is attributed to whoever performed it.
+- **Failed or discarded AI work** counts as zero in A. The human time spent on it counts in H_h.
+- **Scope of "AI R&D":** work on developing the developer's own AI models: pre-training, post-training, evaluation, and research infrastructure. Product, sales and general software work are excluded.
+- **Measurement:** a probability sample of tasks in the reporting period, classified under a documented protocol. **The standard error must be reported, with its sampling design.**
+- **Which AI systems did the work:** reported where available (own latest model, older internal systems, other developers' models).
+
+**Why this definition.** It makes human and AI work additive in the same units, which is what the model's L = H/(1−S) requires ([model](../02-model/README.md), section 1.2).
+
+**Its limit.** Human-equivalent hours rest on a counterfactual estimate (how long would a person have taken?). The sampling standard error does not cover the error in that estimate. A reported standard error therefore understates the true uncertainty.
+
+**These do not qualify as S:** automation-capability ratings (including Epoch AI's task ratings); share of code written or merged; agent run time; self-reported productivity. Epoch AI's AI R&D task taxonomy (Denain, Kwon & Ho 2026) may be used to classify tasks.
+
+**Does any series meet this definition today?** No public series is known to the author (literature review, section 4.3). The expected result is therefore "not identifiable" (section 6.7).
 
 ### 3.3 Research compute (K) and human researchers (H)
 
-- **K:** compute used for research and training by the developer, per year. Required for the primary analysis.
-- **H:** number of human research staff at the developer, per year. Used in a sensitivity analysis only.
+- **K:** compute used by the developer for research and training during the calendar quarter ending at each yearly boundary, as an annualised rate. Required for H1.
+- **H:** human research staff at the developer, at each yearly boundary. Sensitivity analysis only.
 
 ### 3.4 Validity check for S, K and H series
 
 A series is included only if it passes **all** of these:
 
 1. **Public.** Published, so that anyone can obtain the same figures.
-2. **Defined.** It states what it measures. For S, this includes which of the four quantities (section 3.2).
+2. **Defined.** It states what it measures. For S: it follows section 3.2, or documents each difference from it.
 3. **Dated.** The period the measurement refers to is stated, not just the publication date.
-4. **Consistent.** The same definition is used for at least four consecutive yearly measurements after L (section 6.4), or a change of definition is documented with a bridging figure.
-5. **Scope.** For S: AI research and development, not software work in general.
-6. **Precision (S only).** The series reports the uncertainty of each measurement. This is used in section 6.4.
-7. **Tagged.** Its source is tagged by independence: [I], [D], [D-B] or [D-A], as in the literature review's Method section.
+4. **Aligned.** Each measurement covers the calendar quarter ending within one month of a yearly boundary (section 6.1).
+5. **Consistent.** The same definition is used for at least four consecutive yearly measurements after L, or a change of definition is documented with a bridging figure for the same period under both definitions.
+6. **Scope.** For S: AI research and development, as in section 3.2.
+7. **Uncertainty (S only).** Each measurement reports a standard error and its sampling design.
+8. **Tagged.** Its source is tagged by independence: [I], [D], [D-B] or [D-A], as in the literature review's Method section.
 
-Developer self-reports ([D]) may be included. Results are also reported using only [I] and [D-A] sources where enough exist.
-
-The check is applied by the author, with the reasons for each decision recorded in `03-data/`. A series that passes is not thereby accurate. The check concerns definition and consistency, not truth.
+A series that passes is not thereby accurate. The check concerns definition and consistency, not truth.
 
 ---
 
 ## 4. Generations and intervals (descriptive)
 
 - **Generation:** each doubling (g = 2) of C, counted from each developer's frontier value at L.
-- **Crossing time:** the release date of the first frontier model whose C reaches the next doubling.
-- **Interval Tₙ:** the time between successive crossings. **Interval ratio:** qₙ = Tₙ₊₁ / Tₙ.
-
-Intervals and qₙ are reported as **descriptive** results only. In the power simulation ([model](../02-model/README.md), section 5), a test of S on qₙ reached "supported" about equally rarely at every effect size, so it cannot serve as a test. Q1 is therefore answered through growth rates (section 6.2), which carry the same information under the model (Tₙ ≈ ln 2 / rₙ).
+- **Crossing time:** the release date of the first frontier model whose C reaches the next doubling. If one release crosses several doublings, each crossing gets that date and the interval between them is reported as zero.
+- **Interval Tₙ** and **interval ratio qₙ = Tₙ₊₁ / Tₙ** are reported **descriptively only**. They are not tested. *(An interval-based test was simulated for v0.3 and performed poorly. That result applies to that implementation only; it does not show that no interval-based test can work.)*
 
 ---
 
-## 5. Which data counts: the prospective cutoff
+## 5. Which data counts
+
+### 5.1 The prospective cutoff
 
 The author has seen historical data. Any analysis of data from before L is **exploratory** and is kept in `04-analysis/exploratory/`. The confirmatory analysis uses only observations that meet **all** of these rules:
 
-1. **Observation date.** The period the measurement refers to begins after L. A capability measurement counts if the model was **released** after L. So the first S and K measurement refers to a period starting after L. The first window therefore begins about 12 months after L, and five years give four windows.
-2. **Development date.** Models announced or evaluated before L, even if released later, are excluded.
-3. **Publication date.** The figure was first published after L. A later report disclosing measurements of periods before L is excluded.
-4. **Benchmark version.** As in section 3.1, decided before the S data is analysed.
-5. **Prior access.** The author has had no non-public access to any of the data. If any information becomes known to the author before it is public, by any route, the series it belongs to is excluded and the exclusion is recorded.
-6. **Revisions.** If a source revises a figure already collected, the version available on the analysis date is used, and both are reported.
+1. **Observation date.** The measured period begins after L. A capability measurement counts if the model was released after L. The first S and K measurements therefore cover the quarter ending at L + 12 months, and five years give four yearly windows.
+2. **Development date.** Models announced or evaluated before L are excluded, even if released later. *This cannot exclude models largely developed before L and announced afterwards. The design reduces hindsight bias; it does not guarantee informational independence.*
+3. **Publication date.** The figure was first published after L.
+4. **Benchmark version.** Linking decisions follow section 3.1 and are frozen before any regression (section 5.3).
+5. **Information vintage.** The **first published** figure for each period is used in the primary analysis. Later revisions are used only in a sensitivity analysis.
+6. **Author's prior exposure.** Any non-public information the author receives about a series is recorded and the series excluded. The author cannot prove the absence of exposure it does not know about, for example through training data.
+
+### 5.2 Which developers and which sources
+
+- **Developers:** every organisation that released at least one model measured on METR's time-horizon suite in the 12 months before L, plus any organisation whose model enters the top ten on that suite after L. The list at L is recorded in `03-data/` at lock. Subsidiaries are counted with their parent organisation.
+- **Several series for the same quantity:** the source with the highest independence tag is used: [I] before [D-A] before [D-B] before [D]. Among equals, the series with the smaller reported standard error; if still tied, the one first published.
+- **Missing values:** a window with a missing boundary value is dropped. **Ranges** ("between 40% and 50%") are entered at their midpoint with standard error = width / √12, added to any reported standard error. **Rounded values** get an added standard error of the rounding step / √12.
+
+### 5.3 Freezing the data before the regression
+
+1. Collect all series and apply sections 3.4, 5.1 and 5.2. Every inclusion and exclusion decision, with its reason, is logged in `03-data/`.
+2. **Before any regression is run,** the inclusion log, the benchmark-linking decisions and the final data file are committed and sent to the critic for review of ambiguous decisions. Capability data is public, so this cannot hide the outcomes from anyone; it fixes the data before the analysis is run.
+3. Only then is the registered analysis script run, unchanged.
+4. All developers' results are reported, whatever their direction.
 
 ---
 
 ## 6. Analysis plan
 
-### 6.1 Primary test of H1
+### 6.1 H1: the registered procedure
 
-For each developer d and each 12-month window w after L:
+**Windows.** Yearly boundaries are at L + 12, 24, 36, 48 and 60 months. Window w runs from boundary w to boundary w + 1 (w = 1 … 4).
 
-- **r_{d,w}:** the growth rate of capability in the window. This is the slope of ln C against release date, over the developer's frontier models released in the window. At least three are needed, otherwise the window is dropped.
-- **ΔZ_{d,w}:** the change in Z = ln(1 / (1 − S)) across the window, from the S measurements at its start and end. **The S measurement at a window boundary** is the figure for the most recent reporting period, of at most three months, that ends within one month of the boundary. If none exists, the window is dropped.
-- **Δln K_{d,w}:** the change in ln compute across the window.
+**For each developer d and window w:**
+- **r_{d,w}:** the least-squares slope of ln C against release date over the developer's frontier models released in the window. Needs **at least three**; otherwise the window is dropped. Slopes of zero or below are kept.
+- **ΔZ_{d,w} = Z(end) − Z(start)**, with Z = ln(1/(1 − S)) from the S measurements at the two boundaries.
+- **Δln K_{d,w}:** the change in ln K between the two boundaries.
+- **S cap:** a window whose measured S exceeds 0.95 at either boundary is dropped (the model form does not hold near full automation). The share of windows dropped this way is reported.
 
-The regression is
+**Gate.** A developer **qualifies** if it has at least **three** eligible windows. Only qualifying developers are used. At least **two** must qualify. Otherwise H1 is **"not identifiable"**.
 
-```
-r_{d,w} = a_d + θ · ΔZ_{d,w} + κ · Δln K_{d,w} + e_{d,w}
-```
+**Reliability rule (all outcomes).**
+- Standard error of Z at a boundary: SE(Z) = SE(S)/(1 − S), using the measured S.
+- SE(ΔZ)² is the sum of the squared standard errors at the window's two ends.
+- Var_w(ΔZ) is the residual variance of ΔZ after regressing it on Δln K and developer indicators, over the analysis sample.
+- **Reliability R = 1 − mean(SE(ΔZ)²) / Var_w(ΔZ).**
+- **If R < 0.8, H1 is "not identifiable (S too imprecise)"**, whatever the estimate.
+- R rests on standard errors reported by the data sources, which understate true error (section 3.2).
+- *This replaces v0.3's rule, which kept "supported" available on the argument that noise biases the estimate towards zero. That argument does not hold in general: errors can be correlated with capability growth, for example when more credit is given to AI after a good year.*
 
-estimated by ordinary least squares with developer fixed effects a_d, using 95% t-intervals.
-
-**Windows that are dropped, and reported:**
-- r ≤ 0;
-- fewer than three frontier models;
-- measured S above 0.95 at either end, because the model's form does not hold near full automation ([model](../02-model/README.md), section 1.2).
-
-**Estimand:** θ = λ / (1 − φ), the association between how fast AI's share of the work rises and how fast capability grows, at a given rate of compute growth, within developers ([model](../02-model/README.md), section 2).
-
-### 6.2 Q1: did growth speed up?
-
-For the same windows:
+**Regression.**
 
 ```
-ln r_{d,w} = b_d + β · t_w + e_{d,w}
+r_{d,w} = a_d + β · ΔZ_{d,w} + κ · Δln K_{d,w} + e_{d,w}
 ```
 
-where r is again the slope of ln C over frontier models in each window, and t_w is the window's midpoint in years. β > 0 means growth sped up over the period. The smallest effect of interest is **β = 0.105**, intervals shortening by 10% a year (ln(1/0.9)). As section 2 notes, this cannot distinguish a one-off step from sustained shrinking.
+Ordinary least squares with developer fixed effects; 95% interval from the t distribution with n − p degrees of freedom. If the design matrix is rank-deficient or n − p < 2, H1 is "not identifiable".
 
-*The power of this Q1 test has not yet been simulated. That must be done before lock (section 10).*
+**Validity of the interval.** These intervals assume independent errors. That is doubtful: there are shared industry shocks; adjacent ΔZ values share a measurement, so their errors are negatively correlated; and frontier selection depends on outcomes. Cluster-robust intervals are not usable with two to ten developers. The registered simulation therefore measures the false "supported" rate at the threshold β = 0.5 (section 6.6). **The design may be locked only if that rate is at most 3.5% in every row tested** (2.5% nominal plus simulation error).
 
-### 6.3 Decision rules
+### 6.2 Q1: the registered procedure
 
-For θ, the **smallest effect of interest (SESOI) is 0.5**.
-- **What it means:** if AI's share rises by 10 percentage points in a year around S = 50% (ΔZ ≈ 0.22), capability growth is faster by at least 0.11 a year in ln C. That is about 7% of the growth rate at a 5-month doubling time.
-- **How it relates to the literature:** θ = λ / (1 − φ) has the same form as the literature's "returns to R&D", r = λ / (1 − φ) (literature review, section 3.2). Forethought's subjective range for its returns parameter is 0.4–3.6, with a median of about 1.2 (section 3.4). A SESOI of 0.5 sits near the bottom of that range. The two are not the same quantity: theirs refers to software efficiency, ours to measured capability, and the two can differ (section 3.6). Under the simulation's calibration (φ ≈ 0.77), θ = 0.5 corresponds to λ ≈ 0.12.
-- **This threshold is a judgement.**
+Q1 has its **own** sample. It does not depend on S or K data.
 
-Each test has four possible outcomes. They are mutually exclusive and cover every case:
+- **Data:** each developer's frontier models released in (L, L + 60 months], within one benchmark segment (section 3.1).
+- **Fit, for each developer:** ln C_i = a_d + b_d·τ_i + c_d·τ_i², by ordinary least squares, where τ is the release time in years minus 2.5. The developer's acceleration is A_d = 2c_d / b_d.
+- **Gate:** a developer qualifies with at least **six** frontier models and a fitted slope b_d > 0. At least **two** must qualify. Otherwise Q1 is **"not identifiable"**.
+- **Estimate:** A = the mean of A_d over qualifying developers. Its 95% interval is the t interval across developers, with D − 1 degrees of freedom.
+- **Why across developers.** In the v0.4 simulation, a pooled fit with a common curvature and an interval treating every release as independent gave false "supported" results in about 20% of runs at the threshold. It ignored how much developers' paths differ. The interval across developers is wide with few developers, but valid.
 
-| Outcome | Rule (for estimate θ, 95% interval [lo, hi], SESOI s) |
-|---|---|
-| **Not identifiable** | The validity check fails (section 6.4), or the regression cannot be estimated |
-| **Supported** | θ > s and lo > 0 |
-| **Contradicted** | hi < s, **and** S passes the precision rule (section 6.4) |
-| **Inconclusive** | any other result, including one that would be "contradicted" when S fails the precision rule |
+### 6.3 Decision rules and smallest effects of interest
 
-For Q1, the outcomes are "intervals shrinking", "not shrinking" and "inconclusive", by the same rule with s = 0.105.
+**The same rule applies to H1 and Q1.** For an estimate with 95% interval [lo, hi] and smallest effect of interest s, applied in this order:
 
-### 6.4 Data requirements (gate)
+| Order | Outcome | Rule |
+|---|---|---|
+| 1 | **Not identifiable** | the gate fails, the reliability rule fails (H1), or the estimate cannot be computed |
+| 2 | **Supported** | lo > s |
+| 3 | **Contradicted** | hi < s |
+| 4 | **Inconclusive** | any other result. If lo > 0, it is reported as "inconclusive: positive, size unresolved" |
 
-The confirmatory analysis is run only if:
+The outcomes are mutually exclusive and cover every case.
 
-- at least **2 developers** have S and K series that pass the validity check;
-- with S and K measured at **4 or more consecutive yearly points**, giving at least **3 windows** each;
-- with at least three frontier-model C measurements in each of those windows.
+**"Supported" now requires the whole interval above s.** In v0.3 it required only an estimate above s and lo > 0, which does not establish an effect of at least s (critique finding 5).
 
-Otherwise, the result for H1 is **"not identifiable with public data"**. An association with S that is not adjusted for compute is reported as exploratory only, because compute is the main alternative explanation.
+**Smallest effect of interest for H1: β = 0.5.** A rise in S of 10 points in a year around S = 50% (ΔZ ≈ 0.22) would then go with capability growth faster by about 0.11 a year in ln C. At a 5-month doubling time (r ≈ 1.66), that makes the generation interval about 6% shorter for each such year. The effect depends on where S is:
 
-**Precision rule.** Noise in S biases the estimate of θ towards zero. In simulation this produced false "contradicted" results when S was measured as imprecisely as today's figures ([model](../02-model/README.md), section 5). So:
-- If every included S series reports a measurement uncertainty (standard error) of **at most 1.5 percentage points**, all four outcomes are available.
-- Otherwise, **"contradicted" is not available.** A result that would be "contradicted" is reported as **"inconclusive (S too imprecise to rule out an effect)"**. "Supported" remains available, because the bias points towards zero.
+| Change in S over a year | ΔZ | Faster growth at β = 0.5 | Interval shorter by (at r = 1.66) |
+|---|---|---|---|
+| 10% → 20% | 0.12 | 0.06 | 3.4% |
+| 30% → 40% | 0.15 | 0.08 | 4.4% |
+| 50% → 60% | 0.22 | 0.11 | 6.3% |
+| 70% → 80% | 0.41 | 0.20 | 10.9% |
+| 80% → 90% | 0.69 | 0.35 | 17.2% |
 
-### 6.5 Timing (no optional stopping)
+**Why this threshold.** It is a judgement. Below it, even a rapid rise in automation (10 points a year in the middle of the range) would shorten generation intervals by less than about 6% a year. At that pace, a halving of intervals would take more than a decade of sustained automation. That is too slow to matter for ISH's claim that intervals shrink. *In the simulation's main scenario, β = 0.5 corresponds to λ ≈ 0.41, above the median (0.3) of Davidson & Houlden's range for the corresponding exponent (the mapping is the author's interpretation). With smoother adoption paths it corresponds to a much smaller λ. The threshold is set on the association itself, not on λ.*
+
+**Smallest effect of interest for Q1: A = 0.105 a year,** intervals about 10% shorter each year. Also a judgement.
+
+### 6.4 Timing (no optional stopping)
 
 | Date | Action | Can it end the study? |
 |---|---|---|
-| L + 12 and L + 24 months | Data audit: which series exist and pass the validity check. No regressions are run. | No |
-| L + 36 months | Descriptive report: data collected so far, Q1 estimates. No test of H1. | No |
-| **L + 60 months** | **The single confirmatory analysis of H1 and Q1.** | Yes |
+| L + 12 and L + 24 months | Data audit: which series exist and pass the validity check. No estimates. | No |
+| L + 36 months | Data report: what has been collected. **No estimates of β or A.** | No |
+| L + 66 months | Data freeze and critic review (section 5.3), covering periods to L + 60. The six months allow for publication lags. | No |
+| **After the freeze** | **The single confirmatory analysis of H1 and Q1.** | Yes |
 
-There is one confirmatory look. A two-look design changed error rates only slightly in simulation, but a single look is simpler and leaves no room for optional stopping. The analysis date does not change, whatever the data shows.
+*v0.3 reported Q1 estimates at L + 36, which would have been an interim analysis.*
 
-### 6.6 Expected result
+### 6.5 Sensitivity analyses
 
-The power simulation ([model](../02-model/README.md), section 5) shows that **measurement quality, more than the number of developers, decides whether this test can succeed.**
-- **At the noise level of today's public figures,** the outcome is "not identifiable" or "inconclusive" in almost every simulated case, even with a strong true effect and ten developers. Noise in S also biases the estimate towards zero, which is why the precision rule in section 6.4 exists.
+These are reported alongside the primary results. They do not change them.
 
-Even with precise measurement of both S and capability, ten developers detect a strong effect only about 60% of the time in five years, and three developers almost never reach a decision.
+1. **Year fixed effects** added to the H1 regression, to absorb industry-wide trends, where the data allows it.
+2. **Adding Δln H**, with its coefficient estimated separately. A clear difference from β counts against the form L = H/(1−S), not against H1 (model, section 4).
+3. **Level form for φ ≥ 1:** ln r_{d,w} = a_d + (φ−1)·ln C̄_{d,w} + λ·Z̄_{d,w} + μ·ln K̄_{d,w}, using window averages. Only windows with r > 0.
+4. **Leaving out each developer in turn.** One robustness check, not a correction for vendor bias.
+5. **Results for each developer separately,** where there are enough windows.
+6. **Independent sources only:** [I] alone, and [I] with [D-A], reported separately.
+7. **The secondary capability series** (section 3.1).
+8. **Lagged ΔZ** (previous window).
+9. **Revised figures** instead of first-published ones (section 5.1).
 
-**The expected outcome with currently available data is therefore "not identifiable" or "inconclusive".**
+### 6.6 What the simulation shows
+
+The registered procedure above is simulated in [`02-model/power_simulation.py`](../02-model/power_simulation.py) ([results](../02-model/power_results.md); [model page](../02-model/README.md), section 5).
+
+- **Error rates at the thresholds** (5,000 runs per row): false "supported" 0.6–2.9% for H1 at β = 0.5, and 2.1–3.2% for Q1 at A = 0.105. All within the 3.5% lock condition, for the rows tested.
+- **H1 with today's measurement** (S error of 7 points): "not identifiable" in 99.7–100% of runs.
+- **H1 with precise measurement** (S to 1.5 points, capability three times more precise than today): "supported" in at most 4.4% of runs, even for an association 60% above the threshold; about 40% of runs fail the reliability rule. With very precise measurement and 20 developers: 14.8%.
+- **Q1 with today's capability data:** if growth did not speed up, "contradicted" in 98% of runs with ten developers, and 32% with three.
+- **Smooth adoption** (the v0.3 paths): H1 "not identifiable" in 99.8% of runs, even with precise data.
+- **Industry-wide shocks** create an association without the mechanism (true β = 0.33 at λ = 0).
+- **β depends on the adoption paths,** so the H1 threshold corresponds to different λ in different scenarios.
+
+These results are simplified and possibly optimistic (model, section 5).
+
+### 6.7 Expected result
+
+- **H1: "not identifiable".** No public S series meets section 3.2, and the series that might appear are unlikely to be precise enough.
+- **Q1: a decision is possible** with today's capability data if enough developers qualify. With few developers, "inconclusive".
+- **Even with far better S data, H1 would most likely be "inconclusive".** The H1 test is therefore mainly a precise statement of what data would settle the question, and a commitment to run it if that data appears.
 
 This is recorded **before** the data, so that:
-- an inconclusive result is not read as evidence against ISH;
+- an inconclusive or non-identifiable result is not read as evidence against ISH;
 - the project is not tempted to change the analysis to get a decisive answer.
-
-### 6.7 Sensitivity analyses
-
-These are reported alongside the primary result. They do not change its outcome.
-
-1. **Adding Δln H:** with its coefficient estimated separately from θ. A clear difference counts against the form L = H/(1−S), not against H1 (model, section 4).
-2. **Level form:** ln r_{d,w} = a_d + λ·Z̄_{d,w} + μ·ln K̄_{d,w}, using window averages. This is the relevant form if φ ≥ 1 (model, section 1.3).
-3. **Leaving out each developer in turn.** This is **one robustness check**, not a correction for vendor bias. With few developers, differences between these runs may reflect too little data rather than bias, and no exclusion corrects selective disclosure shared across the industry.
-4. **Results for each developer separately,** where there are enough windows.
-5. **Independent sources only:** [I] and [D-A].
-6. **The secondary capability series** (section 3.1).
-7. **Lagged rise in S:** ΔZ in the previous window, which reduces (but does not remove) reverse causation within a window.
 
 ---
 
@@ -222,79 +273,89 @@ These are reported alongside the primary result. They do not change its outcome.
 
 ### 7.1 What each H1 outcome means
 
-- **Supported:** at a given rate of compute growth, a faster rise in AI's share of the work is associated with faster capability growth, by at least the smallest effect of interest. This is not proof that the rise in S causes the growth.
-- **Contradicted** (only available if S passes the precision rule): any association is smaller than the smallest effect of interest. This counts against H1 as stated, within the developers and period studied.
-- **Inconclusive:** the data cannot distinguish a meaningful effect from none. This is the expected outcome (section 6.6).
-- **Not identifiable:** the public data needed does not exist. This is a finding about the state of public evidence, not about the hypothesis.
+- **Supported:** at a given rate of compute growth, developer-years in which the human share of AI R&D shrank faster also showed faster capability growth, with the whole 95% interval above the smallest effect of interest. Reverse causation, common trends and selective attribution could produce this too.
+- **Contradicted:** the association, if any, is smaller than the smallest effect of interest, within the developers, period and automation range (S ≤ 0.95) studied. It does not show that there is no association.
+- **Inconclusive:** the data cannot distinguish an association of at least 0.5 from a smaller one.
+- **Not identifiable:** the public data needed does not exist, or S is too imprecise. This is a finding about public evidence, not about the hypothesis.
 
 ### 7.2 What no outcome can show
 
-- **Causation.** The test is associational (section 2).
-- **Developers outside the sample,** or periods outside the window.
+- **Causation,** or that the ISH feedback mechanism operates (section 2).
+- **That any model built its successor** (section 1).
+- **Developers outside the sample, periods outside the window, or S above 0.95.**
 - **Any claim about earlier stages** (section 1).
 
 ### 7.3 Combining Q1 and H1
 
-| Q1: growth | H1 | Reading |
+The two results are reported side by side. Neither is used to explain the other.
+
+| Q1 | H1 | Reading |
 |---|---|---|
-| Sped up | Supported | Consistent with ISH over this period. It does not show that intervals will keep shrinking. |
-| Sped up | Contradicted | The speed-up was not associated with AI's rising share; other drivers |
-| Did not speed up | Supported | A faster rise in S goes with faster growth, but S did not rise fast enough to speed growth overall |
-| Did not speed up | Contradicted | Against ISH |
-| Any | Inconclusive or not identifiable | No conclusion about ISH |
-| Inconclusive | Any | No conclusion about whether growth sped up |
+| Supported | Supported | Both observable implications of ISH hold over this period. Consistent with ISH; does not confirm its mechanism. |
+| Supported | Contradicted | Growth sped up, but not in association with a faster-rising S of at least the threshold size. The study cannot say what drove the speed-up. |
+| Supported | Inconclusive or not identifiable | Growth sped up; the study cannot say whether this is associated with S. |
+| Contradicted | Supported | Growth did not speed up meaningfully overall, but within developers a faster-rising S went with faster growth. |
+| Contradicted | Contradicted | Neither implication holds over this period. Evidence against ISH as tested here. |
+| Contradicted | Inconclusive or not identifiable | Growth did not speed up meaningfully; nothing can be said about S. |
+| Inconclusive or not identifiable | Any | Nothing can be said about whether growth sped up. The H1 result is reported on its own. |
 
 ---
 
-## 8. Confounders and how they are handled
+## 8. Confounders and alternative explanations
 
 | Factor | Handling |
 |---|---|
-| Compute (K) | Its growth is included in the primary regression (confounder and mediator; see model, section 2) |
-| Human researchers (H) | Sensitivity analysis 1, if data exists |
-| Differences between developers | Developer fixed effects |
-| Investment, competition | Act through K and H; not modelled separately |
-| Reverse causation (C → S) | Not excluded; sensitivity analysis 7 reduces it only within a window |
-| Selective disclosure by developers | Not correctable; independent-source analysis reported separately |
+| Compute (K) | Conditioned on in the H1 regression. This does not remove confounding through compute, which is noisy and may itself respond to expected progress. |
+| Industry-wide trends and shocks | Sensitivity analysis 1 (year fixed effects); simulated (section 6.6) |
+| Human researchers (H) | Sensitivity analysis 2 |
+| Stable differences between developers | Developer fixed effects |
+| Reverse causation (C → S) | Not excluded; simulated (section 6.6); sensitivity analysis 8 reduces it only partly |
+| Selective attribution (more credit to AI after good years) | Not excluded; simulated (section 6.6) |
+| Algorithmic breakthroughs, cheaper inference, benchmark optimisation, release policy, spillovers between developers | Not modelled. Any of these could produce the predicted association. |
+| Selective disclosure | Not correctable; independent-source analyses reported separately |
 
 ---
 
 ## 9. Counter-evidence and objections
 
-- **Expected to be inconclusive with today's data.** The design may spend five years and end "inconclusive". The alternatives were a test that looks powerful only under unrealistic assumptions, or no prospective test at all. The simulation instead states how precise S must be for the test to work.
-- **Developers control the data.** S, and often K, will come mainly from developers about themselves. The validity check covers definition and consistency, not truth.
-- **One capability benchmark.** METR's horizon measures software tasks. Partly addressed by the secondary series.
+- **Expected to be not identifiable.** No public S series meets section 3.2 today. The design may wait five years for data that never appears.
+- **Developers control the data.** S, and often K, will come mainly from developers about themselves. Developers with detailed internal instrumentation, or that credit AI generously, are more likely to produce eligible data. The validity check covers definition and consistency, not truth.
+- **One capability benchmark,** measuring software tasks. Partly addressed by the secondary series.
 - **The model's functional form is assumed** (model, section 6).
-- **The author's developer is likely in the sample.** Anthropic publishes figures relevant to S. Sensitivity analysis 3 leaves it out, among others.
+- **The author's developer is likely in the sample.** Anthropic publishes figures relevant to S. The same rules apply to every developer, and sensitivity analysis 4 leaves each out in turn.
 
 ---
 
 ## 10. Before locking
 
-- [ ] Critic review of this document and the model, run by the observer (`05-critique/CRITIC_BRIEF.md`)
-- [ ] Simulate the power of the Q1 test (section 6.2)
-- [ ] Check the calibration of the 95% intervals with the analysis script (the simulation found false "supported" rates up to 4%, against a nominal 2.5%)
+- [x] Simulate the full registered procedure, including Q1 and error rates at the threshold
+- [ ] Critic review of v0.4 and the model, run by the observer (`05-critique/CRITIC_BRIEF.md`)
+- [ ] The false "supported" rate at the threshold is at most 3.5% in every simulated row (section 6.1)
 - [ ] Name the secondary capability series (section 3.1)
-- [ ] Data-schema file in `03-data/` for S, K and H series, with the validity-check form
-- [ ] Analysis script in `04-analysis/`, tested on simulated data only
+- [ ] Data-schema file in `03-data/` implementing sections 3.2–3.4 and 5.2, with the validity-check form and the developer list at L
+- [ ] Analysis script in `04-analysis/` implementing section 6 exactly, tested on simulated data only, and checked to give the same results as the simulation's procedure
 - [ ] Observer approves the lock
 
 ---
 
-## 11. Changes from v0.2
+## 11. Changes from v0.3
 
-| v0.2 | v0.3 | Reason |
+Finding numbers refer to the [methodology critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md).
+
+| v0.3 | v0.4 | Reason |
 |---|---|---|
-| H1: share and interval, undefined relation | Q1 (did growth speed up) and H1 (rise of S and growth, at given compute growth) separated | Model: under diminishing returns the rise of S, not its level, drives growth |
-| Model without S | S enters through L = H/(1−S) | Critique finding 3 |
-| H0 not the complement of H1 | Four exhaustive outcomes with a SESOI | Finding 14 |
-| "Fully explained by external factors" | Removed; compute in the regression | Finding 14 |
-| Code share as a candidate for S | Excluded; S must measure contribution | Finding 7; re-review new finding 8 |
-| No estimand | Conditional association, not causal | Finding 12 |
-| "Data after the lock date" | Six cutoff rules | Finding 13; re-review new finding 12 |
-| Interval ratio as the test | Interval ratio descriptive; growth rate against the rise of S is primary | Power simulation |
-| Benchmark version undefined | Linking rule across suite versions | Re-review advice: a suite frozen at lock cannot span five years |
-| Leave-one-developer-out as control of bias | One robustness check among several | Re-review new finding 15 |
-| No timing | One confirmatory analysis at L + 60 months | Optional stopping |
-| Minimum number of generations "TBD" | Gate: 2 developers × 3 windows; power and required measurement precision reported | Power simulation |
-| — | Precision rule: "contradicted" only if S is measured to ±1.5 points | Simulation: noise in S biases the estimate to zero |
+| Estimand θ = λ/(1−φ), estimated by yearly regression | Estimand β, a finite-period association defined on true quantities; θ kept as the model's long-run parameter | Finding 1 |
+| S defined by exclusion | Positive definition: AI's share of human-equivalent R&D hours, with rules for joint, failed and supervised work | Findings 2, 31 |
+| Supported: estimate > 0.5 and lo > 0 | Supported: lo > 0.5; formal H1: β ≥ 0.5 | Findings 5, 30 |
+| Precision rule on SE(S) ≤ 1.5 points, for "contradicted" only | Reliability of ΔZ ≥ 0.8, for every outcome | Findings 7, 8 |
+| Simulation omitted the gate and precision rule | Simulation runs the registered procedure exactly | Findings 3, 4 |
+| Q1 on the H1 windows, not simulated | Q1 on its own sample, quadratic fit, four outcomes, simulated | Findings 14, 15 |
+| No check of interval validity | Error rate at the threshold simulated; lock condition | Finding 6 |
+| Linking with three overlap models, offset only | Five models over one doubling; slope check; segments otherwise | Findings 16, 17 |
+| Measurement periods not aligned | S and K for the quarter ending at each boundary; analysis after a six-month lag | Finding 19 |
+| Latest revision of each figure | First-published figure; revisions as sensitivity | Finding 18 |
+| No adjudication rules | Developer list, source hierarchy, missing and range values, data freeze and critic review before analysis | Findings 20, 22 |
+| Q1 estimates at L + 36 | No estimates before the confirmatory analysis | Avoids an interim analysis |
+| Level form without ln C | Level form includes ln C for φ > 1 | Finding 25 |
+| Q1 × H1 table explained results by causes | Results reported side by side; no causal attribution | Finding 13 |
+| Causal diagram without common trends | Common trends, selective attribution and other alternatives listed and partly simulated | Findings 12, 23 |

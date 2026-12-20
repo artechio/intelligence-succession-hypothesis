@@ -1,6 +1,7 @@
 # Mathematical model
 
-**Status:** 🟡 Draft v0.3, awaiting critic review
+**Status:** 🟡 Draft v0.4, awaiting critic review
+**Critic review of v0.3:** [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md)
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-20
 
@@ -30,17 +31,19 @@ dC/dt = δ · C^φ · L^λ · K^μ
 
 ### 1.2 Where S enters
 
-Let **S** be the share of the research **work** done by AI systems: their *contribution*, in the terms of the [literature review](../01-literature/review.md), section 4.3. That review separates four quantities: automation capability, adoption, autonomy and contribution. **S is contribution.** Measures of what AI *can* do (capability) do not qualify.
+Let **S** be the share of the research **work** done by AI systems: their *contribution*, in the terms of the [literature review](../01-literature/review.md), section 4.3. Measures of what AI *can* do do not qualify.
 
-Following the task-based view (Aghion, Jones & Jones 2019), suppose the share S of research tasks is done by AI at negligible marginal cost, while humans H do the rest. Human work then becomes the bottleneck, and effective labour is
+Measure human and AI work in the same units, human-equivalent hours: L = H + A, with S = A / (H + A) (pre-registration, section 3.2). Then 1 − S = H / L, and effective labour is
 
 ```
 L = H / (1 − S)
 ```
 
 **Domain and limits of this form**
+- The identity needs S to be a share of **additive** work in common units. A share of tasks, or of "contribution" in some other sense, does not satisfy it. That is why the pre-registration defines S in human-equivalent hours.
+- The economic reading, following the task-based view (Aghion, Jones & Jones 2019), is that AI work can expand without becoming the bottleneck, so human work H limits L.
 - It holds only for 0 ≤ S < 1, and it diverges as S → 1.
-- In reality, AI labour near full automation is limited by inference compute. The model is applied only where measured S ≤ 0.95. Modelling that compute limit is outside the scope of v0.3.
+- In reality, AI labour near full automation is limited by inference compute. The model is applied only where measured S ≤ 0.95. Modelling that compute limit is outside the scope of v0.4.
 - The form is an **assumption**, not a result. Section 4 describes how the data can test it.
 
 Writing **Z = ln(1 / (1 − S))**, which is 0 at S = 0 and rises with S, the growth rate of capability is
@@ -71,14 +74,16 @@ So:
 
 - **A higher *level* of S** raises the *level* of capability, but **not the long-run growth rate.** A one-off rise in S speeds growth for a while, and then growth returns to r*.
 - **A sustained *rise* in S** (dZ/dt > 0) raises the growth rate for as long as it continues.
+- **What matters is dZ/dt = (dS/dt)/(1 − S),** the proportional rate at which the human share shrinks. The same rise of 5 percentage points a year gives dZ/dt = 0.10 at S = 50% but 0.25 at S = 80%. So the level of S is not irrelevant: it scales the effect of a given rise.
+- **This needs:** φ < 1, λ > 0, constant parameters, the same later paths for the other inputs, and time to adjust. A constant positive dZ/dt cannot continue forever inside S ≤ 0.95.
 
 **If φ = 1** (the knife-edge case), the level of S sets the growth rate directly through equation (1).
 
 **Consequence for H1.** The hypothesis "the greater the share, the shorter the interval" is about the *level* of S. Under diminishing returns, the model says the relationship runs through the *rate at which S rises*. The pre-registration therefore tests this form:
 
-> **H1 (model form):** at a given rate of compute growth, faster growth of AI's share of the work is associated with faster capability growth.
+> **H1 (model form):** at a given rate of compute growth, a faster rise in Z (a faster shrinking of the human share) is associated with faster capability growth.
 
-The power simulation (section 5) confirms that this distinction matters in practice. A test on the *level* of S fails even with near-perfect data when φ < 1, while a test on its *rate of rise* works.
+The v0.3 power simulation showed that this distinction matters: a test on the *level* of S failed even with near-perfect data when φ < 1.
 
 ### 1.4 Generations and intervals
 
@@ -88,11 +93,17 @@ A **generation** is a fixed multiplication of C by a factor g > 1 (g = 2 for dou
 ln qₙ = ln Tₙ₊₁ − ln Tₙ ≈ −Δ ln r
 ```
 
-Intervals shrink (q < 1) only while the growth rate rises. From equation (3), sustained shrinking needs dZ/dt, g_H or g_K to keep *increasing*. A constant rate of rise in S gives a faster but steady growth rate, and therefore constant intervals. The literature review's warning (section 4.3: faster progress is not the same as ever-shrinking intervals) applies here exactly.
+With interval-average growth rates, Tₙ = ln g / r̄ₙ and ln qₙ = −(ln r̄ₙ₊₁ − ln r̄ₙ) hold exactly.
+
+Intervals shrink (q < 1) only while the growth rate rises. There are two ways:
+- **Transition.** After a change in input growth, r moves towards the new r*. If it starts below, it rises, and intervals shrink, even though input growth no longer changes.
+- **Rising balance.** In the long run, sustained shrinking needs dZ/dt, g_H or g_K to keep *increasing*. A constant rate of rise in S gives a faster but eventually steady growth rate, and then constant intervals.
+
+The literature review's warning (section 4.3: faster progress is not the same as ever-shrinking intervals) applies here exactly.
 
 ### 1.5 The old model as a special case
 
-If effective labour grows in proportion to capability, H/(1 − S) = c·C^η, and K is constant, then equation (1) gives r ∝ C^(φ − 1 + ηλ). That is the old dC/dt = k·C^α with **α = ηλ + φ**, the conditional equivalence in the literature review, section 3.2. Under that assumption, with constant k > 0, constant α, C > 0 and a fixed factor g:
+If effective labour grows with capability, H/(1 − S) = c·C^η with elasticity η (η = 1 is strict proportionality), and K is constant, then equation (1) gives r ∝ C^(φ − 1 + ηλ). That is the old dC/dt = k·C^α with **α = ηλ + φ**, the conditional equivalence in the literature review, section 3.2. Under that assumption, with constant k > 0, constant α, C > 0 and a fixed factor g:
 
 | Value of α | Behaviour | Generation intervals |
 |---|---|---|
@@ -100,37 +111,47 @@ If effective labour grows in proportion to capability, H/(1 − S) = c·C^η, an
 | α = 1 | Exponential growth | Constant (q = 1) |
 | α < 1 | Sub-exponential growth | Lengthening (q > 1) |
 
+For α > 1 the old model reaches infinite capability in finite time. That is a property of its assumptions, not a forecast.
+
 The old model hides S inside η. The new model makes it explicit.
 
 ---
 
-## 2. Estimand
+## 2. Estimands
 
-From equation (3), the primary estimand is
+**θ = λ / (1 − φ)** is the model's long-run parameter: from equation (3), how much the balanced growth rate rises per unit of sustained rise in Z. It is a property of the model, not what the data can estimate in five years.
 
-```
-θ = λ / (1 − φ)
-```
+**β, the H1 estimand,** is a finite-period association: the coefficient on ΔZ in the population regression of a developer's yearly capability growth on the yearly rise in Z and the yearly change in ln K, with developer fixed effects (pre-registration, section 6.1). It is defined on true quantities, so that the bias of the estimator can be measured.
 
-**θ is the association between how fast AI's share of the work rises and how fast capability grows, at a given rate of compute growth, within developers.** It is estimated from yearly windows (pre-registration, section 6.1). φ does not need to be estimated separately; it is absorbed into θ.
-
-**The test is predictive and conditional, not causal.** Public data cannot separate these paths:
+**How β relates to θ.** Rearranging equation (2):
 
 ```
-   investment ──► K growth ──────────────┐
-       │                                 ▼
-       └──► hiring (H) ──────────► capability growth ──► C
-                                         ▲               │
-   rise in S ────────────────────────────┘               │
-       ▲                                                 │
-       └──────────── better models raise S ◄─────────────┘
+r = θ·dZ/dt + θ·g_H + (μ/(1−φ))·g_K − (1/(1−φ))·d ln r/dt
 ```
 
-- **Reverse path.** Faster capability growth lets AI take over tasks faster, so S rises faster. The test cannot exclude this.
-- **Compute is a confounder and a mediator.** Investment raises compute and S together, and more compute allows more AI labour. Conditioning on compute growth removes the confounding path, but also any part of the effect of S that works through compute.
-- **Investment and competition** act through K and H. They are not modelled separately.
+The yearly regression omits g_H and the adjustment term d ln r/dt. The adjustment term is correlated with dZ/dt, because a rise in Z raises r gradually. Under the simulation's calibration the adjustment speed is about (1 − φ)·r ≈ 0.39 a year, a half-life of about 1.8 years, so yearly windows are far from balance. **β is therefore not θ.** Under the model, β > 0 exactly when λ > 0, but its size depends on the period and on the paths of S and compute. In the main simulation scenario, β is about a quarter of θ (section 5).
 
-**What a "supported" result would mean:** at a given rate of compute growth, developer-years in which AI's share rose faster also showed faster capability growth, by at least the smallest meaningful amount. It would not show that the rise in S caused it.
+**Q1 estimand A:** the relative acceleration of capability over the study period, averaged over developers (pre-registration, section 6.2).
+
+**The test is associational, not causal.** Public data cannot separate these paths:
+
+```
+   common trends (industry progress, investment, cheaper inference)
+        │                         │                       │
+        ▼                         ▼                       ▼
+   K growth ───────────────► capability growth ◄──── rise in Z
+        │                         ▲   │                   ▲
+        └──► more AI labour ──────┘   │                   │
+                                      └── better models ──┘   (reverse path)
+   reported S ◄── rise in Z, and credit given to AI after good years (selective attribution)
+```
+
+- **Reverse path.** Faster capability growth lets AI take over tasks faster, so S rises faster.
+- **Common trends.** Industry-wide progress, investment or cheaper inference can raise both.
+- **Selective attribution.** A developer may credit more work to AI after a good year.
+- **Compute.** The regression conditions on measured compute growth. Compute is a confounder, a mediator and possibly a response to expected progress, and it is measured with error. Conditioning on it does not remove confounding.
+
+**What a "supported" result would mean:** at a given rate of measured compute growth, developer-years in which the human share shrank faster also showed faster capability growth, with the whole interval above the threshold. Any of the paths above could produce that.
 
 ---
 
@@ -148,84 +169,101 @@ In equation (3), dZ/dt and g_H share the coefficient λ/(1 − φ). If data on h
 
 ## 5. Power simulation
 
-Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results.md`](power_results.md). The script uses a fixed seed, so the results are reproducible.
+Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results.md`](power_results.md). Fixed seed; reproducible. Runtime about ten minutes.
 
-The simulation generates data from equation (1) with:
-- full dynamics, not the balanced-growth approximation;
-- diminishing returns, calibrated so that with no effect of S the growth rate stays roughly steady while compute grows 3–5 times a year;
+### What it does
+
+It generates data from equation (1), with full dynamics, and then runs **the registered procedure exactly** (pre-registration, section 6): frontier rule, S cap, data gate, reliability rule, decision rules, and the separate Q1 procedure. It computes the true estimands β and A for each scenario from a noise-free population of 20,000 developers, and reports the estimates against them.
+
+**Main scenario (judgements, not calibrations):**
+- doubling time 5 months at lock;
+- φ ≈ 0.77, set so that with λ = 0 the growth rate stays roughly steady while compute grows 3–5 times a year;
 - releases every 2–6 months;
-- only frontier models counting;
-- S and compute measured once a year.
+- S starts at 10–40%, and its logit rises 0.3–0.9 a year on average, unevenly from year to year.
 
-It then applies the pre-registered analysis exactly, including the S ≤ 0.95 cap.
+**Measurement noise** (on ln C per model / on S):
 
-It also applies cutoff rule 1: S and compute are first measured one year after lock, so five years give four yearly windows. It compares three levels of measurement noise:
-
-| Noise level | Noise on ln C per model | Noise on S | Comment |
+| Scenario | ln C | S | Comment |
 |---|---|---|---|
-| **current** | 0.3 | 0.3 on the logit, about ±7 percentage points at S = 50% | Roughly today's public figures |
-| **precise S** | 0.3 | 0.05 on the logit, about ±1 point | S measured far better than today; capability as today |
-| **precise** | 0.1 | 0.05 on the logit | Both better than any public series available today |
+| today | 0.3 | 7 points | A judgement; no S series that meets the definition exists |
+| precise S | 0.3 | 1.5 points | S far better than today |
+| precise | 0.1 | 1.5 points | S and capability far better than today |
+| very precise | 0.1 | 0.5 points | Better than seems attainable |
+
+### True estimands
+
+| λ | θ = λ/(1−φ) | β (H1) | A (Q1) |
+|---|---|---|---|
+| 0 | 0 | 0.00 | 0.00 |
+| 0.30 | 1.28 | 0.35 | 0.05 |
+| 0.41 | 1.74 | **0.50** (H1 threshold) | 0.07 |
+| 0.60 | 2.56 | 0.80 | 0.10 |
+| 0.67 | 2.84 | 0.90 | **0.105** (Q1 threshold) |
+
+**β is about a quarter of θ** in this scenario, because yearly windows are far from balance (section 2). **β also depends on how adoption unfolds.** With the v0.3 smooth paths (high start, steady rise), β at λ = 0.3 is 1.95, not 0.35. A smooth, persistent rise lets the growth rate adjust further, while year-to-year swings in the rise of S are mostly absorbed before growth responds. So **the H1 threshold β = 0.5 corresponds to different values of λ under different adoption paths.** H1 is a claim about an association in the data, not about λ.
 
 ### Main results
 
-Percentage of runs reaching **"supported"**, five years after lock. λ values are the low end, median and high end of Davidson & Houlden's (2025) range for the exponent linking research labour to software progress. *(Mapping their exponent to λ here is the author's interpretation.)* The corresponding θ values are 0.64, 1.28 and 2.56.
+**H1: percentage of runs reaching "supported"** (1,000 per cell):
 
-| Noise | Developers | λ = 0 (no effect) | λ = 0.15 | λ = 0.3 | λ = 0.6 |
+| Noise | Developers | β = 0 | β = 0.35 | β = 0.5 | β = 0.8 |
 |---|---|---|---|---|---|
-| current | 3 | 0 | 0 | 0 | 2 |
-| current | 10 | 2 | 3 | 2 | 3 |
-| precise S | 3 | 0 | 1 | 1 | 3 |
-| precise S | 10 | 2 | 5 | 8 | 17 |
-| precise | 3 | 1 | 2 | 6 | 9 |
-| precise | 6 | 3 | 7 | 17 | 37 |
-| precise | 10 | 3 | 11 | 33 | 61 |
+| today | any | 0 | 0 | 0 | 0 |
+| precise | 3 | 0.0 | 0.7 | 1.1 | 2.5 |
+| precise | 10 | 0.0 | 0.5 | 1.3 | 4.4 |
+| precise | 20 | 0.0 | 0.0 | 0.7 | 4.4 |
+| very precise | 10 | 0.0 | 0.9 | 2.8 | 10.8 |
+| very precise | 20 | 0.0 | 0.5 | 2.8 | 14.8 |
 
-*The full table, including "contradicted", "inconclusive", "not estimable" and the mean estimate of θ, is in [`power_results.md`](power_results.md).*
+**Q1: percentage of runs reaching "contradicted"** when growth did not speed up (A = 0), and **"supported"** at the strongest effect simulated (A = 0.096, just below the threshold, where "supported" is a false result):
+
+| Noise | Developers | "contradicted" at A = 0 | "supported" at A = 0.096 |
+|---|---|---|---|
+| today | 3 | 32 | 1.4 |
+| today | 10 | 98 | 1.3 |
+| precise | 3 | 61 | 1.2 |
+| precise | 10 | 100 | 0.8 |
+
+**Error rates at the thresholds** (5,000 runs per row). False "supported" at β = 0.5: 0.6–2.9%. At A = 0.105: 2.1–3.2%. All are at or below the 3.5% lock condition (pre-registration, section 6.1).
 
 **Findings**
 
-1. **The test is weak under every realistic scenario.** Even with both S and capability measured far more precisely than today, ten developers detect a strong effect only about 60% of the time in five years. Three developers almost never reach a decision.
-2. **Noise in S biases the estimate towards zero.** At today's noise level, the mean estimate is close to 0 whatever the true θ (for example 0.02 when the true θ is 2.56, with ten developers). This creates **false "contradicted" results**: 10–12% with ten developers when the true effect is above the smallest effect of interest. With S measured to about ±1 point, the estimate is roughly unbiased and false "contradicted" results fall to 0–2%. The pre-registration therefore does not allow "contradicted" unless S is measured precisely enough (pre-registration, section 6.4).
-3. **The false "supported" rate is 0–3%** with no effect, consistent with the nominal 2.5% one-sided rate given simulation error of about ±1 point.
-4. **Many runs are "not estimable"** with 2–3 developers (44–96%), because years with fewer than three frontier models drop out.
-5. **A test on the level of S fails** under diminishing returns, even with precise data. This is why the primary test uses the rate of rise.
-6. **The interval test does not work as a test of S.** It reaches "supported" about equally rarely at every effect size. The simulation does not isolate why. Intervals are reported descriptively only.
-7. **A two-look design** (3 years, then 5 if inconclusive) changed error rates only slightly. The pre-registration uses a single analysis anyway.
+1. **With today's measurement, H1 is "not identifiable" in essentially every run** (99.7–100%). An S series with errors of 7 points fails the reliability rule.
+2. **Even with precise measurement, H1 almost never reaches "supported".** At most 4.4% of runs with precise data, and 14.8% with very precise data and 20 developers, for an association 60% above the threshold. About 40% of "precise" runs with 6–20 developers still fail the reliability rule. Requiring the whole interval above the threshold (critique finding 5) is the main reason the rate is so low.
+3. **H1 can produce "contradicted"** where there is no effect: 30–50% of runs with precise data and 10–20 developers.
+4. **The estimator is biased towards zero** when the reliability rule only just passes (for example a median estimate of 0.59 against a true 0.80 with precise data). With very precise data it is roughly unbiased.
+5. **Q1 works as a test against acceleration, even with today's capability data.** If growth did not speed up, Q1 says "contradicted" in 98% of runs with ten developers. It cannot reach "supported" in the main grid, because no simulated effect is large enough for A to exceed its threshold.
+6. **Smooth adoption breaks H1.** With the v0.3 smooth paths, H1 is "not identifiable" in 99.8% of runs, even with precise data: there is too little variation in the rise of S within a developer, and Z's error grows as S approaches 1.
+7. **Industry-wide shocks produce an association without the mechanism.** With λ = 0 and shared shocks, the true β is 0.33, and H1 reaches "supported" in 1.5% of runs. With λ = 0.3 plus shocks, β is 0.67 instead of 0.35, and "supported" rises to 8.4%. Common shocks inflate the association that H1 measures.
+8. **Reverse causation and selective attribution**, as simulated here, produce little association (β ≤ 0.08). That depends on the strengths chosen; stronger versions would produce more.
 
-**Consequence.** With the public data available today, the expected outcome is **"not identifiable" or "inconclusive"**. This is stated before any data is collected. A decisive test would need all three of these:
-- S measured to about ±1 percentage point, with that uncertainty reported;
-- capability measured more precisely than today's benchmarks allow;
-- around ten developers.
+### What this means
 
-**What this means for the project.** As a test, this design is unlikely to settle H1 within five years. Its value is to define precisely what data would settle it, and to be ready if that data appears. This is a finding about the hypothesis's testability, and the observer may want to weigh it when deciding whether to lock.
+- **With the data available today, the expected outcome for H1 is "not identifiable".** For Q1 it is a decision ("contradicted" if growth did not speed up), or "inconclusive" with few developers.
+- **A decisive H1 needs measurement better than seems attainable, and many developers.** Even then it is unlikely within five years.
+- **The H1 test is therefore mainly a definition of what data would be needed,** and a commitment to run the test if that data appears. The observer may want to weigh this before deciding whether to lock.
 
-**What the simulation leaves out**, so the real figures will be worse:
-- missing years;
-- selective disclosure;
-- changes of definition;
-- a changing benchmark (pre-registration, section 3.1).
+**These results are simplified and possibly optimistic,** not upper bounds. The simulation leaves out: plateaus and declines in capability; missing years; selective disclosure; benchmark changes; varying human input; and measurement periods (it uses point values at boundaries). Some of these could lower power, and some could produce spurious results.
 
 ---
 
 ## 6. Counter-evidence and objections
 
-- **"Intelligence" is not one number.** C is measured by one benchmark series. Progress on that series may not track the capability to do AI research.
-- **The form L = H/(1−S) is assumed.** Other task-based forms give different relationships. Section 4 tests this only partly.
-- **The balanced-growth relation (3) is an approximation.** The growth rate adjusts towards r* at a speed of about (1 − φ)·r, roughly 0.4 a year under the simulation's calibration, so yearly windows are not at balance. The simulation includes the full dynamics, so its power figures already allow for this.
-- **If φ ≥ 1, the level of S matters,** not only its rise. The level form is kept as a sensitivity analysis.
-- **Reverse causation** (capability → S) is not excluded (section 2).
+- **"Intelligence" is not one number.** C is measured by one benchmark series. Progress on it may not track the capability to do AI research.
+- **The production function is assumed,** including constant parameters and the multiplicative form. Other task-based forms give different relationships. Section 4 tests this only partly.
+- **β is not θ** (section 2). A supported or contradicted H1 says something about a five-year association, not directly about the long-run returns to research.
+- **If φ ≥ 1, the level of S matters,** not only its rise. The level form, with ln C, is kept as a sensitivity analysis.
+- **Reverse causation, common trends and selective attribution** are not excluded (section 2).
 - **Developer self-reports.** S will mostly come from developers about themselves, which they can define and disclose selectively.
 
 ---
 
 ## Next steps
 - [x] Put S into the model
-- [x] Separate the level of S from its rate of rise; derive the balanced growth rate
-- [x] Power simulation
-- [ ] Critic review of this model and the pre-registration (run by the observer)
-- [ ] Extend the simulation with missing data, selective disclosure and benchmark changes
-- [ ] Simulate the power of the Q1 test
+- [x] Separate the level of S from its rise; derive the balanced growth rate
+- [x] Simulate the full registered procedure, including Q1 and error rates at the thresholds (v0.4)
+- [ ] Critic review of v0.4 (run by the observer)
+- [ ] Extend the simulation with plateaus, missing years, selective disclosure, benchmark changes and varying human input
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 
 ## References
