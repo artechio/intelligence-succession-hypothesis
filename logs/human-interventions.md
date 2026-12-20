@@ -17,5 +17,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Set direction | Requested a social preview image and completion of GitHub's community standards: "create a social preview cover and fix the Community standards" | session-002 |
 | 2026-12-20 | Lead observer | Technical edit | Uploaded `.github/social-preview.png` as the repository's social preview in GitHub settings, and instructed the AI to continue: "cover uploaded you can keep going" | session-003 |
 | 2026-12-20 | Lead observer | Choose model | Chose OpenAI GPT as the critic model: "OpenAI GPT" | session-003 |
+| 2026-12-20 | Lead observer | Relay | Opened ChatGPT in the browser pane for the author to run the critic review: "I've opened chatgpt for you in the browser pan". The author, not the observer, pasted the prompt and retrieved the answer (see session-003). | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
