@@ -1,6 +1,6 @@
 # Data
 
-**Status:** 🟡 Schema and preparation script drafted (pre-registration v0.4); no data collected (waiting for the lock)
+**Status:** 🟡 Schema and preparation script drafted (pre-registration v0.5); no data collected (waiting for the lock)
 
 - [`SCHEMA.md`](SCHEMA.md): the raw files, the validity-check form, and what the preparation script does.
 - [`templates/`](templates/): empty raw files with their headers. At lock they are copied to `raw/`.

@@ -1,7 +1,9 @@
 # Mathematical model
 
-**Status:** 🟡 Draft v0.4, awaiting critic review
-**Critic review of v0.3:** [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md)
+**Status:** 🟡 Draft v0.5, awaiting critic review
+**Critic reviews:**
+- v0.3: [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md).
+- v0.4: [GPT-6.2 re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md) ("request major changes"); [Claude Fable 5.2 internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md) (same vendor, supplementary); [response to both](../05-critique/methodology-v0.4-2026-12-20-response.md).
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-20
 
@@ -43,7 +45,7 @@ L = H / (1 − S)
 - The identity needs S to be a share of **additive** work in common units. A share of tasks, or of "contribution" in some other sense, does not satisfy it. That is why the pre-registration defines S in human-equivalent hours.
 - The economic reading, following the task-based view (Aghion, Jones & Jones 2019), is that AI work can expand without becoming the bottleneck, so human work H limits L.
 - It holds only for 0 ≤ S < 1, and it diverges as S → 1.
-- In reality, AI labour near full automation is limited by inference compute. The model is applied only where measured S ≤ 0.95. Modelling that compute limit is outside the scope of v0.4.
+- In reality, AI labour near full automation is limited by inference compute. The model is applied only where measured S ≤ 0.95. Modelling that compute limit is outside the scope of this version.
 - The form is an **assumption**, not a result. Section 4 describes how the data can test it.
 
 Writing **Z = ln(1 / (1 − S))**, which is 0 at S = 0 and rises with S, the growth rate of capability is
@@ -129,9 +131,9 @@ The old model hides S inside η. The new model makes it explicit.
 r = θ·dZ/dt + θ·g_H + (μ/(1−φ))·g_K − (1/(1−φ))·d ln r/dt
 ```
 
-The yearly regression omits g_H and the adjustment term d ln r/dt. The adjustment term is correlated with dZ/dt, because a rise in Z raises r gradually. Under the simulation's calibration the adjustment speed is about (1 − φ)·r ≈ 0.39 a year, a half-life of about 1.8 years, so yearly windows are far from balance. **β is therefore not θ.** In the main simulation scenario, β is near zero when λ = 0 and rises with λ, but its size depends on the period and on the paths of S and compute. Year fixed effects remove industry-wide shocks common to all developers; without them, such shocks made β positive even when λ = 0. In the main simulation scenario, β is about an eighth to a sixth of θ (section 5).
+The yearly regression omits g_H and the adjustment term d ln r/dt. The adjustment term is correlated with dZ/dt, because a rise in Z raises r gradually. Under the simulation's calibration the adjustment speed is about (1 − φ)·r ≈ 0.39 a year, a half-life of about 1.8 years, so yearly windows are far from balance. **β is therefore not θ.** In the main simulation scenario, β is near zero when λ = 0 and rises with λ, but its size depends on the period and on the paths of S and compute. Year fixed effects remove industry-wide shocks common to all developers; without them, such shocks made β positive even when λ = 0. They also mean that β is identified only from how one developer's rise in Z differs from other developers' in the same year. In the main simulation scenario, β is between about 0.13 and 0.19 of θ, for λ between 0.3 and 0.9 (section 5).
 
-**Q1 estimand A:** the relative acceleration of capability over the study period, averaged over developers (pre-registration, section 6.2).
+**Q1 estimand A:** the realised midpoint acceleration of the developers studied. For each developer, a quadratic trend ln C = a + bτ + cτ² is fitted to its **true** capability path over the study period (τ = years since L − 2.5). A is the mean of 2c/b over the developers that qualify. 2c/b is the relative rise of the growth rate per year at the midpoint; it is not a constant yearly rate (pre-registration, sections 2 and 6.2). A includes shocks the developers shared, so it describes this period, not the long-run behaviour of the process.
 
 **The test is associational, not causal.** Public data cannot separate these paths:
 
@@ -151,7 +153,9 @@ The yearly regression omits g_H and the adjustment term d ln r/dt. The adjustmen
 - **Selective attribution.** A developer may credit more work to AI after a good year.
 - **Compute.** The regression conditions on measured compute growth. Compute is a confounder, a mediator and possibly a response to expected progress, and it is measured with error. Conditioning on it does not remove confounding.
 
-**What a "supported" result would mean:** at a given rate of measured compute growth, developer-years in which the human share shrank faster also showed faster capability growth, with the whole interval above the threshold. Any of the paths above could produce that.
+**What a "supported" result would mean:** at a given rate of measured compute growth, developers whose human share shrank faster than other developers' in the same year also grew faster than them that year, with the whole interval above the threshold. Any of the paths above could produce that.
+
+**Why H1 and Q1 are not necessary consequences of ISH.** Equation (3) shows that a rise in S raises the growth rate only when it is sustained, and only once the growth rate has had time to adjust. So ISH can hold while Q1 fails, if adoption is slow or diminishing returns and slowing compute offset it within five years. It can hold while β is small, if adoption is smooth, so that little varies between developers in a year, or if most of the rise is shared and removed by the year fixed effects. Conversely, both patterns can arise from the other paths above. The pre-registration therefore calls them relevant patterns, not implications.
 
 ---
 
@@ -163,17 +167,26 @@ See the [pre-registration](../00-preregistration/hypothesis.md), section 3.
 
 ## 4. Testing the functional form
 
-In equation (3), dZ/dt and g_H share the coefficient λ/(1 − φ). If data on human researchers passes the validity check, the two coefficients are estimated separately as a **secondary** analysis. A clear difference would count against the form L = H / (1 − S), not against H1.
+In equation (3), dZ/dt and g_H share the coefficient λ/(1 − φ). If data on human researchers passes the validity check, the two coefficients are estimated separately as a **secondary** analysis.
+
+The available H series is staff headcount, not human labour in the hours S is measured in. Headcount differs from the model's H with working hours, staff mix and the share of staff doing research. So a difference between the two coefficients could come from the proxy, and it is reported without being read as evidence for or against the form L = H / (1 − S).
 
 ---
 
 ## 5. Power simulation
 
-Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results.md`](power_results.md). Fixed seed; reproducible. Runtime about ten minutes.
+Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results.md`](power_results.md). Lock grid: [`LOCK_GRID.md`](LOCK_GRID.md). Fixed seeds; reproducible. Runtime about an hour and a half.
 
 ### What it does
 
-It generates data from equation (1), with full dynamics, and then runs **the registered procedure exactly** (pre-registration, section 6): frontier rule, S cap, data gate, reliability rule, decision rules, and the separate Q1 procedure. It computes the true estimands β and A for each scenario from a noise-free population of 20,000 developers, and reports the estimates against them.
+It generates data from equation (1), with full dynamics, and then runs the **primary H1 and Q1 calculations** of the pre-registration (section 6):
+- the frontier rule within each suite version;
+- window slopes and Q1 fits with an intercept per suite version;
+- the S cap, the gates, the fixed-effects regression and the decision rules.
+
+It computes the true β for each scenario from a noise-free population of 20,000 developers. For Q1 it judges each replication against the acceleration that replication's qualifying developers actually realised.
+
+**It does not simulate:** quarter averages, missing periods, source selection, persistent errors in S, entrants, plateaus or the sensitivity analyses.
 
 **Main scenario (judgements, not calibrations):**
 - doubling time 5 months at lock;
@@ -192,18 +205,37 @@ It generates data from equation (1), with full dynamics, and then runs **the reg
 
 ### True estimands
 
-| λ | θ = λ/(1−φ) | β (H1) | A (Q1) |
+| λ | θ = λ/(1−φ) | β (H1) | β without window fixed effects | population A (Q1) |
+|---|---|---|---|---|
+| 0 | 0 | 0.00 | 0.00 | 0.00 |
+| 0.30 | 1.28 | 0.17 | 0.35 | 0.05 |
+| 0.60 | 2.56 | 0.40 | 0.80 | 0.10 |
+| 0.67 | 2.84 | 0.46 | 0.90 | **0.105** (Q1 threshold) |
+| 0.70 | 3.00 | **0.50** (H1 threshold) | 0.97 | 0.11 |
+| 0.90 | 3.84 | 0.72 | 1.33 | 0.13 |
+
+**β is between about 0.13 and 0.19 of θ** in this scenario. Yearly windows are far from balance (section 2), and the window fixed effects remove the part of the rise of S that all developers share. Without them β is about twice as large; the H1 threshold then corresponded to λ ≈ 0.41.
+
+**β also depends on how adoption unfolds.** With the v0.3 smooth paths, β at λ = 0.3 is 1.17, not 0.17. So the H1 threshold β = 0.5 corresponds to different values of λ under different adoption paths. **H1 is a claim about an association in the data, not about λ.** In the main scenario the threshold corresponds to λ ≈ 0.70, more than twice the median (0.3) of Davidson & Houlden's range for the corresponding exponent (the mapping is the author's interpretation).
+
+### Lock grid: not met
+
+The grid was committed before the v0.5 code was written, and run once (5,000 runs per row). A rate passes if it is at most 2.5% plus two Monte Carlo standard errors, both over all runs and over runs that reached a decision. **19 of 22 rows pass; three fail.**
+
+| Row | Scenario | Failing rate | Limit |
 |---|---|---|---|
-| 0 | 0 | 0.00 | 0.00 |
-| 0.30 | 1.28 | 0.17 | 0.05 |
-| 0.60 | 2.56 | 0.40 | 0.10 |
-| 0.67 | 2.84 | 0.46 | **0.105** (Q1 threshold) |
-| 0.70 | 3.00 | **0.50** (H1 threshold) | 0.11 |
-| 0.90 | 3.84 | 0.72 | 0.13 |
+| H1-5 | Industry shocks, 20 developers, very precise | false "supported" 3.06% | 2.94% |
+| Q1-9 | Suite turnover, 10 developers, today | false "supported" among decided runs 4.55% | 4.42% |
+| Q1-10 | Suite turnover with scale 0.85–1.15 | false "supported" 14.0%, false "contradicted" 9.7%, among decided runs | 3.59% |
 
-**β is about an eighth to a sixth of θ** in this scenario. Yearly windows are far from balance (section 2), and the year fixed effects remove the part of the rise of S that all developers share. **β also depends on how adoption unfolds.** With the v0.3 smooth paths (high start, steady rise), β at λ = 0.3 is 1.17, not 0.17. A smooth, persistent rise lets the growth rate adjust further, while year-to-year swings in the rise of S are mostly absorbed before growth responds. So **the H1 threshold β = 0.5 corresponds to different values of λ under different adoption paths.** H1 is a claim about an association in the data, not about λ.
+**Why the Q1 rows fail.** A new suite version reaches all developers at once. When it changes the scale of ln C, it moves every developer's fitted curvature in the same direction, and the interval across developers cannot see a shared error.
 
-**In the main scenario the H1 threshold corresponds to λ ≈ 0.70,** more than twice the median (0.3) of Davidson & Houlden's range for the corresponding exponent (the mapping is the author's interpretation). Before year fixed effects were added it corresponded to λ ≈ 0.41.
+**Rows that pass include:**
+- S error two and three times the reported one;
+- doubled compute error;
+- developer shocks;
+- selective attribution with developer shocks at β ≈ 0;
+- Q1 under industry shocks, once Q1's estimand is the realised acceleration.
 
 ### Main results
 
@@ -211,53 +243,43 @@ It generates data from equation (1), with full dynamics, and then runs **the reg
 
 | Noise | Developers | β = 0 | β = 0.17 | β = 0.40 | β = 0.50 | β = 0.72 |
 |---|---|---|---|---|---|---|
-| today | any | 0 | 0 | 0 | 0 | 0 |
-| precise | 3 | 0.0 | 0.1 | 0.7 | 0.7 | 0.7 |
-| precise | 10 | 0.0 | 0.0 | 0.2 | 0.6 | 1.4 |
-| precise | 20 | 0.0 | 0.0 | 0.0 | 0.1 | 1.1 |
-| very precise | 10 | 0.0 | 0.0 | 1.8 | 3.0 | 5.8 |
-| very precise | 20 | 0.0 | 0.0 | 0.7 | 2.1 | 7.1 |
+| today | 10 | 0.8 | 0.5 | 0.3 | 0.6 | 0.6 |
+| today | 20 | 0.2 | 0.2 | 0.5 | 0.2 | 0.2 |
+| precise | 3 | 0.3 | 0.2 | 1.2 | 0.5 | 1.1 |
+| precise | 10 | 0.1 | 0.0 | 1.2 | 1.3 | 3.9 |
+| precise | 20 | 0.0 | 0.0 | 0.7 | 0.8 | 2.8 |
+| very precise | 10 | 0.2 | 0.3 | 1.7 | 2.8 | 5.5 |
+| very precise | 20 | 0.0 | 0.1 | 1.0 | 2.0 | 8.1 |
 
-**Q1: percentage of runs reaching "contradicted"** when growth did not speed up (A = 0), and **"supported"** when it sped up by more than the threshold (A = 0.134):
+**Q1:** percentage of runs reaching **"contradicted"** when growth did not speed up (A = 0), and **"supported"** when it sped up by more than the threshold (A = 0.134):
 
 | Noise | Developers | "contradicted" at A = 0 | "supported" at A = 0.134 |
 |---|---|---|---|
-| today | 3 | 32 | 4.9 |
-| today | 10 | 98 | 15.8 |
-| today | 20 | 100 | 30.0 |
-| precise | 10 | 100 | 14.6 |
-| precise | 20 | 100 | 30.9 |
-
-### Error rates at the thresholds
-
-5,000 runs per row, with the true value exactly at the threshold, so both "supported" and "contradicted" are false results. The lock condition tolerates at most 3.5% for each (pre-registration, section 6.1).
-
-| Test | Scenario | False "supported" | False "contradicted" | Lock condition |
-|---|---|---|---|---|
-| H1 | main, 3–20 developers, precise or very precise | 0.2–2.8% | 0.4–2.5% | met |
-| H1 | industry-wide shocks, 10 developers, precise | 0.6% | 2.0% | met |
-| Q1 | main, 3–10 developers, today or precise | 2.1–3.2% | 1.8–2.1% | met |
-
-**Year fixed effects fixed the industry-shock problem.** In the first v0.4 run, without them, industry-wide shocks gave 4.1% false "supported" at the H1 threshold, above the tolerated 3.5%. The shocks made windows in the same year move together, which the interval treated as independent. With window (year) fixed effects in the primary regression, the rate is 0.6%. Shocks shared by only some developers are not absorbed and are not simulated.
+| today | 3 | 29 | 5.3 |
+| today | 10 | 97 | 16.0 |
+| today | 20 | 100 | 30.5 |
+| precise | 10 | 100 | 14.8 |
+| precise | 20 | 100 | 32.3 |
 
 ### Findings
 
-1. **With today's measurement, H1 is "not identifiable" in every run.** An S series with errors of 7 points fails the reliability rule.
-2. **Even with precise measurement, H1 almost never reaches "supported".** At most 1.4% of runs with precise data, even for β = 0.72, and 65–87% of runs fail the reliability rule: the year fixed effects remove much of the variation in the rise of S. With very precise data and 10–20 developers: 6–7%.
-3. **H1 can reach "contradicted"** when there is no effect: 12–19% of runs with precise data and 10–20 developers, 58% with very precise data and 20 developers.
-4. **The estimator is biased towards zero** when the reliability rule only just passes (for example a median estimate of 0.53 against a true 0.72 with precise data and 10 developers). The "contradicted" rule allows for this (pre-registration, section 6.1). With very precise data the estimator is roughly unbiased.
-5. **Q1 works with today's capability data.** If growth did not speed up, Q1 says "contradicted" in 98% of runs with ten developers. If it sped up by 0.134 a year, Q1 says "supported" in 16% of runs with ten developers and 30% with twenty. In the main scenario, the Q1 threshold is reached only at λ ≈ 0.67, above the range considered for λ. With λ = 0.3 and today's noise, Q1 says "contradicted" in 55–89% of runs with 10–20 developers.
-6. **Smooth adoption breaks H1.** With the v0.3 smooth paths, H1 is "not identifiable" in 99.9% of runs, even with precise data. There is too little variation in the rise of S within a developer, and Z's error grows as S approaches 1.
-7. **Year fixed effects remove the association that industry-wide shocks produced.** With λ = 0 and shared shocks, the true β is now 0.00 (it was 0.33 without year fixed effects), and H1 reached "supported" in none of 1,000 runs.
-8. **Reverse causation and selective attribution**, as simulated here, produce little association (β ≤ 0.09; "supported" in at most 0.1% of runs). With λ = 0, growth hardly varies within a developer, so neither mechanism has much to act on. Stronger versions, or real variation in growth from other causes, would produce more.
+1. **With today's measurement, H1 cannot detect even a large effect.** The median estimate stays near zero at β = 0.72: S errors of 7 points swamp the yearly rise in Z. With three developers, 92–97% of runs are "not identifiable".
+2. **Even with very precise data, H1 rarely reaches "supported":** 8% of runs with twenty developers at β = 0.72.
+3. **Error in S biases the estimate towards zero.** At β = 0.5, the median estimate is 0.48 with very precise data and 0.34 with precise data.
+4. **The gate of three developers is often binding.** With three developers and precise data, about 60% of runs fail it and about 10% fail the degrees-of-freedom check.
+5. **Q1 works with today's capability data, unless the suite changes scale.** If growth did not speed up, Q1 says "contradicted" in 97% of runs with ten developers. If it sped up by 0.134 a year, Q1 says "supported" in 16% (ten developers) to 31% (twenty). At λ = 0.3 (A ≈ 0.05), Q1 says "contradicted" in 52–85%.
+6. **Smooth adoption breaks H1.** With the v0.3 smooth paths, β = 1.17 but the median estimate is −0.06. 31% of windows exceed the S cap, and too little varies between developers in a year.
+7. **Year fixed effects remove the association that industry-wide shocks produce.** With λ = 0, the true β is 0.00 with them and 0.33 without.
+8. **Selective attribution matters once growth varies within a developer.** With developer shocks and no effect of S, the median estimate is 0.43, and "supported" occurs in 1.7% of runs (precise, ten developers). Without developer shocks it is 0.08.
 
 ### What this means
 
-- **With the data available today, the expected outcome for H1 is "not identifiable".** Q1 can reach a decision if enough developers qualify. In the main scenario, the most likely Q1 result is "contradicted", unless growth speeds up by more than λ in the considered range produces.
-- **H1 is now very unlikely to be decided within five years, whatever the data.** Its threshold corresponds to λ ≈ 0.70, and even with very precise data and 20 developers, a true β of 0.72 reaches "supported" in 7% of runs.
-- **The H1 test is therefore mainly a definition of what data would be needed,** and a commitment to run the test if that data appears. **The threshold β = 0.5 was kept** after this was known, by the observer's direction; its justification (pre-registration, section 6.3) does not depend on λ. The consequence is accepted: H1 is unlikely to reach "supported" unless the effect is far larger than most estimates suggest.
+- **The v0.5 design cannot be locked as it stands.** Q1 needs a way to deal with a change of suite scale that affects every developer at once, or it must be restricted to periods without such a change.
+- **With the data available today, the expected outcome for H1 is "not identifiable".** If an S series appeared at today's precision, the expected outcome would be "inconclusive".
+- **The H1 test is therefore mainly a definition of what data would be needed,** and a commitment to run the test if that data appears.
+- **The threshold β = 0.5 was kept** after this was known, by the observer's direction.
 
-**These results are simplified and possibly optimistic,** not upper bounds. The simulation leaves out: plateaus and declines in capability; missing years; selective disclosure; benchmark changes; varying human input; and measurement periods (it uses point values at boundaries). Some of these could lower power, and some could produce spurious results.
+**These results are simplified and possibly optimistic,** not upper bounds. The simulation leaves out plateaus and declines in capability, missing years, selective disclosure, varying human input, persistent errors in S, and measurement periods (it uses point values at boundaries).
 
 ---
 
@@ -275,9 +297,10 @@ It generates data from equation (1), with full dynamics, and then runs **the reg
 ## Next steps
 - [x] Put S into the model
 - [x] Separate the level of S from its rise; derive the balanced growth rate
-- [x] Simulate the full registered procedure, including Q1 and error rates at the thresholds (v0.4)
-- [ ] Critic review of v0.4 (run by the observer)
-- [ ] Extend the simulation with plateaus, missing years, selective disclosure, benchmark changes and varying human input
+- [x] Simulate the primary H1 and Q1 calculations, including suite changes (v0.5)
+- [x] Fix a lock grid before the run, and run it once (v0.5, section 5)
+- [ ] Critic review of v0.5 (run by the observer)
+- [ ] Extend the simulation with plateaus, missing years, quarter averages, persistent errors in S, selective disclosure and varying human input
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 
 ## References

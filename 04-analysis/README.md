@@ -1,10 +1,10 @@
 # Analysis
 
-**Status:** 🟡 Confirmatory script drafted and tested on simulated data (pre-registration v0.4); not run on real data
+**Status:** 🟡 Confirmatory script drafted and tested on simulated data (pre-registration v0.5); not run on real data
 
-- [`confirmatory.py`](confirmatory.py): the registered analysis (pre-registration, section 6): H1, Q1, the nine sensitivity analyses, and the descriptive generation counts (section 4). It checks the data against the frozen manifest first and refuses to run if anything changed.
-- [`tests/test_against_simulation.py`](tests/test_against_simulation.py): generates data with the power simulation, writes it in the raw-data schema, runs the whole pipeline, and checks that every replication gets the same outcome and estimate as the simulation's own procedure.
-- [`tests/test_rules.py`](tests/test_rules.py): unit tests for the data rules (cutoffs, vintages, ranges, source hierarchy, linking and segments) and the gates.
+- [`confirmatory.py`](confirmatory.py): the registered analysis (pre-registration, section 6): H1, Q1, the sensitivity analyses (1–11), and the descriptive generation counts (section 4). It checks the data, the code and the pre-registration against the frozen manifest first and refuses to run if anything changed.
+- [`tests/test_against_simulation.py`](tests/test_against_simulation.py): generates data with the power simulation, writes it in the raw-data schema, runs the whole pipeline, and checks that every replication gets the same outcome and estimate as the simulation's own procedure, including scenarios with suite turnover. Agreement between the two shows they implement the same rules; it does not show the rules are statistically valid.
+- [`tests/test_rules.py`](tests/test_rules.py): unit tests for the data rules (cutoffs, exact quarters, vintages, ranges, source hierarchy, same-day releases, suite versions, entrants) and the analysis (version intercepts, rank deficiency, gates), several with values computed by hand.
 
 Run the tests (Python 3.10+, numpy, scipy):
 

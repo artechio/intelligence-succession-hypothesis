@@ -39,9 +39,9 @@ Full details in [PROTOCOL.md](PROTOCOL.md).
 
 | Folder | Content | Status |
 |---|---|---|
-| [`00-preregistration/`](00-preregistration/) | Hypothesis, definitions, falsification criteria | 🟡 Draft v0.4, awaiting critic review |
+| [`00-preregistration/`](00-preregistration/) | Hypothesis, definitions, falsification criteria | 🟡 Draft v0.5; lock condition not met; awaiting critic review |
 | [`01-literature/`](01-literature/) | Literature review | 🟡 Draft |
-| [`02-model/`](02-model/) | Mathematical model and power simulation | 🟡 Draft v0.4, awaiting critic review |
+| [`02-model/`](02-model/) | Mathematical model and power simulation | 🟡 Draft v0.5; lock condition not met; awaiting critic review |
 | [`03-data/`](03-data/) | Data schema and preparation script | 🟡 Schema drafted; no data (waiting for the lock) |
 | [`04-analysis/`](04-analysis/) | Analysis and figures | 🟡 Confirmatory script drafted, tested on simulated data |
 | [`05-critique/`](05-critique/) | Critiques and responses | 🟢 Active |

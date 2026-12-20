@@ -1,6 +1,6 @@
 # Data schema
 
-**Status:** 🟡 Draft for pre-registration v0.4 (not yet locked)
+**Status:** 🟡 Draft for pre-registration v0.5 (not yet locked)
 
 This file defines the raw data files for the confirmatory analysis. It implements sections 3.1–3.4, 5.1 and 5.2 of the [pre-registration](../00-preregistration/hypothesis.md). [`scripts/prepare.py`](scripts/prepare.py) applies those rules mechanically; [`04-analysis/confirmatory.py`](../04-analysis/confirmatory.py) runs section 6 on its output. Any difference between this file, the scripts and the pre-registration is an error in one of them.
 
@@ -15,8 +15,8 @@ Empty templates for every file are in [`templates/`](templates/). **No data is c
 | At lock | Author | Fill `raw/study.json` (the lock date L) and `raw/developers.csv` (the developer list at L, section 4 below). Save every model with both measures before L as `raw/secondary_calibration_overlap.csv` (columns `model_id`, `eci`, `horizon_minutes`, `source_url`), then run `scripts/calibrate_secondary.py raw/secondary_calibration_overlap.csv --study raw/study.json`; it writes the ECI conversion k into `study.json`. Check and record which listed developers the ECI covers. Commit all with the lock. |
 | Monthly from lock | Author | Save a dated snapshot of Epoch's published ECI data in `raw/eci_snapshots/` (file name `eci-YYYY-MM-DD.csv`, as downloaded, never edited). |
 | L + 12 to L + 66 months | Author | Enter records in the raw files as figures are published. Record every source; fill the validity-check form (`series.csv`) for each S, K and H series. Never edit a record after entry: a corrected figure is a **new record** with its own publication date. |
-| L + 66 months | Author | Run `python 03-data/scripts/prepare.py --freeze`. This writes `processed/` and `processed/MANIFEST.json` (SHA-256 of every raw and processed file). Commit; the critic reviews the inclusion log and the linking decisions (section 5.3). |
-| After the review | Author | Run `python 04-analysis/confirmatory.py`, unchanged. It refuses to run if any file differs from the manifest. |
+| L + 66 months | Author | Run `python 03-data/scripts/prepare.py --freeze`. This writes `processed/` and `processed/MANIFEST.json`: SHA-256 of every raw and processed file, of the pre-registration, `prepare.py`, `confirmatory.py` and `requirements.txt` (line endings normalised), with the git commit and library versions. Commit; the critic reviews the inclusion log and the linking decisions (section 5.3). The approved freeze is identified by the commit and the manifest's own SHA-256, recorded in the critic-review file and the tag `data-freeze-v1`. |
+| After the review | Author | Run `python 04-analysis/confirmatory.py`, unchanged. It refuses to run if any data, code or design file differs from the manifest. |
 
 **Rules for entering records**
 - **One record per published figure.** If a figure is published again with a different value, enter it again with the new publication date. The first-published figure is used in the primary analysis; the latest only in sensitivity analysis 9 (section 5.1, rule 5).
@@ -45,7 +45,7 @@ Dates are ISO 8601 (`YYYY-MM-DD`). Numbers use a decimal point. Empty means miss
 | `developer_id` | Short stable id, e.g. `anthropic` |
 | `name` | Organisation name |
 | `parent_id` | If a subsidiary, the parent's `developer_id`; its data is counted with the parent |
-| `inclusion_basis` | `measured_12m_before_L` (released a model measured on METR's time-horizon suite in the 12 months before L) or `top10_after_L` (a model entered the top ten on that suite after L) |
+| `inclusion_basis` | `measured_12m_before_L` (released a model measured on METR's time-horizon suite in the 12 months before L: the cohort) or `top10_after_L` (a model entered the top ten on that suite after L: an entrant, used only in sensitivity analysis 11) |
 | `basis_date` | Date of the release or ranking that qualified it |
 | `basis_source_url` | Where that is shown |
 | `notes` | |
@@ -73,7 +73,7 @@ Records for an organisation not in this list are excluded and logged.
 
 **ECI records** are copied from each snapshot. A model whose value changes between snapshots gets a new record with the later snapshot's date (one record per model and value change).
 
-**Models from before L are entered too.** They do not enter the analysis, but they count for the frontier rule: a model is a frontier model if its C is at least the highest C of any earlier model of the same developer in the same segment. The same holds for models excluded by rules 5.1.2 and 5.1.3.
+**Models from before L are entered too.** They do not enter the analysis, but they count for the frontier rule: a model is a frontier model if its C is at least the highest C of any earlier model of the same developer **on the same suite version**. The same holds for models excluded by rules 5.1.2 and 5.1.3.
 
 ### 2.4 `suite_versions.csv`: order of benchmark versions
 
@@ -115,7 +115,7 @@ Checks 3 (dated), 4 (aligned) and 5 (consistent) are applied by the script to th
 |---|---|
 | `record_id` | Unique id |
 | `series_id` | The series in `series.csv` |
-| `period_start`, `period_end` | The period the figure refers to. For S and K: the calendar quarter ending at a yearly boundary. For H: `period_end` is the date of the count |
+| `period_start`, `period_end` | The period the figure refers to. For S and K: exactly the boundary's target quarter, the calendar quarter whose last day is nearest the boundary (ties: the earlier). For H: `period_end` is the last day of that quarter, the date of the count |
 | `value` | S as a fraction between 0 and 1; K as a positive rate (FLOP a year); H as a head count |
 | `range_low`, `range_high` | If a range was published instead of a value |
 | `rounding_step` | If the value was published rounded (e.g. `0.05` for "about 40%") |
@@ -131,22 +131,24 @@ Checks 3 (dated), 4 (aligned) and 5 (consistent) are applied by the script to th
 **Capability (section 3.1, 5.1)**
 1. Excludes records of unlisted developers or with no release date, publication date or value.
 2. Keeps one figure per developer, model and suite version: the first published (or, for sensitivity 9, the latest).
-3. **Links consecutive suite versions** if at least five models were measured on both, spanning at least one doubling, the 95% interval of b in ln C_new = a + b·ln C_old contains 1, and |b − 1| ≤ 0.15. Otherwise the new version starts a new **segment**. Values are converted to the newest version of their segment; a model measured on several versions of a segment uses the newest.
-4. Marks a model as an **observation** if it was released after L, was not announced or evaluated on or before L, and its figure was first published after L.
-5. Marks **frontier** models, within each developer and segment, in release order, over all models including those before L.
-6. Computes **study time**: exactly k at boundary k, linear in days between boundaries.
+3. Keeps **one observation per developer and model**: its figure on the newest suite version that measured it. H1 and Q1 give each suite version its own intercept, so no conversion between versions is needed for them.
+4. **Links consecutive suite versions for generation counts only**, by an offset (the mean difference), if at least five models were measured on both; otherwise the new version starts a new **chain**. The slope of new on old values is written to `linking.csv` as a diagnostic. `ln_c_chain` is ln C converted to the newest version of its chain.
+5. Marks a model as an **observation** if it was released after L, was not announced or evaluated on or before L, and its figure was first published after L.
+6. Marks **frontier** models, within each developer and **suite version**: at least as high as every figure on that version of the developer's models released earlier, and as every other same-day release. Models before L count. The order of same-day releases does not matter.
+7. Computes **study time**: exactly k at boundary k, linear in days between boundaries.
 
 **S, K and H (sections 3.2–3.4, 5.1, 5.2)**
 1. Excludes a series if a judged check is not `pass`, its tag is missing, S has no sampling design, the author was exposed, or its developer is not listed.
 2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest).
-3. Excludes a measurement if its period does not end within 31 days of a boundary; or, for S and K, if it is not a quarter (80–100 days); or if it begins on or before L; or if it was first published on or before L; or if it has no value; or if, for S, no standard error is reported.
+3. Excludes a measurement if its period does not end on the last day of a boundary's target quarter; or, for S and K, if it does not start on that quarter's first day; or if it begins on or before L; or if it was first published on or before L; or if it has no value; or if, for S, no standard error is reported.
 4. Converts ranges to their midpoint, and adds width/√12 and rounding step/√12 to the standard error (section 5.2).
 5. Excludes a series with fewer than four consecutive yearly measurements left (check 5).
-6. If several series pass for one developer and quantity, uses the highest tag ([I] > [D-A] > [D-B] > [D]); then, for S, the smaller mean standard error; then the earliest first publication.
+6. If several series pass for one developer and quantity, uses the highest tag ([I] > [D-A] > [D-B] > [D]); then the earliest first publication; then the series identifier. (v0.4 preferred the smaller standard error, which rewards understatement.)
+7. Excludes developers listed as `top10_after_L`, unless run for sensitivity analysis 11.
 
 Every exclusion is written, with its rule, to `processed/inclusion_log.csv`.
 
-**Outputs in `processed/`**: `capability.csv` (one row per model and segment, with study time, ln C on the segment scale, frontier and observation flags), `boundaries.csv` (S, SE(S), ln K and ln H for each developer at boundaries 1–5), `linking.csv`, `inclusion_log.csv`, `study.json`, and, after `--freeze`, `MANIFEST.json`.
+**Outputs in `processed/`**: `capability.csv` (one row per developer and model, with its suite version, chain, study time, ln C on its version, ln C on its chain, frontier and observation flags), `boundaries.csv` (S, SE(S), ln K and ln H for each developer at boundaries 1–5), `linking.csv`, `inclusion_log.csv`, `study.json`, and, after `--freeze`, `MANIFEST.json`.
 
 ---
 
@@ -158,13 +160,14 @@ The list is defined by a rule (section 5.2) that refers to L. It is therefore fi
 
 ## 5. Interpretations the critic should check
 
-These points were open in the first draft of pre-registration v0.4. They are now written into the pre-registration (sections 3.1, 5.2, 6.1, 6.2 and 6.5), and the scripts implement them as follows.
+These points are written into the pre-registration v0.5 (sections 3.1, 4, 5.2, 6.1, 6.2 and 6.5), and the scripts implement them as follows.
 - **Frontier rule across the cutoff.** Models released before L, or excluded by rules 5.1.2–5.1.3, still count when deciding whether a later model is a frontier model, as "the highest measured C of any model from that developer so far" requires. They are not observations.
-- **Q1 units.** Q1 uses the same units as H1: a developer within one benchmark segment. **Gates count distinct developers**, in H1 and Q1.
-- **Several linked versions.** A model measured on several linked versions uses its first-published figure on the newest of them.
+- **Units.** H1 and Q1 use developers as units, with an intercept per suite version inside each developer's window slopes and Q1 fit. Sensitivity analysis 10 uses developer-versions instead. **Gates count distinct developers** (at least three), in H1 and Q1.
+- **Several versions.** A model measured on several versions uses its first-published figure on the newest of them.
 - **Ranges and rounding.** Their standard errors are added in quadrature to the reported one.
-- **ECI conversion.** k is fitted by regressing the ECI on log₂ of the time horizon, not the reverse. Without k, H1 is not run on the ECI, and each ECI method version is its own segment.
+- **ECI conversion.** k is fitted by regressing the ECI on log₂ of the time horizon, not the reverse. Without k, H1 is not run on the ECI, and ECI method versions are not linked into chains.
 - **ECI vintages.** First-published values come from the first snapshot containing each model; sensitivity 9 also runs on the final snapshot for the ECI.
-- **Covariance across segments.** In the reliability rule, two windows share measurement error whenever they use the same developer's S at the same boundary, even in different segments.
+- **Reliability (descriptive only).** Two windows share measurement error whenever they use the same developer's S at the same boundary.
+- **Level form (sensitivity 3).** Only windows whose models are all on one suite version, with a fixed effect per developer-version.
 - **Lagged ΔZ (sensitivity 8).** Window w uses Z at boundaries w − 1 and w, so window 1 has no lag and is dropped; the S cap applies to the boundaries used.
 - **Sensitivity 5 (each developer separately)** needs at least five windows for a regression with ΔZ and Δln K; with four windows it is never estimable, and the windows are listed instead.
