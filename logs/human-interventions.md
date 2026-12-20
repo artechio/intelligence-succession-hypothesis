@@ -30,5 +30,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Set direction | Directed the next step: "Name the secondary capability series". | session-003 |
 | 2026-12-20 | Lead observer | Approve | Kept METR's 50% time horizon as the primary capability series after the author reported that METR's TH1.1 suite saturated and METR introduced a new suite and index: "Keep METR time horizon as primary". | session-003 |
 | 2026-12-20 | Lead observer | Direct | Asked the author to run the critic's methodology re-review: "Re-run GPT review". | session-003 |
+| 2026-12-20 | Lead observer | Model choice | Asked for a second review by Claude Fable 5.2 (Anthropic): "Next Fable Review". Same vendor as the author, so it is a supplementary review, not the cross-vendor critique PROTOCOL.md requires. | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
