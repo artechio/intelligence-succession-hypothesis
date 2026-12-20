@@ -38,7 +38,7 @@ Full details in [PROTOCOL.md](PROTOCOL.md).
 | Folder | Content | Status |
 |---|---|---|
 | [`00-preregistration/`](00-preregistration/) | Hypothesis, definitions, falsification criteria | 🟡 Draft |
-| [`01-literature/`](01-literature/) | Literature review | ⚪ Not started |
+| [`01-literature/`](01-literature/) | Literature review | 🟡 Draft |
 | [`02-model/`](02-model/) | Mathematical model | 🟡 Early draft |
 | [`03-data/`](03-data/) | Data and collection scripts | ⚪ Not started |
 | [`04-analysis/`](04-analysis/) | Analysis and figures | ⚪ Not started |

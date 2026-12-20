@@ -1,7 +1,7 @@
 # Pre-registration
 
 **Status:** 🟡 Draft (not yet locked)
-**Version:** 0.1
+**Version:** 0.2
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-19
 **Critic review:** not yet performed
@@ -54,15 +54,17 @@ The fraction of the work of building generation N+1 that was done by systems of 
 ### 3.4 Succession interval (Tₙ)
 The time between reaching the threshold for generation n and reaching the threshold for generation n+1.
 
-### 3.5 Interval ratio (rₙ)
+### 3.5 Interval ratio (qₙ)
 
 ```
-rₙ = Tₙ₊₁ / Tₙ
+qₙ = Tₙ₊₁ / Tₙ
 ```
 
-- rₙ < 1: intervals are shrinking.
-- rₙ = 1: exponential growth with a constant interval.
-- rₙ > 1: slowdown.
+- qₙ < 1: intervals are shrinking.
+- qₙ = 1: exponential growth with a constant interval.
+- qₙ > 1: slowdown.
+
+> Renamed from rₙ in v0.2 to avoid confusion with r, the "returns to software R&D" parameter in the literature. See [`01-literature/review.md`](../01-literature/review.md), sections 3.2 and 7.
 
 ---
 
@@ -70,8 +72,8 @@ rₙ = Tₙ₊₁ / Tₙ
 
 | Hypothesis | Prediction |
 |---|---|
-| H1 | rₙ is consistently below 1 **and** decreases as S increases. |
-| H0 | rₙ is independent of S, or does not fall below 1 as S increases. |
+| H1 | qₙ is consistently below 1 **and** decreases as S increases. |
+| H0 | qₙ is independent of S, or does not fall below 1 as S increases. |
 
 ---
 
@@ -79,7 +81,7 @@ rₙ = Tₙ₊₁ / Tₙ
 
 H1 is **rejected** if:
 
-1. S increases significantly, but rₙ does not fall below 1.
+1. S increases significantly, but qₙ does not fall below 1.
 2. The shrinking of intervals is fully explained by external factors (investment, compute, number of human researchers), and S adds no explanatory power.
 3. Physical bottlenecks (energy, compute, data) clearly intervene and intervals lengthen.
 
@@ -100,6 +102,8 @@ These factors must be controlled for, since they could shorten intervals without
 ---
 
 ## 7. Open issues before locking
+
+> The literature review ([`01-literature/review.md`](../01-literature/review.md), section 7) proposes concrete answers to several of these. They are not adopted here until the critic has reviewed them.
 
 - [ ] Choose the final metric for C
 - [ ] Set the generation threshold

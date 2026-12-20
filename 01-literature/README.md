@@ -1,6 +1,6 @@
 # Literature review
 
-**Status:** ⚪ Not started
+**Status:** 🟡 Draft v0.1 in [`review.md`](review.md), awaiting critic review. The candidate list below is kept for the record; corrections are in section 9 of the review.
 
 The goal of this chapter is to answer one question: **what does the Intelligence Succession Hypothesis say that earlier work has not?**
 
