@@ -22,7 +22,7 @@
 | Model | Vendor | Role | Since |
 |---|---|---|---|
 | Claude Opus 5.5 | Anthropic | Author | 2026-12-19 |
-| *(TBD)* | Different vendor | Critic | — |
+| OpenAI GPT (exact version recorded with each review) | OpenAI | Critic | 2026-12-20 |
 
 ## Resolving disagreements
 If the author and critic cannot agree, both views are recorded in the document; disagreements are never hidden. The observer may halt a merge but may not write text in place of the AI.
