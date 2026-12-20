@@ -54,8 +54,13 @@ Registered procedure (pre-registration section 6):
         developer; A = mean of 2c_d / b_d; 95 % t-interval across developers
         (D - 1 degrees of freedom).
     Decision (both): not identifiable (gate, reliability, or not estimable);
-        supported if lower bound > SESOI; contradicted if upper bound < SESOI;
-        otherwise inconclusive. SESOI: beta = 0.5; A = 0.105 per year.
+        supported if lower bound > SESOI; contradicted if upper bound < SESOI
+        (for H1: upper bound < R * SESOI, allowing for the attenuation that
+        reliability R permits); otherwise inconclusive. SESOI: beta = 0.5;
+        A = 0.105 per year. Reliability R = 1 - expected residual noise
+        variance of dZ / residual variance of dZ, within developers and net of
+        dlnK; the noise covariance is tridiagonal because consecutive windows
+        share a boundary measurement.
 
 Robustness scenarios (10 developers, precise measurement): industry-wide
 shocks, developers with different lam, reverse causation (S rises faster
@@ -234,11 +239,11 @@ def true_estimands(lam, variant=None, seed=1, pop=POP):
     return float(beta), float(a_q1), float(capped)
 
 
-def solve_lam(target, which, lo=0.2, hi=0.9, iters=11):
+def solve_lam(target, which, lo=0.2, hi=0.9, iters=11, variant=None):
     """Find lam whose true estimand equals target (bisection; monotone in lam)."""
     for _ in range(iters):
         mid = (lo + hi) / 2
-        b, a, _ = true_estimands(mid)
+        b, a, _ = true_estimands(mid, variant)
         val = b if which == "beta" else a
         lo, hi = (mid, hi) if val < target else (lo, mid)
     return (lo + hi) / 2
@@ -268,10 +273,10 @@ def analyse_h1(sim, obs, rows):
         cap_ok = (s0 <= S_CAP) & (s1 <= S_CAP)
         capped += int((~cap_ok).sum())
         dz = np.log(1 / (1 - s1)) - np.log(1 / (1 - s0))
-        se2 = (sig / (1 - s0)) ** 2 + (sig / (1 - s1)) ** 2
+        v0, v1 = (sig / (1 - s0)) ** 2, (sig / (1 - s1)) ** 2   # SE(Z)^2 at each boundary
         for d in range(len(rows)):
             if not np.isnan(r[d]) and cap_ok[d]:
-                recs.append((d, r[d], dz[d], k_obs[d, w + 1] - k_obs[d, w], se2[d]))
+                recs.append((d, r[d], dz[d], k_obs[d, w + 1] - k_obs[d, w], v0[d], v1[d], w))
     if not recs:
         return "not identifiable", None, capped
     arr = np.array(recs)
@@ -280,17 +285,27 @@ def analyse_h1(sim, obs, rows):
     if len(qual) < 2:
         return "not identifiable", None, capped
     arr = arr[np.isin(arr[:, 0], qual)]
-    g, y, dz, dk, se2 = arr[:, 0], arr[:, 1], arr[:, 2], arr[:, 3], arr[:, 4]
+    g, y, dz, dk, v0, v1, wi = (arr[:, i] for i in range(7))
     D = len(qual)
     n = len(y)
     dummies = (g[:, None] == qual[None, :]).astype(float)
-    # reliability of dZ, within developers and net of dlnK
+    # reliability of dZ, within developers and net of dlnK. The error covariance
+    # of dZ is tridiagonal: consecutive windows of a developer share a boundary
+    # measurement, so their errors are negatively correlated.
     Mz = np.column_stack([dk, dummies])
-    if n - Mz.shape[1] < 1 or np.linalg.matrix_rank(Mz) < Mz.shape[1]:
+    pz = Mz.shape[1]
+    if n - pz < 1 or np.linalg.matrix_rank(Mz) < pz:
         return "not identifiable", None, capped
     res_z = dz - Mz @ np.linalg.lstsq(Mz, dz, rcond=None)[0]
-    var_z = res_z @ res_z / (n - Mz.shape[1])
-    reliability = 1 - se2.mean() / var_z if var_z > 0 else -np.inf
+    var_z = res_z @ res_z / (n - pz)
+    omega = np.diag(v0 + v1)
+    for i in range(n):
+        for j in range(n):
+            if g[i] == g[j] and wi[j] == wi[i] + 1:
+                omega[i, j] = omega[j, i] = -v1[i]
+    annih = np.eye(n) - Mz @ np.linalg.pinv(Mz)
+    noise_var = np.trace(annih @ omega) / (n - pz)
+    reliability = 1 - noise_var / var_z if var_z > 0 else -np.inf
     M = np.column_stack([dz, dk, dummies])
     p = M.shape[1]
     if n - p < 2 or np.linalg.matrix_rank(M) < p:
@@ -302,7 +317,12 @@ def analyse_h1(sim, obs, rows):
     if reliability < REL_MIN:
         return "not identifiable", est, capped
     tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
-    return decide(est, est - tq * se, est + tq * se, SESOI_BETA), est, capped
+    lo, hi = est - tq * se, est + tq * se
+    if lo > SESOI_BETA:
+        return "supported", est, capped
+    if hi < reliability * SESOI_BETA:          # allow for attenuation the rule permits
+        return "contradicted", est, capped
+    return "inconclusive", est, capped
 
 
 def accel(tau, y):
@@ -335,6 +355,7 @@ CATS = ["supported", "contradicted", "inconclusive", "not identifiable"]
 
 
 def run(devs, lam, noise, reps, variant=None, seed_offset=0):
+    """Outcome counts for H1 and Q1 under the registered procedure."""
     sigma_c, sigma_s = NOISE[noise]
     rng = np.random.default_rng(SEED + seed_offset)
     h1 = dict.fromkeys(CATS, 0)
@@ -368,7 +389,7 @@ def pct(d, reps):
 def main(path):
     lam_b = solve_lam(SESOI_BETA, "beta")
     lam_q = solve_lam(SESOI_Q1, "q1")
-    lams = [0.0, 0.3, 0.6]
+    lams = [0.0, 0.3, 0.6, 0.9]
     truth = {l: true_estimands(l) for l in sorted(set(lams + [lam_b, lam_q]))}
     print("lam_b %.4f lam_q %.4f" % (lam_b, lam_q), truth, flush=True)
 
@@ -382,7 +403,7 @@ def main(path):
         "2–6 months. S starts at 10–40%%; its logit rises 0.3–0.9 a year on average, varying from year to year (sd 0.3). S and compute are measured at yearly "
         "boundaries 1–5 after lock, giving four windows. The registered procedure is applied exactly: frontier rule, "
         "S cap %.2f, data gate, reliability of ΔZ ≥ %.1f, decision rules (supported: lower bound > SESOI; "
-        "contradicted: upper bound < SESOI)." % (PHI, MU, S_CAP, REL_MIN),
+        "contradicted: upper bound < reliability × SESOI)." % (PHI, MU, S_CAP, REL_MIN),
         "",
         "**Noise scenarios.** Standard deviation of measurement error on ln C per model / on S in percentage points: "
         + "; ".join("*%s*: %.1f / %.1f" % (k, v[0], 100 * v[1]) for k, v in NOISE.items())
@@ -407,7 +428,7 @@ def main(path):
         "| Noise | Developers | λ | true β | H1 outcome | H1 median estimate | true A | Q1 outcome | Q1 median estimate |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
-    grid_lams = sorted([0.0, lam_b, 0.3, 0.6])
+    grid_lams = sorted([0.0, lam_b, 0.3, 0.6, 0.9])
     for noise in NOISE:
         for devs in (2, 3, 6, 10, 20):
             for l in grid_lams:
@@ -422,22 +443,29 @@ def main(path):
         "",
         "## Error rates at the threshold",
         "",
-        "%d replications per row. The true estimand equals the SESOI, so \"supported\" is a false result. With a "
-        "valid one-sided 2.5%% test its rate should be at most 2.5%% (simulation error about ±0.4 points)." % REPS_BOUNDARY,
+        "%d replications per row. The true estimand equals the SESOI, so both \"supported\" and \"contradicted\" are "
+        "false results. For a valid one-sided 2.5%% test each should be at most 2.5%% (simulation standard error about "
+        "0.2 points). The lock condition tolerates at most 3.5%% for each (pre-registration, section 6.1)." % REPS_BOUNDARY,
         "",
-        "| Test | Noise | Developers | λ | true value | % supported (false) | % contradicted | % inconclusive | % not identifiable |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Test | Scenario | Noise | Developers | λ | true value | % supported (false) | % contradicted (false) | % inconclusive | % not identifiable |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    for noise, devs in (("precise", 10), ("precise", 20), ("very precise", 20)):
-        res = run(devs, lam_b, noise, REPS_BOUNDARY, seed_offset=7)
+    lam_bs = solve_lam(SESOI_BETA, "beta", lo=0.0, hi=0.4, variant="industry shocks")
+    beta_bs = true_estimands(lam_bs, "industry shocks")[0]
+    for variant, lam, bt, noise, devs in ((None, lam_b, truth[lam_b][0], "precise", 3),
+                                          (None, lam_b, truth[lam_b][0], "precise", 10),
+                                          (None, lam_b, truth[lam_b][0], "precise", 20),
+                                          (None, lam_b, truth[lam_b][0], "very precise", 20),
+                                          ("industry shocks", lam_bs, beta_bs, "precise", 10)):
+        res = run(devs, lam, noise, REPS_BOUNDARY, variant=variant, seed_offset=7)
         h = res["h1"]
-        L.append("| H1 | %s | %d | %.3f | β = %.3f | %s |" % (noise, devs, lam_b, truth[lam_b][0],
+        L.append("| H1 | %s | %s | %d | %.3f | β = %.3f | %s |" % (variant or "main", noise, devs, lam, bt,
                  " | ".join("%.1f" % (100 * h[c] / REPS_BOUNDARY) for c in CATS)))
         print(L[-1], flush=True)
     for noise, devs in (("today", 3), ("today", 10), ("precise", 10)):
         res = run(devs, lam_q, noise, REPS_BOUNDARY, seed_offset=11)
         q = res["q1"]
-        L.append("| Q1 | %s | %d | %.3f | A = %.3f | %s |" % (noise, devs, lam_q, truth[lam_q][1],
+        L.append("| Q1 | main | %s | %d | %.3f | A = %.3f | %s |" % (noise, devs, lam_q, truth[lam_q][1],
                  " | ".join("%.1f" % (100 * q[c] / REPS_BOUNDARY) for c in CATS)))
         print(L[-1], flush=True)
 

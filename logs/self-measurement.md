@@ -13,4 +13,4 @@ The experimental layer of the project: how much of this research did AI actually
 
 > **Scope note (v0.2 of the literature review):** this record measures AI-assisted research production. It is **not** an observation of intelligence succession and is not evidence for or against H1 (critique finding 15). Line counts also underweight human decisions about direction, model choice and approval.
 
-*The exact measurement method is not yet decided. Suggestion: automated `git blame` analysis combined with PR identity blocks.*
+*All figures in this table are approximate. The exact measurement method is not yet decided. Suggestion: automated `git blame` analysis combined with PR identity blocks.*

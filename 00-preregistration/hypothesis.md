@@ -39,7 +39,7 @@ It does **not** establish that a model built its own successor. A "generation" h
 
 ### H1: Is a faster rise in AI's share of the work associated with faster capability growth?
 
-**Estimand β:** the coefficient on ΔZ in the population regression of a developer's yearly capability growth on the yearly rise in Z = ln(1/(1−S)), at a given rate of compute growth, within developers (section 6.1). β is a **finite-period association**. It is not the model's long-run parameter θ = λ/(1−φ). Under the model, β > 0 exactly when λ > 0, but its size depends on the period and on the paths of S and compute ([model](../02-model/README.md), section 2).
+**Estimand β:** the coefficient on ΔZ in the population regression of a developer's yearly capability growth on the yearly rise in Z = ln(1/(1−S)), at a given rate of compute growth, within developers (section 6.1). β is a **finite-period association**. It is not the model's long-run parameter θ = λ/(1−φ). In the simulation's main scenario, β is near zero when λ = 0 and rises with λ, but its size depends on the period and on the paths of S and compute. Common trends can make β positive even when λ = 0 ([model](../02-model/README.md), sections 2 and 5).
 
 - **H1:** β ≥ 0.5 (the smallest effect of interest, section 6.3).
 - **H0:** β < 0.5.
@@ -85,6 +85,8 @@ S = A / (A + H_h)
 **Its limit.** Human-equivalent hours rest on a counterfactual estimate (how long would a person have taken?). The sampling standard error does not cover the error in that estimate. A reported standard error therefore understates the true uncertainty.
 
 **These do not qualify as S:** automation-capability ratings (including Epoch AI's task ratings); share of code written or merged; agent run time; self-reported productivity. Epoch AI's AI R&D task taxonomy (Denain, Kwon & Ho 2026) may be used to classify tasks.
+
+**How precise can it be?** For a simple random sample of n independently and correctly classified tasks, with S near 0.5, the standard error is about √(0.25/n). A standard error of 1.5 points needs about 1,100 tasks per measurement; 1 point needs about 2,500. Real tasks are correlated, unequal in size and hard to attribute, so more would be needed, and misclassification is not reduced by sample size.
 
 **Does any series meet this definition today?** No public series is known to the author (literature review, section 4.3). The expected result is therefore "not identifiable" (section 6.7).
 
@@ -162,9 +164,11 @@ The author has seen historical data. Any analysis of data from before L is **exp
 
 **Reliability rule (all outcomes).**
 - Standard error of Z at a boundary: SE(Z) = SE(S)/(1 − S), using the measured S.
-- SE(ΔZ)² is the sum of the squared standard errors at the window's two ends.
-- Var_w(ΔZ) is the residual variance of ΔZ after regressing it on Δln K and developer indicators, over the analysis sample.
-- **Reliability R = 1 − mean(SE(ΔZ)²) / Var_w(ΔZ).**
+- **Error covariance of ΔZ (Ω):** the variance of a window's error is the sum of SE(Z)² at its two ends. Two consecutive windows of the same developer share a boundary, so the covariance of their errors is −SE(Z)² at that boundary. All other covariances are zero.
+- **Var_w(ΔZ):** the residual variance of ΔZ after regressing it on Δln K and developer indicators over the analysis sample, i.e. RSS / (n − p_z).
+- **Noise variance:** the expected residual variance due to measurement error, trace(M·Ω) / (n − p_z), where M is the residual-maker matrix of that regression.
+- **Reliability R = 1 − noise variance / Var_w(ΔZ).**
+- *A first draft of v0.4 ignored the shared boundaries. That understated the noise by about a quarter and produced false "contradicted" results above the tolerated rate in simulation.*
 - **If R < 0.8, H1 is "not identifiable (S too imprecise)"**, whatever the estimate.
 - R rests on standard errors reported by the data sources, which understate true error (section 3.2).
 - *This replaces v0.3's rule, which kept "supported" available on the argument that noise biases the estimate towards zero. That argument does not hold in general: errors can be correlated with capability growth, for example when more credit is given to AI after a good year.*
@@ -177,7 +181,9 @@ r_{d,w} = a_d + β · ΔZ_{d,w} + κ · Δln K_{d,w} + e_{d,w}
 
 Ordinary least squares with developer fixed effects; 95% interval from the t distribution with n − p degrees of freedom. If the design matrix is rank-deficient or n − p < 2, H1 is "not identifiable".
 
-**Validity of the interval.** These intervals assume independent errors. That is doubtful: there are shared industry shocks; adjacent ΔZ values share a measurement, so their errors are negatively correlated; and frontier selection depends on outcomes. Cluster-robust intervals are not usable with two to ten developers. The registered simulation therefore measures the false "supported" rate at the threshold β = 0.5 (section 6.6). **The design may be locked only if that rate is at most 3.5% in every row tested** (2.5% nominal plus simulation error).
+**Allowing for attenuation.** With R ≥ 0.8, classical measurement error can still shrink the estimate by up to about a fifth. So for H1, "contradicted" requires the upper bound below **R × 0.5**, not below 0.5. "Supported" is unchanged (lower bound above 0.5), which attenuation makes harder, not easier.
+
+**Validity of the interval.** These intervals assume independent errors. That is doubtful: there are shared industry shocks; adjacent ΔZ values share a measurement, so their errors are negatively correlated; and frontier selection depends on outcomes. Cluster-robust intervals are not usable with two to ten developers. The registered simulation therefore measures both false-result rates at the threshold: false "supported" and false "contradicted" when β = 0.5 exactly (section 6.6). **The design may be locked only if each is at most 3.5% in every row tested.** That is a **tolerated size**, above the nominal 2.5%; it is not explained by simulation error (about 0.2 points with 5,000 runs).
 
 ### 6.2 Q1: the registered procedure
 
@@ -197,7 +203,7 @@ Q1 has its **own** sample. It does not depend on S or K data.
 |---|---|---|
 | 1 | **Not identifiable** | the gate fails, the reliability rule fails (H1), or the estimate cannot be computed |
 | 2 | **Supported** | lo > s |
-| 3 | **Contradicted** | hi < s |
+| 3 | **Contradicted** | hi < s (for H1: hi < R × s; see section 6.1) |
 | 4 | **Inconclusive** | any other result. If lo > 0, it is reported as "inconclusive: positive, size unresolved" |
 
 The outcomes are mutually exclusive and cover every case.
@@ -214,7 +220,7 @@ The outcomes are mutually exclusive and cover every case.
 | 70% → 80% | 0.41 | 0.20 | 10.9% |
 | 80% → 90% | 0.69 | 0.35 | 17.2% |
 
-**Why this threshold.** It is a judgement. Below it, even a rapid rise in automation (10 points a year in the middle of the range) would shorten generation intervals by less than about 6% a year. At that pace, a halving of intervals would take more than a decade of sustained automation. That is too slow to matter for ISH's claim that intervals shrink. *In the simulation's main scenario, β = 0.5 corresponds to λ ≈ 0.41, above the median (0.3) of Davidson & Houlden's range for the corresponding exponent (the mapping is the author's interpretation). With smoother adoption paths it corresponds to a much smaller λ. The threshold is set on the association itself, not on λ.*
+**Why this threshold.** It is a judgement. Under the regression, a year in which S rises makes intervals shorter **than in a year without the rise**; the effect does not accumulate from year to year. Consider S rising 10 points a year from 50% to 90%. At the threshold, intervals in those four years would be about 6%, 8%, 11% and 17% shorter than without the rise. An association below the threshold would mean that even this rapid automation, through the middle and upper range of S, changes generation intervals by less than that. That is judged too small to matter for ISH's claim that intervals shrink. *In the simulation's main scenario, β = 0.5 corresponds to λ ≈ 0.41, above the median (0.3) of Davidson & Houlden's range for the corresponding exponent (the mapping is the author's interpretation). With smoother adoption paths it corresponds to a much smaller λ. The threshold is set on the association itself, not on λ.*
 
 **Smallest effect of interest for Q1: A = 0.105 a year,** intervals about 10% shorter each year. Also a judgement.
 
@@ -247,11 +253,11 @@ These are reported alongside the primary results. They do not change them.
 
 The registered procedure above is simulated in [`02-model/power_simulation.py`](../02-model/power_simulation.py) ([results](../02-model/power_results.md); [model page](../02-model/README.md), section 5).
 
-- **Error rates at the thresholds** (5,000 runs per row): false "supported" 0.6–2.9% for H1 at β = 0.5, and 2.1–3.2% for Q1 at A = 0.105. All within the 3.5% lock condition, for the rows tested.
-- **H1 with today's measurement** (S error of 7 points): "not identifiable" in 99.7–100% of runs.
-- **H1 with precise measurement** (S to 1.5 points, capability three times more precise than today): "supported" in at most 4.4% of runs, even for an association 60% above the threshold; about 40% of runs fail the reliability rule. With very precise measurement and 20 developers: 14.8%.
-- **Q1 with today's capability data:** if growth did not speed up, "contradicted" in 98% of runs with ten developers, and 32% with three.
-- **Smooth adoption** (the v0.3 paths): H1 "not identifiable" in 99.8% of runs, even with precise data.
+- **Error rates at the thresholds** (5,000 runs per row): in the main scenario, false "supported" 0.5–2.9% and false "contradicted" 1.5–2.9% for H1, and 2.1–3.2% and 1.8–2.1% for Q1. **With industry-wide shocks, false "supported" for H1 is 4.1%, above the 3.5% tolerated. The lock condition is therefore not yet met** (section 10).
+- **H1 with today's measurement** (S error of 7 points): "not identifiable" in 99.9–100% of runs.
+- **H1 with precise measurement** (S to 1.5 points, capability three times more precise than today): "supported" in at most 3.7% of runs for an association 60% above the threshold, and 11–14% for one more than twice the threshold. About 55% of runs fail the reliability rule.
+- **Q1 with today's capability data:** if growth did not speed up, "contradicted" in 98% of runs with ten developers. If it sped up by 0.134 a year, "supported" in 16% with ten developers and 30% with twenty.
+- **Smooth adoption** (the v0.3 paths): H1 "not identifiable" in every run, even with precise data.
 - **Industry-wide shocks** create an association without the mechanism (true β = 0.33 at λ = 0).
 - **β depends on the adoption paths,** so the H1 threshold corresponds to different λ in different scenarios.
 
@@ -260,7 +266,7 @@ These results are simplified and possibly optimistic (model, section 5).
 ### 6.7 Expected result
 
 - **H1: "not identifiable".** No public S series meets section 3.2, and the series that might appear are unlikely to be precise enough.
-- **Q1: a decision is possible** with today's capability data if enough developers qualify. With few developers, "inconclusive".
+- **Q1: a decision is possible** with today's capability data if enough developers qualify; with few developers, "inconclusive". In the simulation's main scenario, the Q1 threshold is reached only if λ is about 0.67, above the range considered, so the most likely decision is "contradicted" (55–89% of runs with 10–20 developers at λ = 0.3).
 - **Even with far better S data, H1 would most likely be "inconclusive".** The H1 test is therefore mainly a precise statement of what data would settle the question, and a commitment to run it if that data appears.
 
 This is recorded **before** the data, so that:
@@ -330,7 +336,7 @@ The two results are reported side by side. Neither is used to explain the other.
 
 - [x] Simulate the full registered procedure, including Q1 and error rates at the threshold
 - [ ] Critic review of v0.4 and the model, run by the observer (`05-critique/CRITIC_BRIEF.md`)
-- [ ] The false "supported" rate at the threshold is at most 3.5% in every simulated row (section 6.1)
+- [ ] The false "supported" and false "contradicted" rates at the thresholds are each at most 3.5% in every simulated row (section 6.1). **Not met:** 4.1% false "supported" for H1 with industry-wide shocks. To fix and re-simulate, for example with year fixed effects in the primary regression.
 - [ ] Name the secondary capability series (section 3.1)
 - [ ] Data-schema file in `03-data/` implementing sections 3.2–3.4 and 5.2, with the validity-check form and the developer list at L
 - [ ] Analysis script in `04-analysis/` implementing section 6 exactly, tested on simulated data only, and checked to give the same results as the simulation's procedure
@@ -347,7 +353,7 @@ Finding numbers refer to the [methodology critique](../05-critique/methodology-v
 | Estimand θ = λ/(1−φ), estimated by yearly regression | Estimand β, a finite-period association defined on true quantities; θ kept as the model's long-run parameter | Finding 1 |
 | S defined by exclusion | Positive definition: AI's share of human-equivalent R&D hours, with rules for joint, failed and supervised work | Findings 2, 31 |
 | Supported: estimate > 0.5 and lo > 0 | Supported: lo > 0.5; formal H1: β ≥ 0.5 | Findings 5, 30 |
-| Precision rule on SE(S) ≤ 1.5 points, for "contradicted" only | Reliability of ΔZ ≥ 0.8, for every outcome | Findings 7, 8 |
+| Precision rule on SE(S) ≤ 1.5 points, for "contradicted" only | Reliability of ΔZ ≥ 0.8, for every outcome, with the error covariance of shared boundaries; "contradicted" allows for remaining attenuation | Findings 7, 8 |
 | Simulation omitted the gate and precision rule | Simulation runs the registered procedure exactly | Findings 3, 4 |
 | Q1 on the H1 windows, not simulated | Q1 on its own sample, quadratic fit, four outcomes, simulated | Findings 14, 15 |
 | No check of interval validity | Error rate at the threshold simulated; lock condition | Finding 6 |

@@ -129,7 +129,7 @@ The old model hides S inside η. The new model makes it explicit.
 r = θ·dZ/dt + θ·g_H + (μ/(1−φ))·g_K − (1/(1−φ))·d ln r/dt
 ```
 
-The yearly regression omits g_H and the adjustment term d ln r/dt. The adjustment term is correlated with dZ/dt, because a rise in Z raises r gradually. Under the simulation's calibration the adjustment speed is about (1 − φ)·r ≈ 0.39 a year, a half-life of about 1.8 years, so yearly windows are far from balance. **β is therefore not θ.** Under the model, β > 0 exactly when λ > 0, but its size depends on the period and on the paths of S and compute. In the main simulation scenario, β is about a quarter of θ (section 5).
+The yearly regression omits g_H and the adjustment term d ln r/dt. The adjustment term is correlated with dZ/dt, because a rise in Z raises r gradually. Under the simulation's calibration the adjustment speed is about (1 − φ)·r ≈ 0.39 a year, a half-life of about 1.8 years, so yearly windows are far from balance. **β is therefore not θ.** In the main simulation scenario, β is near zero when λ = 0 and rises with λ, but its size depends on the period and on the paths of S and compute. With industry-wide shocks, β is positive even when λ = 0. In the main simulation scenario, β is about a quarter of θ (section 5).
 
 **Q1 estimand A:** the relative acceleration of capability over the study period, averaged over developers (pre-registration, section 6.2).
 
@@ -199,6 +199,7 @@ It generates data from equation (1), with full dynamics, and then runs **the reg
 | 0.41 | 1.74 | **0.50** (H1 threshold) | 0.07 |
 | 0.60 | 2.56 | 0.80 | 0.10 |
 | 0.67 | 2.84 | 0.90 | **0.105** (Q1 threshold) |
+| 0.90 | 3.84 | 1.33 | 0.13 |
 
 **β is about a quarter of θ** in this scenario, because yearly windows are far from balance (section 2). **β also depends on how adoption unfolds.** With the v0.3 smooth paths (high start, steady rise), β at λ = 0.3 is 1.95, not 0.35. A smooth, persistent rise lets the growth rate adjust further, while year-to-year swings in the rise of S are mostly absorbed before growth responds. So **the H1 threshold β = 0.5 corresponds to different values of λ under different adoption paths.** H1 is a claim about an association in the data, not about λ.
 
@@ -206,40 +207,51 @@ It generates data from equation (1), with full dynamics, and then runs **the reg
 
 **H1: percentage of runs reaching "supported"** (1,000 per cell):
 
-| Noise | Developers | β = 0 | β = 0.35 | β = 0.5 | β = 0.8 |
-|---|---|---|---|---|---|
-| today | any | 0 | 0 | 0 | 0 |
-| precise | 3 | 0.0 | 0.7 | 1.1 | 2.5 |
-| precise | 10 | 0.0 | 0.5 | 1.3 | 4.4 |
-| precise | 20 | 0.0 | 0.0 | 0.7 | 4.4 |
-| very precise | 10 | 0.0 | 0.9 | 2.8 | 10.8 |
-| very precise | 20 | 0.0 | 0.5 | 2.8 | 14.8 |
+| Noise | Developers | β = 0 | β = 0.35 | β = 0.5 | β = 0.8 | β = 1.33 |
+|---|---|---|---|---|---|---|
+| today | any | 0 | 0 | 0 | 0 | 0 |
+| precise | 3 | 0.0 | 0.4 | 0.7 | 2.0 | 3.9 |
+| precise | 10 | 0.0 | 0.4 | 1.1 | 3.7 | 11.1 |
+| precise | 20 | 0.0 | 0.0 | 0.4 | 3.1 | 13.5 |
+| very precise | 10 | 0.0 | 0.9 | 2.8 | 10.8 | 29.5 |
+| very precise | 20 | 0.0 | 0.5 | 2.8 | 14.8 | 50.2 |
 
-**Q1: percentage of runs reaching "contradicted"** when growth did not speed up (A = 0), and **"supported"** at the strongest effect simulated (A = 0.096, just below the threshold, where "supported" is a false result):
+**Q1: percentage of runs reaching "contradicted"** when growth did not speed up (A = 0), and **"supported"** when it sped up by more than the threshold (A = 0.134):
 
-| Noise | Developers | "contradicted" at A = 0 | "supported" at A = 0.096 |
+| Noise | Developers | "contradicted" at A = 0 | "supported" at A = 0.134 |
 |---|---|---|---|
-| today | 3 | 32 | 1.4 |
-| today | 10 | 98 | 1.3 |
-| precise | 3 | 61 | 1.2 |
-| precise | 10 | 100 | 0.8 |
+| today | 3 | 32 | 4.9 |
+| today | 10 | 98 | 15.8 |
+| today | 20 | 100 | 30.0 |
+| precise | 10 | 100 | 14.6 |
+| precise | 20 | 100 | 30.9 |
 
-**Error rates at the thresholds** (5,000 runs per row). False "supported" at β = 0.5: 0.6–2.9%. At A = 0.105: 2.1–3.2%. All are at or below the 3.5% lock condition (pre-registration, section 6.1).
+### Error rates at the thresholds
 
-**Findings**
+5,000 runs per row, with the true value exactly at the threshold, so both "supported" and "contradicted" are false results. The lock condition tolerates at most 3.5% for each (pre-registration, section 6.1).
 
-1. **With today's measurement, H1 is "not identifiable" in essentially every run** (99.7–100%). An S series with errors of 7 points fails the reliability rule.
-2. **Even with precise measurement, H1 almost never reaches "supported".** At most 4.4% of runs with precise data, and 14.8% with very precise data and 20 developers, for an association 60% above the threshold. About 40% of "precise" runs with 6–20 developers still fail the reliability rule. Requiring the whole interval above the threshold (critique finding 5) is the main reason the rate is so low.
-3. **H1 can produce "contradicted"** where there is no effect: 30–50% of runs with precise data and 10–20 developers.
-4. **The estimator is biased towards zero** when the reliability rule only just passes (for example a median estimate of 0.59 against a true 0.80 with precise data). With very precise data it is roughly unbiased.
-5. **Q1 works as a test against acceleration, even with today's capability data.** If growth did not speed up, Q1 says "contradicted" in 98% of runs with ten developers. It cannot reach "supported" in the main grid, because no simulated effect is large enough for A to exceed its threshold.
-6. **Smooth adoption breaks H1.** With the v0.3 smooth paths, H1 is "not identifiable" in 99.8% of runs, even with precise data: there is too little variation in the rise of S within a developer, and Z's error grows as S approaches 1.
-7. **Industry-wide shocks produce an association without the mechanism.** With λ = 0 and shared shocks, the true β is 0.33, and H1 reaches "supported" in 1.5% of runs. With λ = 0.3 plus shocks, β is 0.67 instead of 0.35, and "supported" rises to 8.4%. Common shocks inflate the association that H1 measures.
-8. **Reverse causation and selective attribution**, as simulated here, produce little association (β ≤ 0.08). That depends on the strengths chosen; stronger versions would produce more.
+| Test | Scenario | False "supported" | False "contradicted" | Lock condition |
+|---|---|---|---|---|
+| H1 | main, 3–20 developers, precise or very precise | 0.5–2.9% | 1.5–2.9% | met |
+| H1 | **industry-wide shocks**, 10 developers, precise | **4.1%** | 2.2% | **not met** |
+| Q1 | main, 3–10 developers, today or precise | 2.1–3.2% | 1.8–2.1% | met |
+
+**The H1 interval is too narrow when developers share industry-wide shocks.** The shocks make windows in the same year move together, which the interval treats as independent. This is a lock blocker until it is fixed, for example by year fixed effects in the primary regression or a wider interval, and re-simulated.
+
+### Findings
+
+1. **With today's measurement, H1 is "not identifiable" in essentially every run** (99.9–100%). An S series with errors of 7 points fails the reliability rule.
+2. **Even with precise measurement, H1 rarely reaches "supported".** With precise data, at most 3.7% of runs for an association 60% above the threshold, and 11–14% for one more than twice the threshold. About 55% of "precise" runs fail the reliability rule. With very precise data and 20 developers: 15% and 50%.
+3. **H1 can reach "contradicted"** when there is no effect: 18–29% of runs with precise data and 10–20 developers, 68% with very precise data and 20 developers.
+4. **The estimator is biased towards zero** when the reliability rule only just passes (for example a median estimate of 0.59 against a true 0.80 with precise data). The "contradicted" rule allows for this (pre-registration, section 6.1). With very precise data the estimator is roughly unbiased.
+5. **Q1 works with today's capability data.** If growth did not speed up, Q1 says "contradicted" in 98% of runs with ten developers. If it sped up by 0.134 a year, Q1 says "supported" in 16% of runs with ten developers and 30% with twenty. In the main scenario, the Q1 threshold is reached only at λ ≈ 0.67, above the top of the range considered for λ. With λ = 0.3 and today's noise, Q1 says "contradicted" in 55–89% of runs with 10–20 developers.
+6. **Smooth adoption breaks H1.** With the v0.3 smooth paths, H1 is "not identifiable" in every run, even with precise data. There is too little variation in the rise of S within a developer, and Z's error grows as S approaches 1.
+7. **Industry-wide shocks produce an association without the mechanism.** With λ = 0, the true β is 0.33 and H1 reaches "supported" in 1.5% of runs. With λ = 0.3, β is 0.67 instead of 0.35, and "supported" rises to 8.0%. These shocks also break the interval (see above).
+8. **Reverse causation and selective attribution**, as simulated here, produce little association (β ≤ 0.08). With λ = 0, growth hardly varies within a developer, so neither mechanism has much to act on. Stronger versions, or real variation in growth from other causes, would produce more.
 
 ### What this means
 
-- **With the data available today, the expected outcome for H1 is "not identifiable".** For Q1 it is a decision ("contradicted" if growth did not speed up), or "inconclusive" with few developers.
+- **With the data available today, the expected outcome for H1 is "not identifiable".** Q1 can reach a decision if enough developers qualify. In the main scenario, the most likely Q1 result is "contradicted", unless growth speeds up by more than λ in the considered range produces.
 - **A decisive H1 needs measurement better than seems attainable, and many developers.** Even then it is unlikely within five years.
 - **The H1 test is therefore mainly a definition of what data would be needed,** and a commitment to run the test if that data appears. The observer may want to weigh this before deciding whether to lock.
 
