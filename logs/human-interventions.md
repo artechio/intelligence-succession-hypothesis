@@ -25,5 +25,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Set direction | Asked the author to export the answer as Markdown after ChatGPT's Copy button failed: "find a way to extract the season as markdown please" *(sic)*. The author exported GPT's stored Markdown; the observer saved the file and reported where: "In Downloads". | session-003 |
 | 2026-12-20 | Lead observer | Set direction | Directed the revision after the methodology critique: "Write v0.4 redesign". | session-003 |
 | 2026-12-20 | Lead observer | Set direction | Chose to fix the H1 lock blocker (industry-wide shocks) before the critic re-review: "Fix it first". | session-003 |
+| 2026-12-20 | Lead observer | Approve | Kept the H1 smallest effect of interest at β = 0.5 after the author reported that it now corresponds to λ ≈ 0.70: "Keep it at 0.5". | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)

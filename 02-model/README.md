@@ -255,7 +255,7 @@ It generates data from equation (1), with full dynamics, and then runs **the reg
 
 - **With the data available today, the expected outcome for H1 is "not identifiable".** Q1 can reach a decision if enough developers qualify. In the main scenario, the most likely Q1 result is "contradicted", unless growth speeds up by more than λ in the considered range produces.
 - **H1 is now very unlikely to be decided within five years, whatever the data.** Its threshold corresponds to λ ≈ 0.70, and even with very precise data and 20 developers, a true β of 0.72 reaches "supported" in 7% of runs.
-- **The H1 test is therefore mainly a definition of what data would be needed,** and a commitment to run the test if that data appears. **Whether the threshold β = 0.5 should be kept,** now that it corresponds to a much larger λ, is a design decision still open before locking. Changing it would be disclosed with the reason.
+- **The H1 test is therefore mainly a definition of what data would be needed,** and a commitment to run the test if that data appears. **The threshold β = 0.5 was kept** after this was known, by the observer's direction; its justification (pre-registration, section 6.3) does not depend on λ. The consequence is accepted: H1 is unlikely to reach "supported" unless the effect is far larger than most estimates suggest.
 
 **These results are simplified and possibly optimistic,** not upper bounds. The simulation leaves out: plateaus and declines in capability; missing years; selective disclosure; benchmark changes; varying human input; and measurement periods (it uses point values at boundaries). Some of these could lower power, and some could produce spurious results.
 
