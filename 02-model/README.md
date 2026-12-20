@@ -10,6 +10,8 @@
 
 ## 1. Model
 
+### 1.1 Capability growth
+
 ISH's capability C grows through research, using a semi-endogenous idea-production function (Jones 1995):
 
 ```
@@ -21,12 +23,12 @@ dC/dt = δ · C^φ · L^λ · K^μ
 | C | capability of a developer's frontier systems to do AI research |
 | L | effective research labour |
 | K | compute available for research (experiments and training) |
-| φ | how existing capability helps or hinders further progress ("standing on shoulders" if φ > 0; ideas getting harder to find if φ < 1) |
+| φ | effect of existing capability on further progress; φ < 1 means ideas get harder to find |
 | λ | returns to research labour |
 | μ | returns to compute |
 | δ | a constant |
 
-### Where S enters
+### 1.2 Where S enters
 
 Let **S** be the share of the research **work** done by AI systems: their *contribution*, in the terms of the [literature review](../01-literature/review.md), section 4.3. That review separates four quantities: automation capability, adoption, autonomy and contribution. **S is contribution.** Measures of what AI *can* do (capability) do not qualify.
 
@@ -38,11 +40,10 @@ L = H / (1 − S)
 
 **Domain and limits of this form**
 - It holds only for 0 ≤ S < 1, and it diverges as S → 1.
-- In reality, AI labour near full automation is limited by inference compute, so L cannot grow without bound. The model is therefore applied only to observed S ≤ 0.95.
-- Bounding AI labour by compute near full automation is outside the scope of v0.3.
+- In reality, AI labour near full automation is limited by inference compute. The model is applied only where measured S ≤ 0.95. Modelling that compute limit is outside the scope of v0.3.
 - The form is an **assumption**, not a result. Section 4 describes how the data can test it.
 
-Writing **Z = ln(1 / (1 − S))**, which rises from 0 at S = 0, the growth rate of ln C is
+Writing **Z = ln(1 / (1 − S))**, which is 0 at S = 0 and rises with S, the growth rate of capability is
 
 ```
 r ≡ d ln C / dt = δ · C^(φ−1) · H^λ · e^(λZ) · K^μ
@@ -50,39 +51,48 @@ r ≡ d ln C / dt = δ · C^(φ−1) · H^λ · e^(λZ) · K^μ
 ln r = ln δ + (φ − 1)·ln C + λ·ln H + λ·Z + μ·ln K            (1)
 ```
 
-**H1 in model terms:** λ > 0 on Z. That is, holding capability, human researchers and compute fixed, a higher AI share of the work means faster capability growth.
+### 1.3 What drives the growth rate: the level of S or its rise?
 
-### Generations and intervals
-
-A **generation** is a fixed multiplication of C by a factor g > 1 (g = 2 for doublings). If r changes little within an interval, the interval is
+Differentiate (1) with respect to time, using d ln C/dt = r:
 
 ```
-Tₙ ≈ ln g / rₙ
+d ln r / dt = −(1 − φ)·r + λ·dZ/dt + λ·g_H + μ·g_K            (2)
 ```
 
-and the ratio of successive intervals is
+where g_H and g_K are the growth rates of H and K.
+
+**If φ < 1**, which is the mainstream case (Jones 1995; Bloom et al. 2020), the growth rate is pulled towards a balanced value:
 
 ```
-ln qₙ = ln Tₙ₊₁ − ln Tₙ = −Δ ln r
-      = (1 − φ)·ln g − λ·ΔZ − λ·Δln H − μ·Δln K                (2)
+r* = (λ·dZ/dt + λ·g_H + μ·g_K) / (1 − φ)                       (3)
 ```
 
-where Δ is the change **from one generation to the next**, not per year.
+So:
 
-### Level and change: two different claims
+- **A higher *level* of S** raises the *level* of capability, but **not the long-run growth rate.** A one-off rise in S speeds growth for a while, and then growth returns to r*.
+- **A sustained *rise* in S** (dZ/dt > 0) raises the growth rate for as long as it continues.
 
-Equations (1) and (2) separate two claims that earlier versions mixed together:
+**If φ = 1** (the knife-edge case), the level of S sets the growth rate directly through equation (1).
 
-- **Level (H1 as worded):** "the greater the share, the shorter the interval". The *level* of S sets the *length* of an interval, through equation (1).
-- **Change (shrinking intervals):** q < 1 requires that S, H or K **rise between generations** by enough to outweigh (1 − φ)·ln g, through equation (2).
-  - A one-off rise in S shortens intervals once; after that, q returns to its earlier value.
-  - Intervals keep shrinking only if S keeps rising (towards 1), or if H or K growth accelerates, or if φ > 1.
+**Consequence for H1.** The hypothesis "the greater the share, the shorter the interval" is about the *level* of S. Under diminishing returns, the model says the relationship runs through the *rate at which S rises*. The pre-registration therefore tests this form:
 
-The literature review's warning about METR's results (acceleration is not the same as ever-shrinking intervals, section 4.3) applies to this model too: it is exactly the difference between a level effect and a change effect.
+> **H1 (model form):** at a given rate of compute growth, faster growth of AI's share of the work is associated with faster capability growth.
 
-### The old model as a special case
+The power simulation (section 5) confirms that this distinction matters in practice. A test on the *level* of S fails even with near-perfect data when φ < 1, while a test on its *rate of rise* works.
 
-If effective labour grows in proportion to capability, H/(1 − S) = c·C^η, and K is constant, then equation (1) gives r ∝ C^(φ − 1 + ηλ). That is the old dC/dt = k·C^α with **α = ηλ + φ**: the conditional equivalence derived in the literature review, section 3.2. The old model's regimes still hold under that assumption:
+### 1.4 Generations and intervals
+
+A **generation** is a fixed multiplication of C by a factor g > 1 (g = 2 for doublings). While r changes little within an interval, Tₙ ≈ ln g / rₙ, so
+
+```
+ln qₙ = ln Tₙ₊₁ − ln Tₙ ≈ −Δ ln r
+```
+
+Intervals shrink (q < 1) only while the growth rate rises. From equation (3), sustained shrinking needs dZ/dt, g_H or g_K to keep *increasing*. A constant rate of rise in S gives a faster but steady growth rate, and therefore constant intervals. The literature review's warning (section 4.3: faster progress is not the same as ever-shrinking intervals) applies here exactly.
+
+### 1.5 The old model as a special case
+
+If effective labour grows in proportion to capability, H/(1 − S) = c·C^η, and K is constant, then equation (1) gives r ∝ C^(φ − 1 + ηλ). That is the old dC/dt = k·C^α with **α = ηλ + φ**, the conditional equivalence in the literature review, section 3.2. Under that assumption, with constant k > 0, constant α, C > 0 and a fixed factor g:
 
 | Value of α | Behaviour | Generation intervals |
 |---|---|---|
@@ -90,106 +100,126 @@ If effective labour grows in proportion to capability, H/(1 − S) = c·C^η, an
 | α = 1 | Exponential growth | Constant (q = 1) |
 | α < 1 | Sub-exponential growth | Lengthening (q > 1) |
 
-These hold under constant k > 0, constant α, C > 0, and generations defined by a fixed factor g. The old model hides S inside η, so it cannot separate the effect of AI's share from any other source of feedback. The new model makes S explicit.
+The old model hides S inside η. The new model makes it explicit.
 
 ---
 
 ## 2. Estimand
 
-The test is **predictive and conditional, not causal.** The estimand is λ_S, the coefficient on Z in equation (1). It is estimated from a developer's capability growth, conditioning on compute, and on human researchers where data exists.
-
-A causal claim ("raising S *causes* faster growth") is out of scope, because public data cannot separate these paths:
+From equation (3), the primary estimand is
 
 ```
-        investment ──────────┐
-            │                ▼
-            ▼          ┌──► K ──────────┐
-        (hiring) H ────┤                ▼
-                       │            growth of C ──► C ──┐
-            S ─────────┴───────────────►▲               │
-            ▲                                           │
-            └──────── capability raises S ◄─────────────┘
+θ = λ / (1 − φ)
 ```
 
-- **Reverse path:** rising capability raises S, because better models can take on more tasks. Equation (1) uses S *during* a window to predict growth *in* that window, so reverse causation from C to S within a window cannot be excluded.
-- **Compute is both a confounder and a mediator.** Investment raises K and S together; and more K makes more AI labour possible, raising S. Conditioning on K removes the confounding path, but also any part of the S effect that works through compute. The estimate is therefore **the association of S with growth at a given level of compute**, not the total effect of S.
-- **Investment and competition** act through K and H; they are not modelled separately.
+**θ is the association between how fast AI's share of the work rises and how fast capability grows, at a given rate of compute growth, within developers.** It is estimated from yearly windows (pre-registration, section 6.1). φ does not need to be estimated separately; it is absorbed into θ.
 
-**What a "supported" result would mean:** at a given level of compute, developers and periods with a higher AI share of research grew capability faster, by at least the smallest meaningful amount. It would not show that AI's share caused this.
+**The test is predictive and conditional, not causal.** Public data cannot separate these paths:
+
+```
+   investment ──► K growth ──────────────┐
+       │                                 ▼
+       └──► hiring (H) ──────────► capability growth ──► C
+                                         ▲               │
+   rise in S ────────────────────────────┘               │
+       ▲                                                 │
+       └──────────── better models raise S ◄─────────────┘
+```
+
+- **Reverse path.** Faster capability growth lets AI take over tasks faster, so S rises faster. The test cannot exclude this.
+- **Compute is a confounder and a mediator.** Investment raises compute and S together, and more compute allows more AI labour. Conditioning on compute growth removes the confounding path, but also any part of the effect of S that works through compute.
+- **Investment and competition** act through K and H. They are not modelled separately.
+
+**What a "supported" result would mean:** at a given rate of compute growth, developer-years in which AI's share rose faster also showed faster capability growth, by at least the smallest meaningful amount. It would not show that the rise in S caused it.
 
 ---
 
 ## 3. How S, C, K and H are measured
 
-These are set out in the [pre-registration](../00-preregistration/hypothesis.md), section 3. In short:
-
-- **C:** a single capability series for each developer's frontier models, on a version of the benchmark frozen at the lock date.
-- **S, K, H:** public series per developer, each of which must pass a validity check before the confirmatory analysis.
+See the [pre-registration](../00-preregistration/hypothesis.md), section 3.
 
 ---
 
 ## 4. Testing the functional form
 
-Equation (1) restricts the coefficient on Z to equal the coefficient on ln H (both λ). If H data passes the validity check, the two coefficients are estimated separately as a **secondary** analysis. A clear difference would count against the form L = H / (1 − S), not against H1.
+In equation (3), dZ/dt and g_H share the coefficient λ/(1 − φ). If data on human researchers passes the validity check, the two coefficients are estimated separately as a **secondary** analysis. A clear difference would count against the form L = H / (1 − S), not against H1.
 
 ---
 
 ## 5. Power simulation
 
-Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results.md`](power_results.md). It is reproducible with a fixed seed.
+Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results.md`](power_results.md). The script uses a fixed seed, so the results are reproducible.
 
-The simulation generates data from equation (1) with realistic features:
+The simulation generates data from equation (1) with:
+- full dynamics, not the balanced-growth approximation;
+- diminishing returns, calibrated so that with no effect of S the growth rate stays roughly steady while compute grows 3–5 times a year;
 - releases every 2–6 months;
-- measurement noise on capability;
-- S measured once a year with noise;
-- compute growing 3–5 times a year and measured with noise.
+- only frontier models counting;
+- S and compute measured once a year.
 
-It then applies the pre-registered decision rule. Its main findings:
+It then applies the pre-registered analysis exactly, including the S ≤ 0.95 cap.
 
-1. **The interval test cannot be used as the primary test.** Model releases are spaced irregularly, and that timing noise swamps the effect of S on ln q. The interval test reaches "supported" equally rarely whether the true λ is 0 or 0.6. It also drifts toward "contradicted" as data grows. It is therefore **descriptive only** in the pre-registration.
-2. **The growth-rate form of equation (1) is the primary test.** It estimates the same λ from 12-month windows.
-3. **Compute and S rise together over time,** which makes their effects hard to separate. With compute in the regression:
+It compares two levels of measurement noise:
 
-   | Developers publishing S and K | True λ = 0 (no effect): false "supported" | True λ = 0.6 (strong): "supported" | True λ = 0.2 (smallest meaningful): "supported" |
-   |---|---|---|---|
-   | 1 | ~1% (mostly "not estimable") | ~2% | ~1% |
-   | 3 | 3% | 20–37% | 5–10% |
-   | 6 | 3–4% | 41–73% | 8–20% |
-   | 10 | 3% | 60–91% | 13–26% |
+| Noise level | Noise on ln C per model | Noise on S | Comment |
+|---|---|---|---|
+| **current** | 0.3 | 0.3 on the logit, about ±7 percentage points at S = 50% | Roughly today's public figures |
+| **precise** | 0.1 | 0.05 on the logit, about ±1 point | Better than any public series available today |
 
-   *(Five years of data after lock. The ranges span the two levels of capability-measurement noise simulated.)*
+### Main results
 
-4. **One confirmatory analysis, not two.** A two-look design (3 years, then 5) raised the false "supported" rate to about 7% with 6–10 developers. The pre-registration uses a single confirmatory analysis at 5 years.
+Percentage of runs reaching **"supported"**, five years after lock. λ values are the low end, median and high end of Davidson & Houlden's (2025) range for the exponent linking research labour to software progress. *(The mapping of their exponent to λ here is the author's interpretation.)*
 
-**Consequence:** with the 2–3 developers that currently publish any relevant figures, the most likely outcome is **"inconclusive"**, even if the effect is strong. This is stated in advance so that an inconclusive result is not read as a failure of the project, or as evidence against ISH. A decisive test needs about ten developers publishing consistent S and compute series. One aim of this open framework is to define those series so that developers, or independent auditors, can publish them.
+| Noise | Developers | λ = 0 (no effect) | λ = 0.15 | λ = 0.3 | λ = 0.6 |
+|---|---|---|---|---|---|
+| current | 2 | 0 | 1 | 2 | 2 |
+| current | 3 | 2 | 2 | 4 | 5 |
+| current | 10 | 3 | 4 | 6 | 7 |
+| precise | 2 | 3 | 6 | 15 | 29 |
+| precise | 3 | 3 | 12 | 34 | 65 |
+| precise | 6 | 4 | 28 | 71 | 98 |
+| precise | 10 | 4 | 44 | 93 | 100 |
 
-**The simulation is optimistic** in some respects:
-- φ = 1 and constant H;
-- S follows a smooth path;
-- there is no selective disclosure;
-- the S and K series are always available.
+*The full table, including "contradicted", "inconclusive" and "not estimable", is in [`power_results.md`](power_results.md).*
 
-Real data will be worse, so these power figures are upper bounds.
+**Findings**
+
+1. **Measurement quality is the binding constraint.** At today's noise levels, the test is inconclusive almost regardless of the true effect or the number of developers. With precise measurement of S and C, three developers suffice to detect a strong effect most of the time, and six to ten detect a median-sized one.
+2. **The false "supported" rate is 0–4%** with no effect. The upper end is somewhat above the nominal 2.5% one-sided rate of a 95% interval. Simulation error is about ±1 point, so this is a sign that the intervals are slightly too narrow (likely because of measurement error in S and the small number of windows). The analysis script must check this calibration before lock.
+3. **A test on the level of S fails** under diminishing returns, even with precise data (at most 25% "supported" at λ = 0.6 with ten developers). This is why the primary test uses the rate of rise.
+4. **The interval test does not work as a test of S.** It reaches "supported" about equally rarely at every effect size. The simulation does not isolate why. Candidate causes are irregular release timing, noise in capability measurements, and noise in the differenced S. Intervals are reported descriptively only.
+5. **A two-look design** (3 years, then 5 if inconclusive) changed the error rates only slightly in this simulation. The pre-registration uses a single analysis anyway, which is simpler and leaves no room for optional stopping.
+6. **With 2–3 developers, many runs are "not estimable"** (24–66% for two developers), because windows drop out when they have fewer than three frontier models.
+
+**Consequence:** with the public data available today, the expected outcome is **"inconclusive" or "not identifiable"**. This is stated before any data is collected. The test becomes informative only if AI's share of AI R&D is measured much more precisely, and consistently over several years, than any public figure today. This sets a concrete target for the open framework: define an S measurement that developers or independent auditors can publish to that standard.
+
+**What the simulation leaves out**, so the real figures will be worse:
+- missing years;
+- selective disclosure;
+- changes of definition;
+- a changing benchmark (pre-registration, section 3.1).
 
 ---
 
 ## 6. Counter-evidence and objections
 
-- **"Intelligence" is not one number.** C is measured by one benchmark series. Progress on that series may not track capability to do AI research.
-- **The form L = H/(1−S) is assumed.** Other task-based forms (for example, imperfect substitution between tasks) give different relationships. The secondary test in section 4 checks this only partly.
-- **φ is not estimated in the primary analysis.** ln C rises almost in step with time, Z and ln K, so including it makes the estimate unidentifiable with the data expected. Leaving it out biases λ_S if φ ≠ 1. If φ < 1 (ideas getting harder to find), and ln C still moves with Z after accounting for compute and developer, the bias is likely towards zero, which works *against* finding support. It is included as a sensitivity analysis.
+- **"Intelligence" is not one number.** C is measured by one benchmark series. Progress on that series may not track the capability to do AI research.
+- **The form L = H/(1−S) is assumed.** Other task-based forms give different relationships. Section 4 tests this only partly.
+- **The balanced-growth relation (3) is an approximation.** The growth rate adjusts towards r* at a speed of about (1 − φ)·r, roughly 0.4 a year under the simulation's calibration, so yearly windows are not at balance. The simulation includes the full dynamics, so its power figures already allow for this.
+- **If φ ≥ 1, the level of S matters,** not only its rise. The level form is kept as a sensitivity analysis.
 - **Reverse causation** (capability → S) is not excluded (section 2).
-- **Developer self-reports.** The S data will mostly come from developers about themselves, which they can define and disclose selectively. Results are reported separately by independence of the source.
+- **Developer self-reports.** S will mostly come from developers about themselves, which they can define and disclose selectively.
 
 ---
 
 ## Next steps
-- [x] Put S into the model (this version)
-- [x] Derive the interval ratio from the growth rate, and separate level from change
+- [x] Put S into the model
+- [x] Separate the level of S from its rate of rise; derive the balanced growth rate
 - [x] Power simulation
-- [ ] Critic review of this model and the pre-registration (observer runs the critic)
-- [ ] Extend the simulation with φ ≠ 1, missing data and selective disclosure
+- [ ] Critic review of this model and the pre-registration (run by the observer)
+- [ ] Extend the simulation with missing data, selective disclosure and benchmark changes
+- [ ] Simulate the power of the Q1 test
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 
 ## References
-See [`01-literature/review.md`](../01-literature/review.md), section 8: Jones (1995); Aghion, Jones & Jones (2019); Davidson & Houlden (2025).
+See [`01-literature/review.md`](../01-literature/review.md), section 8: Jones (1995); Aghion, Jones & Jones (2019); Bloom et al. (2020); Davidson & Houlden (2025).
