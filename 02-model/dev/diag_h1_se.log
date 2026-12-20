@@ -1,0 +1,5 @@
+main very precise 20         n=10000 false-sup OLS=0.0255 CR1=0.0137 median se ratio CR/OLS=1.11
+industry very precise 20     n= 9997 false-sup OLS=0.0346 CR1=0.0236 median se ratio CR/OLS=1.11
+industry precise 10          n= 9911 false-sup OLS=0.0180 CR1=0.0165 median se ratio CR/OLS=1.03
+main precise 3               n= 3187 false-sup OLS=0.0201 CR1=0.0433 median se ratio CR/OLS=0.83
+compute 2x very precise 20   n=10000 false-sup OLS=0.0244 CR1=0.0140 median se ratio CR/OLS=1.11
