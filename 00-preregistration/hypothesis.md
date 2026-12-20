@@ -407,7 +407,7 @@ The outcomes of each question are mutually exclusive and cover every case. *v0.4
 | 30% → 40% | 0.15 | 0.08 | 4.4% |
 | 50% → 60% | 0.22 | 0.11 | 6.3% |
 | 70% → 80% | 0.41 | 0.20 | 10.9% |
-| 80% → 90% | 0.69 | 0.35 | 17.2% |
+| 80% → 90% | 0.69 | 0.35 | 17.3% |
 
 **Why this threshold.** It is a judgement.
 - **What it means.** A developer that automates its research faster than its competitors should, under ISH, pull ahead of them in the years it does so. An association below 0.5 would mean that even a lead of 10 points a year in S, around the middle of its range, shortens that developer's generation interval by less than about 6% relative to its competitors.
@@ -478,7 +478,8 @@ The primary H1 and Q1 calculations above are simulated in [`02-model/power_simul
 
 What the failures mean:
 - **H1-5 is marginal.** It is about half a Monte Carlo standard error above the limit. In this scenario the shared shocks also act on the adoption of AI, so they can affect each developer's rise in Z differently, which the window fixed effects do not absorb. That is a possible explanation, not a tested one.
-- **Q1-9 and Q1-10 are not marginal in kind.** A new suite version hits every developer at the same time. When it also stretches or shrinks the scale of ln C, it changes every developer's fitted curvature in the same direction. The interval across developers cannot see an error that all developers share. So when the suite changes scale, Q1's decisions are unreliable, and the equal-scale assumption of section 3.1 is a condition of Q1's validity, not a detail.
+- **Q1-9 is marginal, and its cause is not established.** It has offsets only, so the explanation for Q1-10 below does not apply. It misses the limit by about one replication (some 12 false results among about 264 decided runs); row Q1-1, with no turnover, has a similar decided-run rate (4.15%) and passes.
+- **Q1-10 is not marginal.** A new suite version hits every developer at the same time. When it also stretches or shrinks the scale of ln C, it changes every developer's fitted curvature in the same direction. The interval across developers cannot see an error that all developers share. So when the suite changes scale, Q1's decisions are unreliable, and the equal-scale assumption of section 3.1 is a condition of Q1's validity, not a detail.
 - **Rows that pass include:**
   - S error two and three times the reported value;
   - compute error doubled;
@@ -499,11 +500,11 @@ What the failures mean:
 - **H1 estimates are biased towards zero by error in S.** At β = 0.5, the median estimate is 0.48 with very precise data and 0.34 with precise data.
 - **Q1 with today's capability data:**
   - if growth did not speed up, "contradicted" in 97% of runs with ten developers;
-  - if it sped up by 0.134 a year, "supported" in 16% with ten developers and 30% with twenty;
+  - if it sped up by 0.134 a year, "supported" in 16% with ten developers and 30.5% with twenty;
   - at λ = 0.3 (A ≈ 0.05), "contradicted" in 52% with ten developers and 85% with twenty.
 - **Smooth adoption** (the v0.3 paths) at λ = 0.3, true β = 1.17:
   - H1 "supported" in 0.5% of runs, with a median estimate of −0.06;
-  - 31% of windows are above the S cap;
+  - 30.5% of windows are above the S cap;
   - there is too little variation in the rise of S between developers in the same year.
 - **Selective attribution with developer shocks** (true β = 0.00): median estimate 0.43. It produced "supported" in 1.7% of runs with ten developers and precise data.
 - **Industry shocks with no effect of S:** true β = 0.00 with window fixed effects, 0.33 without.
@@ -593,7 +594,7 @@ The two results are reported side by side. Neither is used to explain the other.
 - **Why the primary series was kept.** The observer directed that it be kept (logs/human-interventions.md). The author's scientific reasons are:
   1. **Its units have a meaning.** The time horizon is measured in minutes of human working time. A doubling of it is a doubling of something concrete, which gives ln C, β's scale and the generation count (section 4) a meaning. The ECI and MCI are index scales on which "doubling" has no direct meaning.
   2. **It has a long record.** It has per-model measurements going back years, so each developer's frontier at L is defined.
-  3. **Suite changes no longer break the analysis.** With an intercept per suite version (section 3.1), a change of suite costs degrees of freedom but needs no linking. The lock grid tests the procedure with a new, unlinked suite every one to two years.
+  3. **Suite changes no longer make H1 impossible.** Under v0.4 rules, a new unlinked suite every one to two years made the H1 gate fail in every simulated run. With an intercept per suite version (section 3.1), H1 is identifiable in about a third (ten developers) to two-thirds (twenty) of such runs and its error rates pass the lock grid (rows H1-10, H1-11). **Q1 does not yet pass under suite changes** (rows Q1-9, Q1-10; section 6.6), so this reason is incomplete until that is resolved.
 - **The model's functional form is assumed** (model, section 6).
 - **Vendors on both sides.**
   - The author's developer, Anthropic, is likely in the sample. Anthropic publishes figures relevant to S.

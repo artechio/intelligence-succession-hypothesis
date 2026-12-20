@@ -228,7 +228,7 @@ The grid was committed before the v0.5 code was written, and run once (5,000 run
 | Q1-9 | Suite turnover, 10 developers, today | false "supported" among decided runs 4.55% | 4.42% |
 | Q1-10 | Suite turnover with scale 0.85–1.15 | false "supported" 14.0%, false "contradicted" 9.7%, among decided runs | 3.59% |
 
-**Why the Q1 rows fail.** A new suite version reaches all developers at once. When it changes the scale of ln C, it moves every developer's fitted curvature in the same direction, and the interval across developers cannot see a shared error.
+**Why the Q1 rows fail.** Q1-10: a new suite version reaches all developers at once. When it changes the scale of ln C, it moves every developer's fitted curvature in the same direction, and the interval across developers cannot see a shared error. Q1-9 has offsets only, so that explanation does not apply; it misses the limit by about one replication among some 264 decided runs, and its cause is not established.
 
 **Rows that pass include:**
 - S error two and three times the reported one;
@@ -267,8 +267,8 @@ The grid was committed before the v0.5 code was written, and run once (5,000 run
 2. **Even with very precise data, H1 rarely reaches "supported":** 8% of runs with twenty developers at β = 0.72.
 3. **Error in S biases the estimate towards zero.** At β = 0.5, the median estimate is 0.48 with very precise data and 0.34 with precise data.
 4. **The gate of three developers is often binding.** With three developers and precise data, about 60% of runs fail it and about 10% fail the degrees-of-freedom check.
-5. **Q1 works with today's capability data, unless the suite changes scale.** If growth did not speed up, Q1 says "contradicted" in 97% of runs with ten developers. If it sped up by 0.134 a year, Q1 says "supported" in 16% (ten developers) to 31% (twenty). At λ = 0.3 (A ≈ 0.05), Q1 says "contradicted" in 52–85%.
-6. **Smooth adoption breaks H1.** With the v0.3 smooth paths, β = 1.17 but the median estimate is −0.06. 31% of windows exceed the S cap, and too little varies between developers in a year.
+5. **Q1 works with today's capability data, unless the suite changes scale.** If growth did not speed up, Q1 says "contradicted" in 97% of runs with ten developers. If it sped up by 0.134 a year, Q1 says "supported" in 16% (ten developers) to 30.5% (twenty). At λ = 0.3 (A ≈ 0.05), Q1 says "contradicted" in 52–85%.
+6. **Smooth adoption breaks H1.** With the v0.3 smooth paths, β = 1.17 but the median estimate is −0.06. 30.5% of windows exceed the S cap, and too little varies between developers in a year.
 7. **Year fixed effects remove the association that industry-wide shocks produce.** With λ = 0, the true β is 0.00 with them and 0.33 without.
 8. **Selective attribution matters once growth varies within a developer.** With developer shocks and no effect of S, the median estimate is 0.43, and "supported" occurs in 1.7% of runs (precise, ten developers). Without developer shocks it is 0.08.
 
