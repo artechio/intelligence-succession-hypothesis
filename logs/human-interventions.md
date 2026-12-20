@@ -28,5 +28,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Approve | Kept the H1 smallest effect of interest at β = 0.5 after the author reported that it now corresponds to λ ≈ 0.70: "Keep it at 0.5". | session-003 |
 | 2026-12-20 | Lead observer | Set direction | Directed the next step before the critic re-review: "Write the data schema and analysis script". | session-003 |
 | 2026-12-20 | Lead observer | Set direction | Directed the next step: "Name the secondary capability series". | session-003 |
+| 2026-12-20 | Lead observer | Approve | Kept METR's 50% time horizon as the primary capability series after the author reported that METR's TH1.1 suite saturated and METR introduced a new suite and index: "Keep METR time horizon as primary". | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
