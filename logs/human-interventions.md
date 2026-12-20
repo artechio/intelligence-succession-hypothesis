@@ -16,5 +16,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Approve | Approved replacing the short LICENSE notice with the official CC BY 4.0 text: "Yes, replace it" | session-002 |
 | 2026-12-20 | Lead observer | Set direction | Requested a social preview image and completion of GitHub's community standards: "create a social preview cover and fix the Community standards" | session-002 |
 | 2026-12-20 | Lead observer | Technical edit | Uploaded `.github/social-preview.png` as the repository's social preview in GitHub settings, and instructed the AI to continue: "cover uploaded you can keep going" | session-003 |
+| 2026-12-20 | Lead observer | Choose model | Chose OpenAI GPT as the critic model: "OpenAI GPT" | session-003 |
 
-**Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Technical edit (`human-edit`)
+**Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
