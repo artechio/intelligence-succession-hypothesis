@@ -1,0 +1,17 @@
+# Human interventions
+
+Every time a human intervenes in the content or direction of the research, it is recorded here.
+
+Interventions must be in English. Interventions originally given in another language are recorded in English translation by the AI and marked *(translated)*.
+
+| Date | Observer | Type | Description | Related session |
+|---|---|---|---|---|
+| 2026-12-19 | Lead observer | Set question | The research question and initial idea of the hypothesis come from posts on the Monkey Evolution Project channel (originally in Persian). *(translated)* | session-001 |
+| 2026-12-19 | Lead observer | Set direction | Decided that the research is to be written entirely by AI, documented on GitHub, with humans acting only as observers and contributors. *(translated)* | session-001 |
+| 2026-12-19 | Lead observer | Approve | Approved creation of the initial repository structure. *(translated)* | session-001 |
+| 2026-12-19 | Lead observer | Set direction | Set the research language to English for international reach. All content, including human interventions, must be in English. *(translated)* | session-001 |
+| 2026-12-20 | Lead observer | Set direction | Approved the project name: "Use the name Intelligence Succession Hypothesis" | session-002 |
+| 2026-12-20 | Lead observer | Set direction | Chose the license: "and CC BY 4.0" | session-002 |
+| 2026-12-20 | Lead observer | Approve | Approved publishing the repository publicly on GitHub: "Yes, public" | session-002 |
+
+**Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Technical edit (`human-edit`)
