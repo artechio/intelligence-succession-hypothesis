@@ -15,9 +15,12 @@ Setting:       ChatGPT Temporary chat, set to "Unpersonalized" (ignores memory, 
 Who ran it:    The author, at the observer's request ("Re-run GPT review"), in the browser
                pane where the observer had earlier opened ChatGPT. This again departs from
                CRITIC_BRIEF.md, which says the observer runs the critic. See session log 003.
-               A first attempt to fill the message box lost the prompt's line breaks; it
-               was cleared before sending. The sent message was checked to be the prompt
-               exactly (3,092 characters).
+               Filling the message box took three tries, none sent: the first lost the
+               prompt's line breaks, the second pasted it twice, and the third left one
+               extra blank line in the box (3,094 characters against 3,092). Afterwards the
+               sent message, as ChatGPT stored it (message cd019b92-...), was compared with
+               the prompt: same 3,092 characters, SHA-256 ced56b37fe7bd58e...; the extra
+               blank line was not sent.
 Transcription: Not converted. The text below is GPT's own Markdown, read from ChatGPT's stored
                copy of the conversation (conversation 6b27ed85-3860-83ed-aebe-f22560a39296,
                message 00258b17-9786-4ac6-ab71-a910c777a15b). Copy, clipboard and a local
