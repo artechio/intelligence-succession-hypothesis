@@ -1,0 +1,11 @@
+## E2: Q1 at its threshold
+main today D=10 | n=5000 | population A 0.105 | sup 3.2 con 1.8 | realised A: mean 0.105 sd 0.021 | median estimate 0.107 | supported while realised A < 0.105: 0.0% of runs | contradicted while realised A >= 0.105: 0.0% of runs
+main today D=20 | n=5000 | population A 0.105 | sup 3.6 con 2.0 | realised A: mean 0.105 sd 0.015 | median estimate 0.107 | supported while realised A < 0.105: 0.0% of runs | contradicted while realised A >= 0.105: 0.0% of runs
+main precise D=20 | n=5000 | population A 0.105 | sup 2.5 con 2.6 | realised A: mean 0.105 sd 0.015 | median estimate 0.106 | supported while realised A < 0.105: 0.0% of runs | contradicted while realised A >= 0.105: 0.0% of runs
+industry shocks: lam at A = 0.105 is 0.708 (population A 0.1050)
+industry shocks today D=3 | n=5000 | population A 0.105 | sup 8.7 con 7.6 | realised A: mean 0.106 sd 0.088 | median estimate 0.111 | supported while realised A < 0.105: 0.1% of runs | contradicted while realised A >= 0.105: 0.0% of runs
+industry shocks today D=10 | n=5000 | population A 0.105 | sup 26.8 con 23.9 | realised A: mean 0.105 sd 0.082 | median estimate 0.111 | supported while realised A < 0.105: 0.0% of runs | contradicted while realised A >= 0.105: 0.0% of runs
+industry shocks precise D=10 | n=5000 | population A 0.105 | sup 28.9 con 27.3 | realised A: mean 0.105 sd 0.082 | median estimate 0.108 | supported while realised A < 0.105: 0.0% of runs | contradicted while realised A >= 0.105: 0.0% of runs
+industry shocks today D=20 | n=5000 | population A 0.105 | sup 34.2 con 30.9 | realised A: mean 0.106 sd 0.079 | median estimate 0.108 | supported while realised A < 0.105: 0.0% of runs | contradicted while realised A >= 0.105: 0.0% of runs
+industry shocks today D=10 lam=0.0 | n=5000 | population A -0.004 | sup 0.8 con 80.0 | realised A: mean -0.004 sd 0.059 | median estimate -0.000 | supported while realised A < 0.105: 0.1% of runs | contradicted while realised A >= 0.105: 0.0% of runs
+industry shocks today D=10 lam=0.3 | n=5000 | population A 0.048 | sup 7.7 con 50.5 | realised A: mean 0.048 sd 0.067 | median estimate 0.052 | supported while realised A < 0.105: 0.0% of runs | contradicted while realised A >= 0.105: 0.0% of runs

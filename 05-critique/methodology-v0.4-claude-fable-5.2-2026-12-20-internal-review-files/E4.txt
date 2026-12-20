@@ -1,0 +1,6 @@
+## E4: true S error larger than the reported standard error (lam = 0.703, beta = 0.5)
+precise D=10 true error = 1.5 x reported | n=5000 | sup 0.3 con 4.6 inc 47.3 NI 47.9 | NI by cause: gate 0.0, df/rank 0.2, reliability 47.7 | of identifiable runs (52.1%): sup 0.5% con 8.7% | median est: all 0.25, identifiable 0.25 | median df 13.0
+precise D=10 true error = 2.0 x reported | n=5000 | sup 0.2 con 9.3 inc 58.6 NI 31.8 | NI by cause: gate 0.0, df/rank 0.2, reliability 31.6 | of identifiable runs (68.2%): sup 0.4% con 13.6% | median est: all 0.18, identifiable 0.18 | median df 13.0
+very precise D=10 true error = 2.0 x reported | n=5000 | sup 2.0 con 3.6 inc 94.1 NI 0.3 | NI by cause: gate 0.0, df/rank 0.1, reliability 0.1 | of identifiable runs (99.7%): sup 2.0% con 3.6% | median est: all 0.42, identifiable 0.42 | median df 13.0
+very precise D=20 true error = 2.0 x reported | n=5000 | sup 1.6 con 4.0 inc 94.4 NI 0.0 | NI by cause: gate 0.0, df/rank 0.0, reliability 0.0 | of identifiable runs (100.0%): sup 1.6% con 4.0% | median est: all 0.43, identifiable 0.43 | median df 31.0
+very precise D=20 true error = 3.0 x reported | n=5000 | sup 0.8 con 7.7 inc 91.4 NI 0.0 | NI by cause: gate 0.0, df/rank 0.0, reliability 0.0 | of identifiable runs (100.0%): sup 0.8% con 7.7% | median est: all 0.35, identifiable 0.35 | median df 31.0

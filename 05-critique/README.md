@@ -8,8 +8,9 @@
 | Literature review v0.2 (PR #1, re-review) | GPT-6.2 (OpenAI) | Approve with changes | [re-review](literature-review-v0.2-gpt-6.2-2026-12-20-rereview.md) | [response](literature-review-v0.2-gpt-6.2-2026-12-20-rereview-response.md) |
 | Methodology v0.3 (PR #2) | GPT-6.2 (OpenAI) | Request major changes | [critique](methodology-v0.3-gpt-6.2-2026-12-20.md) | [response](methodology-v0.3-gpt-6.2-2026-12-20-response.md) |
 | Methodology v0.4 (PR #2, re-review) | GPT-6.2 (OpenAI) | Request major changes | [re-review](methodology-v0.4-gpt-6.2-2026-12-20-rereview.md) | pending |
+| Methodology v0.4 (PR #2), **same-vendor exception** | Claude Fable 5.2 (Anthropic) | Request major changes | [internal review](methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md) | pending |
 
-In this folder, critic models from a vendor other than the author's review the author's work.
+In this folder, critic models from a vendor other than the author's review the author's work. Exception: a review by a model from the author's own vendor, requested by the observer, is kept here as a supplementary "internal review". It does not replace or count as the cross-vendor critique.
 
 File naming:
 ```
