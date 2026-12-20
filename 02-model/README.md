@@ -181,7 +181,7 @@ The available H series is staff headcount, not human labour in the hours S is me
 
 ## 5. Power simulation
 
-Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results_v0.6.md`](power_results_v0.6.md) (v0.6); [`power_results.md`](power_results.md) (v0.5, kept unchanged). Lock grids: [`LOCK_GRID_v0.6.md`](LOCK_GRID_v0.6.md), [`LOCK_GRID.md`](LOCK_GRID.md) (v0.5). Development diagnostics: [`dev/`](dev/). Fixed seeds; reproducible. The v0.6 run took about half an hour.
+Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results_v0.6.md`](power_results_v0.6.md) (v0.6); [`power_results.md`](power_results.md) (v0.5, kept unchanged). Lock grids: [`LOCK_GRID_v0.6.md`](LOCK_GRID_v0.6.md), [`LOCK_GRID.md`](LOCK_GRID.md) (v0.5). Development diagnostics: [`dev/`](dev/). Fixed seeds; reproducible. The v0.6 run took about 28 minutes (the frozen docstring says one to three hours).
 
 ### What it does
 
@@ -235,7 +235,8 @@ The grid was committed before the v0.6 code was frozen, and run once with a pre-
 
 **What it means.**
 - **The error is a miss on the side Q1's only claim against ISH uses.** False "contradicted" itself is 0.46%.
-- **A possible explanation, not a tested one.** With industry shocks and suite changes, developers share both the timing of growth spurts and the version boundaries. A gap between what the frontier models show and the true path, if common to all developers, is invisible to the interval across developers. With twenty developers the interval is narrow enough for it to matter. The same scenario with ten developers (Q1-17) passes.
+- **It is part of a wider pattern.** With today's noise and suite changes, the same one-sided miss is 2.58–2.92% in six rows that pass (Q1-9, Q1-11, Q1-12, Q1-14, Q1-15, Q1-17). With precise data the other side is larger (about 2.0%).
+- **A possible explanation, not a tested one.** With industry shocks and suite changes, developers share both the timing of growth spurts and the version boundaries. A gap between what the frontier models show and the true path, if common to all developers, is invisible to the interval across developers. With twenty developers the interval is narrow enough for it to matter. The same scenario with ten developers (Q1-17) passes. The pattern above also appears without industry shocks, which weakens this explanation.
 - **H1-5, Q1-9 and Q1-10, which failed in v0.5, pass.** H1-5 is at 1.64%.
 - **Under the v0.5 rule** (false results among decided runs), 11 of the 21 Q1 rows would fail, all with suite turnover. The rule was replaced after the v0.5 failure; the pre-registration (section 6.6) explains why and flags it for the critic.
 - **Misses of the whole-period g** (not tested) reach 7.9% and 10.3% in Q1-18. With shared shocks and suite changes, Q1 says little about acceleration across the whole period.

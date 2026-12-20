@@ -1,6 +1,6 @@
 # Pre-registration
 
-**Status:** 🟡 Draft (not yet locked; the v0.6 lock condition is not met, section 6.6)
+**Status:** 🟡 Draft (not yet locked; the v0.6 lock condition is not met: 36 of 37 rows pass, section 6.6)
 **Version:** 0.6
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-20
@@ -12,7 +12,7 @@
 
 > Until this document is locked with the tag `prereg-v1`, no data will be collected to test the hypothesis. The lock date is written **L** below.
 
-> **What changed from v0.5.** The v0.5 lock grid failed (section 6.6). v0.6 answers that failure:
+> **What changed from v0.5.** The v0.5 lock grid failed (section 6.6). v0.6 answers that failure. **Its own lock grid also fails, in one held-out row of 37 (Q1-18), so v0.6 cannot be locked either.**
 > - **Q1 no longer assumes that every suite version uses the same scale.** Each developer's Q1 fit has an intercept **and a scale** for each suite version. Q1 now measures **g**, the yearly rate at which the growth rate itself grows, from curvature **within** suite versions. Without a suite change, g is the whole-period acceleration. With one, it is not exactly that (section 2). The observer chose this option (logs/human-interventions.md).
 > - **Q1 loses most of its power whenever METR changes its suite.** That is the price of not assuming equal scale (section 6.6).
 > - **H1's interval is the wider of the classical one and one clustered by developer.**
@@ -400,9 +400,9 @@ Q1 has its **own** sample. It does not depend on S or K data.
 - **With one suite version** the fit is ln C = a + b·(e^{gτ} − 1)/g: one intercept, one scale, one g.
 
 **What the interval covers.**
-- The estimand is the **realised** within-version g of these developers (section 2). The interval's width comes from how much the developers' fitted g differ. That includes real differences between them as well as error, so the interval is conservative for the realised mean.
+- The estimand is the **realised** within-version g of these developers (section 2). The interval's width comes from how much the developers' fitted g differ. That includes real differences between them as well as error. With one suite version, the lock grid finds it conservative: it misses the realised g on each side in 0–1% of runs. With suite changes it is close to nominal, at about 1.3–2.9% on each side, and in one row above it (section 6.6).
 - **It does not cover shocks shared by all developers**, because those are part of the estimand.
-- *The Fable 5.2 review showed that, if the estimand were instead the rate of the industry's underlying process, shared shocks would make this interval invalid: about 27% false "supported" with ten developers (finding 1). The realised estimand (adopted in v0.5) avoids that. The lock grid tests it under industry shocks (rows Q1-5 to Q1-7, Q1-17, Q1-18).*
+- *The Fable 5.2 review showed that, if the estimand were instead the rate of the industry's underlying process, shared shocks would make this interval invalid: about 27% false "supported" with ten developers (finding 1). The realised estimand (adopted in v0.5) avoids that. The lock grid tests it under industry shocks (rows Q1-5 to Q1-7, Q1-17, Q1-18). Q1-18, which combines industry shocks with suite changes, fails (section 6.6).*
 - **It does not cover the difference between within-version and whole-period acceleration** (section 2). The lock grid reports, without testing, how often the interval misses the whole-period value.
 
 ### 6.3 Decision rules and smallest effects of interest
@@ -521,7 +521,12 @@ The primary H1 and Q1 calculations above are simulated in [`02-model/power_simul
 - **The interval misses from below, and Q1's only claim against ISH is "contradicted"** (the upper bound below 0.105). So this is the direction that matters for the asymmetry of section 2. It is not a large excess, but it survived the confirmation run.
 - **The row was held out.** No form of it was run before the grid was committed. The same scenario with ten developers (Q1-17) passes, at 2.60% on the same side.
 - **A possible explanation, not a tested one.** With industry shocks, all developers share the timing of their growth spurts, and with suite changes they also share the version boundaries. The estimate uses the frontier models at their release dates, while the estimand uses each true path every four weeks. If the two disagree in a way that is common to all developers, the interval across developers cannot see it. With 20 developers the interval is narrower, so a shared error of the same size is missed more often. This is the same kind of failure as v0.5's row Q1-10, at a much smaller size.
-- **It is not covered by anything else in the grid.** Industry shocks without suite changes (Q1-5 to Q1-7) and suite changes without industry shocks (Q1-9 to Q1-16, Q1-19 to Q1-21) all pass.
+- **It is the largest case of a wider pattern, not an isolated one.**
+  - With today's noise and suite changes, the same one-sided miss (upper bound below the realised g) is above the nominal 2.5% in six rows that pass: Q1-9, Q1-11, Q1-12, Q1-14, Q1-15 and Q1-17, at 2.58–2.92%.
+  - With precise capability data it is the other side that is larger: the lower bound is above the realised g in about 2.0% of runs, against 1.3–1.5% below.
+  - So the within-version interval under suite changes runs at or slightly above nominal on one side, depending on the noise. Q1-18 is where it crosses the limit.
+  - This pattern also occurs without industry shocks, which weakens the explanation above. That explanation remains untested.
+- **Industry shocks without suite changes (Q1-5 to Q1-7) pass easily,** at 0.2–1.1% on each side.
 
 **Rows that pass include:**
 - **H1-5**, which failed in v0.5 at 3.06%. With the wider-of interval it gives 1.64%.
@@ -536,7 +541,7 @@ The primary H1 and Q1 calculations above are simulated in [`02-model/power_simul
 
 **What the old rule would say, stated plainly.**
 - Under the v0.5 rule (false results among decided runs), **11 of the 21 Q1 rows would fail**. Every one of them has suite turnover. Their failing rates are 4.2–21.9%, against limits of about 3.8–4.7%.
-- **The reason.** With suite changes, the interval misses the realised g on each side in about 2% of runs, close to nominal, but it reaches a decision in only about 5% of runs. A false-decision rate among decided runs is then about 2/5, roughly 20%. Without suite changes the misses are rarer (0–1%), so the same rule passes.
+- **The reason.** With suite changes, the procedure makes a false decision in about 1% of all runs in each direction, but reaches a decision in only about 5%. So about 1 in 5 decisions in each direction (roughly 20%) are false. Without suite changes, false decisions are rarer, at 0–0.14% of all runs, so the same rule passes.
 - The test was replaced for this reason (section 11 and the grid file). But the replacement was made **after** the v0.5 failure, and the old rule would reject the v0.6 procedure. A critic should judge whether the replacement is justified.
 
 **Misses of the whole-period acceleration** (reported, not tested).
@@ -581,7 +586,7 @@ v0.6 answers those failures (section 11).
 - **Q1 depends on whether METR changes its suite.**
   - **Without a change during the study,** a decision is likely if enough developers qualify. In the main scenario the threshold is reached only at λ ≈ 0.67, so the most likely decision is "contradicted": 53–85% of runs with 10–20 developers at λ = 0.3. That would mean a speed-up smaller than the threshold, not none.
   - **With a change,** Q1 will most likely be "inconclusive". §9 records that METR has already introduced a new suite, so this is the more likely case.
-- **The v0.6 lock condition is not met** (section 6.6). The design cannot be locked until the Q1-18 failure is resolved by a further version with a new grid.
+- **The v0.6 lock condition is not met** (section 6.6). The design cannot be locked until the Q1-18 failure, and the near-nominal misses under suite changes behind it, are resolved by a further version with a new grid.
 
 This is recorded **before** the data, so that:
 - an inconclusive or non-identifiable result is not read as evidence against ISH;
@@ -702,7 +707,7 @@ v0.5 was not reviewed by a critic. Its own lock grid failed (rows H1-5, Q1-9, Q1
 | Lock grid: 22 rows, seed 20261221, single run | 37 rows (6 new seen in development, 9 held out), seed 20261222; one confirmation run for a failing row (seed 20271222) | New grid required by the v0.5 rule. Confirmation stage chosen by the observer: several rates sit near 2.5%, so a single run would fail by chance about two times in three. |
 | Q1 tested over decided runs | Tested by one-sided misses over runs that produce an interval; the old rates are still reported, with the old verdict | With the truth at the threshold, a valid interval's decisions are mostly wrong when its power is low. The v0.5 fit failed row Q1-9 with 98% coverage. |
 | ECI stability fits promised, not implemented | Implemented (descriptive), with developer and release date in the overlap file | Listed as not done in the v0.5 response |
-| Simulation docstring: "ten to twenty minutes" | "one to three hours" | The v0.5 run took over an hour |
+| Simulation docstring: "ten to twenty minutes" | "one to three hours" | The v0.5 run took over an hour. *The v0.6 run took about 28 minutes, so the new figure is also wrong; it is left in the frozen file.* |
 
 ## 12. Changes from v0.4
 
