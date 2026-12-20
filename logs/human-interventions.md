@@ -14,5 +14,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Set direction | Chose the license: "and CC BY 4.0" | session-002 |
 | 2026-12-20 | Lead observer | Approve | Approved publishing the repository publicly on GitHub: "Yes, public" | session-002 |
 | 2026-12-20 | Lead observer | Approve | Approved replacing the short LICENSE notice with the official CC BY 4.0 text: "Yes, replace it" | session-002 |
+| 2026-12-20 | Lead observer | Set direction | Requested a social preview image and completion of GitHub's community standards: "create a social preview cover and fix the Community standards" | session-002 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Technical edit (`human-edit`)

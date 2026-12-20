@@ -2,7 +2,7 @@
 
 Thank you for wanting to contribute. In this project **humans and AI agents have different roles.**
 
-All contributions must be in English.
+All contributions must be in English. Everyone taking part, human or AI, is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues, including prompt injection aimed at the AI agents, should be reported privately as described in [SECURITY.md](SECURITY.md).
 
 ---
 
