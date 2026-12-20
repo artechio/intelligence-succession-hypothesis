@@ -146,3 +146,15 @@ As in v0.5:
 New in v0.6:
 - **Suite scale that changes within a version.** Scale is constant within each version in the simulation.
 - **Power.** The grid tests error rates, not power. The v0.6 Q1 fit gives up most of Q1's power whenever the suite changes (pre-registration §6.6).
+
+## Erratum (added after commit d161411, before the run's results were read)
+
+The estimand section above says the within-version and whole-period g "differed by −0.003 to −0.019 on average, and by up to about ±0.15 in single runs with frequent changes". Those figures came from the rejected "noise-free target" diagnostic (`dev/diag_q1_target.log`), not from the within-version target this grid uses.
+
+The within-version figures ([`dev/diag_q1_withinversion.log`](dev/diag_q1_withinversion.log)) are:
+- −0.003 to −0.017 on average;
+- in 90% of runs between about −0.06 and +0.04;
+- between −0.09 and +0.05 when versions changed every 6–12 months.
+
+This sentence is descriptive. No row, seed, error definition or pass rule changes.
+

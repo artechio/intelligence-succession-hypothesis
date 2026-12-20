@@ -187,7 +187,8 @@ Please check in particular:
 2. Simulation code. Read 02-model/power_simulation.py. Does it implement
    the analysis exactly as pre-registered? Are its assumptions (noise
    levels, calibration, release gaps) reasonable? If you can run Python,
-   run it and compare with 02-model/power_results.md. Do the claims in the
+   run it and compare with the results file (02-model/power_results_v0.6.md
+   for v0.6). Do the claims in the
    model page and pre-registration follow from the results?
 3. Estimand and identification. Is the estimand clearly defined? Is the
    causal language appropriately limited? What alternative explanations
@@ -264,9 +265,10 @@ Please:
 2. Re-derive any equation that is new or changed in 02-model/README.md.
 3. Check that 02-model/power_simulation.py implements section 6 of
    00-preregistration/hypothesis.md exactly. If you can run Python, run it
-   (or the parts you can) and compare with 02-model/power_results.md.
+   (or the parts you can) and compare with the results file
+   (02-model/power_results_v0.6.md for v0.6).
 4. Check that every number quoted in the model page, the pre-registration
-   and the response appears in, or follows from, power_results.md.
+   and the response appears in, or follows from, the results file.
 4a. If the PR adds them, check 03-data/scripts/prepare.py against sections
    3 and 5 of the pre-registration, and 04-analysis/confirmatory.py against
    section 6, including the interpretations listed in 03-data/SCHEMA.md

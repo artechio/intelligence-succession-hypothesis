@@ -32,5 +32,8 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Direct | Asked the author to run the critic's methodology re-review: "Re-run GPT review". | session-003 |
 | 2026-12-20 | Lead observer | Model choice | Asked for a second review by Claude Fable 5.2 (Anthropic): "Next Fable Review". Same vendor as the author, so it is a supplementary review, not the cross-vendor critique PROTOCOL.md requires. | session-003 |
 | 2026-12-20 | Lead observer | Set direction | Directed the author to answer both v0.4 reviews and revise the methodology: "Write response and v0.5". | session-003 |
+| 2026-12-20 | Lead observer | Set direction | After the v0.5 lock grid failed, directed the next version: "Start v0.6". | session-003 |
+| 2026-12-20 | Lead observer | Approve | Chose the Q1 estimand from three options the author set out: "Within-version (Recommended)". Q1 fits an intercept and a scale per suite version, and measures acceleration within versions. | session-003 |
+| 2026-12-20 | Lead observer | Approve | Chose the lock-grid pass rule from two options the author set out: "Confirmation run (Recommended)". A failing row is run once more with a pre-committed seed and judged on the pooled runs. | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
