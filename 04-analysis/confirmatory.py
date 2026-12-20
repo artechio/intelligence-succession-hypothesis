@@ -384,9 +384,10 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
         for name, kw in (("6a_independent_only", dict(tags_allowed=("I",))),
                          ("6b_independent_and_D-A", dict(tags_allowed=("I", "D-A"))),
                          ("7_secondary_series", dict(series="secondary")),
-                         ("9_revised_figures", dict(vintage="latest"))):
+                         ("9_revised_figures", dict(vintage="latest")),
+                         ("9b_revised_secondary", dict(series="secondary", vintage="latest"))):
             alt = prep.prepare(data_dir, raw=raw, **kw)
-            if name.startswith("7") and not alt["options"]["secondary_calibrated"]:
+            if alt["options"]["series"] == "secondary" and not alt["options"]["secondary_calibrated"]:
                 sens[name] = dict(h1=dict(outcome="not used", estimate=None,
                                           reason="ECI conversion not calibrated at lock; "
                                                  "Q1 only (its estimand does not depend on the scale)"))
@@ -436,7 +437,8 @@ def report(res, manifest_note):
             if k == "2_with_dlnH" and x.get("coef_dh") is not None:
                 note += " Δln H coefficient %.3f [%.3f, %.3f]" % (x["coef_dh"], x["coef_dh_lo"], x["coef_dh_hi"])
             L.append("| %s | %s | %s | %s |" % (k, x["outcome"], fmt_interval(x), note.strip() or "—"))
-        for k in ("6a_independent_only", "6b_independent_and_D-A", "7_secondary_series", "9_revised_figures"):
+        for k in ("6a_independent_only", "6b_independent_and_D-A", "7_secondary_series", "9_revised_figures",
+                  "9b_revised_secondary"):
             if k in s:
                 x = s[k]["h1"]
                 note = x.get("reason") or "—"

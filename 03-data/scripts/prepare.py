@@ -269,6 +269,12 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
             seg_of[v] = seg
             continue
         old = versions[i - 1]
+        if series == "secondary" and not raw["study"].get("secondary_points_per_doubling"):
+            linking.append(dict(series=series, old=old, new=v, decision="segment",
+                                reason="ECI conversion not calibrated: versions not linked"))
+            seg = v
+            seg_of[v] = seg
+            continue
         by_model_old = {(k[0], k[1]): f["ln_c"] for k, f in figures.items() if k[2] == old}
         pairs = [(by_model_old[(k[0], k[1])], f["ln_c"]) for k, f in figures.items()
                  if k[2] == v and (k[0], k[1]) in by_model_old]

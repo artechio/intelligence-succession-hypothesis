@@ -243,6 +243,7 @@ def test_analysis_gates_and_sensitivity():
     unc = conf.analyse(cap, bnd, raw=raw)["sensitivity"]["7_secondary_series"]
     assert unc["h1"]["outcome"] == "not used"
     assert abs(unc["q1"]["estimate"] - res["q1"]["estimate"]) < 1e-9
+    assert "9b_revised_secondary" in s and s["9b_revised_secondary"]["q1"]["estimate"] is not None
     # 8: window 1 has no lag
     assert s["8_lagged_dZ"]["estimate"] is not None and s["8_lagged_dZ"]["n_windows"] < h1["n_windows"]
     # 9: no revisions in the data, so the same result
@@ -290,6 +291,21 @@ def test_calibrate_secondary():
     assert ok and abs(res["k"] - 6) < 0.5 and res["r2"] > 0.9
     assert not cal.fit(eci[:9], h[:9])[1]                                    # too few models
     assert not cal.fit(rng.normal(130, 10, 20), h)[1]                         # no relation
+
+
+
+def test_uncalibrated_eci_versions_not_linked():
+    raw = base_raw()
+    raw["suite_versions"] = [row("suite_versions", series="secondary", suite_version=v, order=i)
+                             for i, v in enumerate(("2026-05-04", "2026-11-04"))]
+    for i in range(8):
+        for v, shift in (("2026-05-04", 0), ("2026-11-04", 1)):
+            add_model(raw, "A", "e%d" % i, LOCK + timedelta(days=10 + i), "", version=v,
+                      series="secondary", index_value=120 + 5 * i + shift)
+    p = prep.prepare(None, raw=raw, series="secondary")
+    assert p["linking"][0]["decision"] == "segment" and "not calibrated" in p["linking"][0]["reason"]
+    raw["study"]["secondary_points_per_doubling"] = 5.0
+    assert prep.prepare(None, raw=raw, series="secondary")["linking"][0]["decision"] == "link"
 
 
 if __name__ == "__main__":

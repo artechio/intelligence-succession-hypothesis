@@ -9,9 +9,14 @@ published before L, and then frozen:
 
     ECI_m = a + k * log2(horizon_m)      ordinary least squares over models m
 
-Input: a CSV file with columns model_id, eci, horizon_minutes (one row per
-model with both measures, published before L; the METR suite version current at
-L; the ECI version current at L). Rules:
+Input: 03-data/raw/secondary_calibration_overlap.csv, with columns model_id,
+eci, horizon_minutes, source_url: every model with both measures published
+before L (the METR suite version and the ECI version current at L). It is
+committed in raw/, so the manifest covers it.
+
+The regression direction is fixed: ECI on log2(horizon). Error in the
+horizons biases k towards zero, which inflates the converted ln C; H1 on the
+ECI is therefore a sensitivity analysis with an approximate comparison to 0.5. Rules:
 - at least 10 models;
 - R^2 of the fit at least 0.8.
 If either fails, k is not set: the secondary series is then used only for Q1,

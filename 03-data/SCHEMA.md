@@ -12,7 +12,7 @@ Empty templates for every file are in [`templates/`](templates/). **No data is c
 
 | Step | Who | What |
 |---|---|---|
-| At lock | Author | Fill `raw/study.json` (the lock date L) and `raw/developers.csv` (the developer list at L, section 4 below). Run `scripts/calibrate_secondary.py` on the models measured on both series before L; it writes the ECI conversion k into `study.json`. Commit all with the lock. |
+| At lock | Author | Fill `raw/study.json` (the lock date L) and `raw/developers.csv` (the developer list at L, section 4 below). Save every model with both measures before L as `raw/secondary_calibration_overlap.csv` (columns `model_id`, `eci`, `horizon_minutes`, `source_url`), then run `scripts/calibrate_secondary.py raw/secondary_calibration_overlap.csv --study raw/study.json`; it writes the ECI conversion k into `study.json`. Check and record which listed developers the ECI covers. Commit all with the lock. |
 | Monthly from lock | Author | Save a dated snapshot of Epoch's published ECI data in `raw/eci_snapshots/` (file name `eci-YYYY-MM-DD.csv`, as downloaded, never edited). |
 | L + 12 to L + 66 months | Author | Enter records in the raw files as figures are published. Record every source; fill the validity-check form (`series.csv`) for each S, K and H series. Never edit a record after entry: a corrected figure is a **new record** with its own publication date. |
 | L + 66 months | Author | Run `python 03-data/scripts/prepare.py --freeze`. This writes `processed/` and `processed/MANIFEST.json` (SHA-256 of every raw and processed file). Commit; the critic reviews the inclusion log and the linking decisions (section 5.3). |
@@ -163,6 +163,8 @@ These points were open in the first draft of pre-registration v0.4. They are now
 - **Q1 units.** Q1 uses the same units as H1: a developer within one benchmark segment. **Gates count distinct developers**, in H1 and Q1.
 - **Several linked versions.** A model measured on several linked versions uses its first-published figure on the newest of them.
 - **Ranges and rounding.** Their standard errors are added in quadrature to the reported one.
+- **ECI conversion.** k is fitted by regressing the ECI on log₂ of the time horizon, not the reverse. Without k, H1 is not run on the ECI, and each ECI method version is its own segment.
+- **ECI vintages.** First-published values come from the first snapshot containing each model; sensitivity 9 also runs on the final snapshot for the ECI.
 - **Covariance across segments.** In the reliability rule, two windows share measurement error whenever they use the same developer's S at the same boundary, even in different segments.
 - **Lagged ΔZ (sensitivity 8).** Window w uses Z at boundaries w − 1 and w, so window 1 has no lag and is dropped; the S cap applies to the boundaries used.
 - **Sensitivity 5 (each developer separately)** needs at least five windows for a regression with ΔZ and Δln K; with four windows it is never estimable, and the windows are listed instead.
