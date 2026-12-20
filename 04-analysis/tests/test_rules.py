@@ -54,7 +54,8 @@ def add_series(raw, sid, q, dev, tag="D", values=None, se=0.01, boundaries=range
 
 def add_model(raw, dev, mid, day, minutes, version="1", series="primary", published=None, **kw):
     raw["capability"].append(row(
-        "capability", record_id="%s_%s_%s_%s" % (dev, mid, version, published or ""), series=series,
+        "capability", record_id="%s_%s_%s_%s%s" % (dev, mid, version, published or "",
+                                                  "" if series == "primary" else "_" + series), series=series,
         developer_id=dev, model_id=mid, release_date=day.isoformat(), suite_version=version,
         horizon_minutes=minutes, published_date=(published or day + timedelta(days=2)).isoformat(), **kw))
 
@@ -131,7 +132,7 @@ def test_measurement_cutoffs_and_vintage():
     first = {r["boundary"]: r for r in prep.prepare(None, raw=raw2)["boundaries"]}
     latest = {r["boundary"]: r for r in prep.prepare(None, raw=raw2, vintage="latest")["boundaries"]}
     assert abs(first[3]["s"] - 0.5) < 1e-12 and abs(latest[3]["s"] - 0.9) < 1e-12
-    # a measured period that begins before L is excluded (rule 5.1.1)
+    # a period ending far from any boundary is excluded (check 4, aligned)
     raw3 = base_raw()
     add_series(raw3, "S_A", "S", "A")
     raw3["measurements"][0]["period_start"] = (LOCK - timedelta(days=1)).isoformat()
@@ -193,13 +194,17 @@ def test_linking_and_segments():
 
 
 def test_analysis_gates_and_sensitivity():
-    raw = base_raw(("A", "B", "C"))
+    devs = ("A", "B", "C", "D")
+    raw = base_raw(devs)
     rng = np.random.default_rng(7)
-    for d, dev in enumerate(("A", "B", "C")):
-        add_series(raw, "S_" + dev, "S", dev, tag="I" if dev == "A" else "D",
-                   values={b: 0.1 + 0.12 * b + 0.01 * d for b in range(1, 6)}, se=0.001)
-        add_series(raw, "K_" + dev, "K", dev, tag="I")
-        add_series(raw, "H_" + dev, "H", dev, tag="D", values={b: 100 + 10 * b for b in range(1, 6)})
+    for d, dev in enumerate(devs):
+        logit = rng.uniform(-2, -1) + np.cumsum(rng.uniform(0.1, 1.0, 6))   # uneven rise of S
+        s_vals = {b: float(1 / (1 + math.exp(-logit[b]))) for b in range(1, 6)}
+        k_vals = {b: float(math.exp(50 + np.cumsum(rng.uniform(0.5, 1.8, 6))[b])) for b in range(1, 6)}
+        h_vals = {b: float(100 * math.exp(np.cumsum(rng.uniform(0, 0.4, 6))[b])) for b in range(1, 6)}
+        add_series(raw, "S_" + dev, "S", dev, tag=("I", "D-A", "D-A", "D")[d], values=s_vals, se=0.002)
+        add_series(raw, "K_" + dev, "K", dev, tag="I", values=k_vals)
+        add_series(raw, "H_" + dev, "H", dev, tag="D", values=h_vals)
         lnc = 3.0
         for j in range(24):
             day = LOCK + timedelta(days=15 + 76 * j)
@@ -207,24 +212,56 @@ def test_analysis_gates_and_sensitivity():
             add_model(raw, dev, "m%d" % j, day, math.exp(lnc))
             add_model(raw, dev, "m%d" % j, day, math.exp(lnc + 0.1), series="secondary")
     p = prep.prepare(None, raw=raw)
-    res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
-    assert res["h1"]["n_units"] == 3 and res["h1"]["outcome"] != conf.NOT_ID or res["h1"]["reason"]
-    assert res["q1"]["n_units"] == 3 and res["q1"]["outcome"] in (
-        "supported", "contradicted", "inconclusive", "inconclusive: positive, size unresolved")
-    s = res["sensitivity"]
-    assert s["6a_independent_only"]["h1"]["outcome"] == conf.NOT_ID       # only A has [I] S data
-    assert s["8_lagged_dZ"]["n_windows"] < res["h1"]["n_windows"]        # window 1 has no lag
-    assert set(s["4_leave_one_out"]) == {"A", "B", "C"}
+    cap, bnd = p["capability"], p["boundaries"]
+    res = conf.analyse(cap, bnd, raw=raw)
+    h1, s = res["h1"], res["sensitivity"]
+    assert h1["n_units"] == 4 and h1["estimate"] is not None and h1["reliability"] is not None
+    assert res["q1"]["n_units"] == 4 and res["q1"]["estimate"] is not None
+    # 1: same as a direct call without window fixed effects, and a different estimate
+    direct = conf.run_h1(cap, bnd, window_fe=False)[0]
+    assert s["1_no_window_fe"]["estimate"] == direct["estimate"] is not None
+    assert s["1_no_window_fe"]["estimate"] != h1["estimate"]
+    # 2: the coefficient on dlnH is estimated
+    assert s["2_with_dlnH"]["estimate"] is not None and s["2_with_dlnH"]["coef_dh"] is not None
+    # 3: level form estimated
+    assert "lambda" in s["3_level_form"]
+    # 4: leaving out B equals a run on the data without B
+    without_b = conf.run_h1([o for o in cap if o["developer_id"] != "B"], bnd)[0]
+    assert s["4_leave_one_out"]["B"]["estimate"] == without_b["estimate"] is not None
+    # 5: never estimable with four windows
     assert all("not estimable" in x["reason"] for x in s["5_per_developer"].values())
-    assert "coef_dh" in s["2_with_dlnH"] or s["2_with_dlnH"]["outcome"] == conf.NOT_ID
-    assert "7_secondary_series" in s and "q1" in s["7_secondary_series"]
+    # 6: only A has [I] S data (gate fails); A, B and C are [I] or [D-A]
+    assert s["6a_independent_only"]["h1"]["outcome"] == conf.NOT_ID
+    assert s["6b_independent_and_D-A"]["h1"]["estimate"] is not None
+    # 7: the secondary series is the primary shifted by a constant, so beta is unchanged
+    assert abs(s["7_secondary_series"]["h1"]["estimate"] - h1["estimate"]) < 1e-9
+    # 8: window 1 has no lag
+    assert s["8_lagged_dZ"]["estimate"] is not None and s["8_lagged_dZ"]["n_windows"] < h1["n_windows"]
+    # 9: no revisions in the data, so the same result
+    assert s["9_revised_figures"]["h1"]["estimate"] == h1["estimate"]
     gens = res["generations"]["A|1"]
     assert gens["counted_from"] == "first frontier model after L" and len(gens["crossings"]) >= 8
     assert conf.report(res, "test").startswith("# Confirmatory results")
-    # Q1 gate: one developer only
-    one = [o for o in p["capability"] if o["developer_id"] == "A"]
-    assert conf.run_q1(one)["outcome"] == conf.NOT_ID
-    assert conf.run_h1(one, p["boundaries"])[0]["outcome"] == conf.NOT_ID
+    # gates count developers: one developer, or one developer split into two segments, fails
+    one = [o for o in cap if o["developer_id"] == "A"]
+    split = one + [dict(o, unit_id="A|2", segment="2") for o in one]
+    for data in (one, split):
+        assert conf.run_q1(data)["outcome"] == conf.NOT_ID
+        assert conf.run_h1(data, bnd)[0]["outcome"] == conf.NOT_ID
+
+
+def test_schema_errors():
+    raw = base_raw()
+    add_model(raw, "A", "m", LOCK + timedelta(days=30), 100)
+    raw["capability"].append(dict(raw["capability"][0]))                    # duplicate record id
+    raw2 = base_raw()
+    add_model(raw2, "A", "m", LOCK + timedelta(days=30), 100, series="primry")  # mistyped series
+    for bad in (raw, raw2):
+        try:
+            prep.prepare(None, raw=bad)
+            raise AssertionError("accepted bad data")
+        except prep.SchemaError:
+            pass
 
 
 def test_decide():

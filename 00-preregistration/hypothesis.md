@@ -58,9 +58,9 @@ It does **not** establish that a model built its own successor. A "generation" h
 
 **Primary series:** the METR 50%-success time horizon of each developer's frontier models, in the version of METR's task suite current at L. `[P]` (Kwa et al. 2025; METR Time Horizon 1.1)
 
-- **Frontier model:** a model that, when released, has the highest measured C of any model from that developer so far. **This is the target quantity:** the "measured frontier", which is what the public sees. It is not an unbiased measure of latent capability. Record-high selection favours models with positive measurement error, and the simulation reports the resulting bias against the true estimands (section 6.6).
-- **Linking suite versions.** METR is likely to revise its suite over five years. Two versions are linked only if **at least five** models were measured on both, spanning **at least one doubling** of C. Fit ln C_new = a + b·ln C_old by least squares. Link (by the fitted line) only if the 95% interval for b contains 1 **and** |b − 1| ≤ 0.15. Linking decisions are made, recorded and reviewed (section 5.3) before any regression on capability is run. The unlinked series are reported too.
-- **If two versions cannot be linked,** each version's data forms a separate **segment**. Segments are treated as separate units: windows are computed within a segment only, and each developer-segment gets its own fixed effect. If fewer windows than section 6.4 requires remain, the result is **"not identifiable"**.
+- **Frontier model:** a model that, when released, has a measured C at least as high as any earlier model from that developer in the same segment, counting models released before L and models excluded by rules 5.1.2–5.1.3 (which are not themselves observations). **This is the target quantity:** the "measured frontier", which is what the public sees. It is not an unbiased measure of latent capability. Record-high selection favours models with positive measurement error, and the simulation reports the resulting bias against the true estimands (section 6.6).
+- **Linking suite versions.** METR is likely to revise its suite over five years. Two versions are linked only if **at least five** models were measured on both, spanning **at least one doubling** of C. Fit ln C_new = a + b·ln C_old by least squares. Link (by the fitted line) only if the 95% interval for b contains 1 **and** |b − 1| ≤ 0.15. Linked values are converted to the newest version of the chain; a model measured on several linked versions uses its (first-published) figure on the newest of them. Linking decisions are made, recorded and reviewed (section 5.3) before any regression on capability is run. The unlinked series are reported too.
+- **If two versions cannot be linked,** each version's data forms a separate **segment**. Segments are treated as separate units, in H1 and Q1: windows and Q1 fits are computed within a segment only, and each developer-segment gets its own fixed effect. **Gates count distinct developers**, so one developer split into segments cannot pass a gate alone. If fewer windows than section 6.4 requires remain, the result is **"not identifiable"**.
 - **Secondary series:** a second capability index chosen at lock from published options. *(To be named before lock; Epoch AI's capabilities index is a candidate `[unverified]`.)*
 - **Limitation:** METR's suite measures software tasks, not the whole of AI research.
 
@@ -137,7 +137,7 @@ The author has seen historical data. Any analysis of data from before L is **exp
 
 - **Developers:** every organisation that released at least one model measured on METR's time-horizon suite in the 12 months before L, plus any organisation whose model enters the top ten on that suite after L. The list at L is recorded in `03-data/` at lock. Subsidiaries are counted with their parent organisation.
 - **Several series for the same quantity:** the source with the highest independence tag is used: [I] before [D-A] before [D-B] before [D]. Among equals, the series with the smaller reported standard error; if still tied, the one first published.
-- **Missing values:** a window with a missing boundary value is dropped. **Ranges** ("between 40% and 50%") are entered at their midpoint with standard error = width / √12, added to any reported standard error. **Rounded values** get an added standard error of the rounding step / √12.
+- **Missing values:** a window with a missing boundary value is dropped. **Ranges** ("between 40% and 50%") are entered at their midpoint with standard error = width / √12. **Rounded values** get a standard error of the rounding step / √12. These are added **in quadrature** to any reported standard error: SE² = SE_reported² + (width/√12)² + (step/√12)².
 
 ### 5.3 Freezing the data before the regression
 
@@ -164,7 +164,7 @@ The author has seen historical data. Any analysis of data from before L is **exp
 
 **Reliability rule (all outcomes).**
 - Standard error of Z at a boundary: SE(Z) = SE(S)/(1 − S), using the measured S.
-- **Error covariance of ΔZ (Ω):** the variance of a window's error is the sum of SE(Z)² at its two ends. Two consecutive windows of the same developer share a boundary, so the covariance of their errors is −SE(Z)² at that boundary. All other covariances are zero.
+- **Error covariance of ΔZ (Ω):** the variance of a window's error is the sum of SE(Z)² at its two ends. Two consecutive windows of the same developer share a boundary, so the covariance of their errors is −SE(Z)² at that boundary. This applies whenever two windows use the same developer's S at the same boundary, including windows in different segments. All other covariances are zero.
 - **Var_w(ΔZ):** the residual variance of ΔZ after regressing it on Δln K, developer indicators and window indicators over the analysis sample, i.e. RSS / (n − p_z).
 - **Noise variance:** the expected residual variance due to measurement error, trace(M·Ω) / (n − p_z), where M is the residual-maker matrix of that regression.
 - **Reliability R = 1 − noise variance / Var_w(ΔZ).**
@@ -192,7 +192,8 @@ Q1 has its **own** sample. It does not depend on S or K data.
 - **Data:** each developer's frontier models released in (L, L + 60 months], within one benchmark segment (section 3.1).
 - **Fit, for each developer:** ln C_i = a_d + b_d·τ_i + c_d·τ_i², by ordinary least squares, where τ is the release time in years minus 2.5. The developer's acceleration is A_d = 2c_d / b_d.
 - **Gate:** a developer qualifies with at least **six** frontier models and a fitted slope b_d > 0. At least **two** must qualify. Otherwise Q1 is **"not identifiable"**.
-- **Estimate:** A = the mean of A_d over qualifying developers. Its 95% interval is the t interval across developers, with D − 1 degrees of freedom.
+- **Units:** developer-segments (section 3.1); the gate counts distinct developers.
+- **Estimate:** A = the mean of A_d over qualifying units. Its 95% interval is the t interval across developers, with D − 1 degrees of freedom.
 - **Why across developers.** In the v0.4 simulation, a pooled fit with a common curvature and an interval treating every release as independent gave false "supported" results in about 20% of runs at the threshold. It ignored how much developers' paths differ. The interval across developers is wide with few developers, but valid.
 
 ### 6.3 Decision rules and smallest effects of interest
@@ -243,10 +244,10 @@ These are reported alongside the primary results. They do not change them.
 2. **Adding Δln H**, with its coefficient estimated separately. A clear difference from β counts against the form L = H/(1−S), not against H1 (model, section 4).
 3. **Level form for φ ≥ 1:** ln r_{d,w} = a_d + (φ−1)·ln C̄_{d,w} + λ·Z̄_{d,w} + μ·ln K̄_{d,w}, using window averages. Only windows with r > 0.
 4. **Leaving out each developer in turn.** One robustness check, not a correction for vendor bias.
-5. **Results for each developer separately,** where there are enough windows.
+5. **Results for each developer separately,** where there are enough windows. A regression on ΔZ and Δln K needs at least five windows; with four yearly windows it is never estimable, so in practice each developer's windows are listed descriptively.
 6. **Independent sources only:** [I] alone, and [I] with [D-A], reported separately.
 7. **The secondary capability series** (section 3.1).
-8. **Lagged ΔZ** (previous window).
+8. **Lagged ΔZ** (previous window): window w uses Z at boundaries w − 1 and w, so window 1 is dropped (no S measurement at L); the S cap applies to the boundaries used.
 9. **Revised figures** instead of first-published ones (section 5.1).
 
 ### 6.6 What the simulation shows

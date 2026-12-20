@@ -183,7 +183,19 @@ def link_fit(x_old, y_new):
 
 # ---------------------------------------------------------------- capability
 
+def check_unique(rows, col, fname):
+    seen = set()
+    for r in rows:
+        if r[col] in seen or not r[col]:
+            raise SchemaError("%s: missing or duplicate %s %r" % (fname, col, r[col]))
+        seen.add(r[col])
+
+
 def prepare_capability(raw, lock, B, roots, series, vintage, log):
+    check_unique(raw["capability"], "record_id", "capability.csv")
+    for r in raw["capability"]:
+        if r["series"] not in ("primary", "secondary"):
+            raise SchemaError("capability.csv %s: series must be primary or secondary" % r["record_id"])
     rows = [r for r in raw["capability"] if r["series"] == series]
     # one figure per (developer, model, suite version): first or latest published
     groups = {}
@@ -294,6 +306,8 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
 # ---------------------------------------------------------------- S, K, H
 
 def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
+    check_unique(raw["series"], "series_id", "series.csv")
+    check_unique(raw["measurements"], "record_id", "measurements.csv")
     series = {}
     for r in raw["series"]:
         if r["quantity"] not in QUANTITIES:
@@ -506,9 +520,14 @@ def write_processed(data_dir, result):
     write_csv(out / "boundaries.csv", BND_COLS, result["boundaries"])
     write_csv(out / "linking.csv", LINK_COLS, result["linking"])
     write_csv(out / "inclusion_log.csv", LOG_COLS, result["log"])
-    (out / "study.json").write_text(json.dumps(
-        dict(lock_date=result["lock_date"], boundaries=result["boundaries_dates"]), indent=2) + "\n",
-        encoding="utf-8")
+    write_text(out / "study.json", json.dumps(
+        dict(lock_date=result["lock_date"], boundaries=result["boundaries_dates"]), indent=2) + "\n")
+
+
+def write_text(path, text):
+    """Write with LF line endings on every platform, so the manifest hashes agree."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def sha256(path):
@@ -525,7 +544,7 @@ def manifest_files(data_dir):
 def write_manifest(data_dir):
     d = Path(data_dir)
     man = {str(p.relative_to(d)).replace("\\", "/"): sha256(p) for p in manifest_files(d)}
-    (d / "processed" / "MANIFEST.json").write_text(json.dumps(man, indent=2) + "\n", encoding="utf-8")
+    write_text(d / "processed" / "MANIFEST.json", json.dumps(man, indent=2) + "\n")
     return man
 
 

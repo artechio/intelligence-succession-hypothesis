@@ -156,11 +156,17 @@ def h1_windows(cap, bnd, lagged=False, need_h=False, exclude_dev=None):
 
 
 def gate(recs):
+    """Units with >= 3 eligible windows. The gate itself (>= 2) counts distinct
+    developers, so one developer split into segments cannot pass it alone."""
     counts = {}
     for r in recs:
         counts[r["unit"]] = counts.get(r["unit"], 0) + 1
     qual = sorted(u for u, c in counts.items() if c >= MIN_WINDOWS)
     return [r for r in recs if r["unit"] in qual], qual
+
+
+def n_developers(units):
+    return len({u.rsplit("|", 1)[0] for u in units})
 
 
 def noise_cov(recs):
@@ -237,8 +243,8 @@ def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=No
     recs, qual = gate(recs)
     base = dict(dropped=dropped, windows_with_models=with_models,
                 s_cap_share=dropped["s_cap"] / with_models if with_models else None)
-    if len(qual) < MIN_UNITS:
-        base.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying units" % MIN_UNITS,
+    if n_developers(qual) < MIN_UNITS:
+        base.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_UNITS,
                     n_units=len(qual), units=qual, n_windows=len(recs), estimate=None)
         return base, recs
     base.update(h1_estimate(recs, qual, window_fe, extra_h))
@@ -266,9 +272,10 @@ def run_q1(cap):
         per[u] = dict(n_models=len(pts), slope=b_d, accel=a_d, qualifies=a_d is not None,
                       reason="" if a_d is not None else "fitted slope not positive")
     acc = [v["accel"] for v in per.values() if v["qualifies"]]
+    qual = [u for u, v in per.items() if v["qualifies"]]
     out = dict(units=per, n_units=len(acc), estimate=None, lo=None, hi=None)
-    if len(acc) < MIN_UNITS:
-        out.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying units" % MIN_UNITS)
+    if n_developers(qual) < MIN_UNITS:
+        out.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_UNITS)
         return out
     D = len(acc)
     a = float(np.mean(acc))
@@ -314,7 +321,7 @@ def level_form(recs_all, qual_min=MIN_WINDOWS):
     """Sensitivity 3: ln r = a_d + (phi-1) ln C-bar + lam Z-bar + mu ln K-bar, r > 0."""
     recs = [r for r in recs_all if r["r"] > 0]
     recs, qual = gate(recs)
-    if len(qual) < MIN_UNITS:
+    if n_developers(qual) < MIN_UNITS:
         return dict(outcome="not estimable", reason="gate after keeping r > 0")
     n = len(recs)
     X = np.column_stack([np.array([[r["cbar"], r["zbar"], r["kbar"]] for r in recs]),

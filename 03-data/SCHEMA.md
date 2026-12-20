@@ -152,9 +152,11 @@ The list is defined by a rule (section 5.2) that refers to L. It is therefore fi
 
 ## 5. Interpretations the critic should check
 
-The pre-registration leaves these open; the scripts resolve them as follows.
+These points were open in the first draft of pre-registration v0.4. They are now written into the pre-registration (sections 3.1, 5.2, 6.1, 6.2 and 6.5), and the scripts implement them as follows.
 - **Frontier rule across the cutoff.** Models released before L, or excluded by rules 5.1.2–5.1.3, still count when deciding whether a later model is a frontier model, as "the highest measured C of any model from that developer so far" requires. They are not observations.
-- **Q1 units.** Q1 uses the same units as H1: a developer within one benchmark segment.
+- **Q1 units.** Q1 uses the same units as H1: a developer within one benchmark segment. **Gates count distinct developers**, in H1 and Q1.
+- **Several linked versions.** A model measured on several linked versions uses its first-published figure on the newest of them.
+- **Ranges and rounding.** Their standard errors are added in quadrature to the reported one.
 - **Covariance across segments.** In the reliability rule, two windows share measurement error whenever they use the same developer's S at the same boundary, even in different segments.
 - **Lagged ΔZ (sensitivity 8).** Window w uses Z at boundaries w − 1 and w, so window 1 has no lag and is dropped; the S cap applies to the boundaries used.
 - **Sensitivity 5 (each developer separately)** needs at least five windows for a regression with ΔZ and Δln K; with four windows it is never estimable, and the windows are listed instead.

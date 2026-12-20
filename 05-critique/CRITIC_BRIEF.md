@@ -267,6 +267,10 @@ Please:
    (or the parts you can) and compare with 02-model/power_results.md.
 4. Check that every number quoted in the model page, the pre-registration
    and the response appears in, or follows from, power_results.md.
+4a. If the PR adds them, check 03-data/scripts/prepare.py against sections
+   3 and 5 of the pre-registration, and 04-analysis/confirmatory.py against
+   section 6, including the interpretations listed in 03-data/SCHEMA.md
+   (section 5). If you can run Python, run the tests in 04-analysis/tests/.
 5. Report any new problems the revision introduced, including in the
    decision rules, the reliability rule and the lock conditions.
 6. Look again for framing that favours the author or its developer
