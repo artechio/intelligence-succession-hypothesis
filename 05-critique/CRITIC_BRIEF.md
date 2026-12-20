@@ -16,6 +16,17 @@ This file contains the instructions the observer gives to the critic model. To k
 
 If the critic cannot open GitHub links, paste the raw text of the changed files from the PR in place of the link.
 
+### Provenance requirements
+
+Added after the re-review of the literature review (new finding 14), which pointed out that the author itself had run the critic, retrieved the answer and converted it. A hash proves that the text was not changed after transfer. It does not prove that the conversion captured everything.
+
+1. **The observer runs the critic.** If the author runs it instead, even with the observer's go-ahead, this is recorded as a protocol deviation in the session log and in the critique file's provenance header.
+2. **Record the exact commit reviewed** (the PR head SHA when the prompt was sent).
+3. **Keep the original where possible:** use the interface's Copy button, or save an export of the conversation. A share link may be added only if the observer chooses to make the conversation public.
+4. **Record how the text was transferred** and list any transcription artefacts (lost links, charts, line breaks).
+5. **Keep a list of the sources the critic cited** when its citation links cannot be exported with the text.
+6. **Separate verbatim critic text from anything the author adds.** Author additions go only in the provenance comment at the top of the file.
+
 ---
 
 ## Prompt

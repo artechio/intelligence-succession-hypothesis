@@ -4,7 +4,7 @@
 **Version:** 0.2
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-19
-**Critic review:** not yet performed
+**Critic review of this document:** not yet performed. *(The literature review has been reviewed twice; that does not approve this design.)*
 
 > Until this document is locked with the tag `prereg-v1`, no data will be collected to test the hypothesis.
 
@@ -44,7 +44,7 @@ A system's capability to perform AI research and development tasks.
 ### 3.2 Contribution share (S)
 The fraction of the work of building generation N+1 that was done by systems of generation N.
 **Candidate metrics:**
-- Percentage of code written by AI in AI development projects (from public lab reports)
+- ~~Percentage of code written by AI in AI development projects (from public lab reports)~~ *(Rejected: code share is not a measure of S. Critique finding 7; literature review section 4.3.)*
 - Percentage of experiments designed or run by AI
 - **Open issue:** this data is mostly held by companies and may not be public.
 

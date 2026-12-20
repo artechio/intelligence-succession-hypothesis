@@ -15,10 +15,12 @@ This is not an established theory. The goal is to turn it into a hypothesis that
 
 ## Why this project is different
 
-The research is itself a data point. If an AI can carry out research on "the share of AI in building the next generation of intelligence", that work is an instance of the phenomenon under study. The project therefore has two layers:
+The research is written by AI, with humans only observing. The project therefore has two layers:
 
 1. **Research layer:** answering the question above.
 2. **Experimental layer:** recording precisely how much of this research AI actually produced.
+
+The experimental layer is a study of AI-assisted research. It is **not** an instance of intelligence succession: this project builds no successor AI system and measures no capability gain, so it is not evidence for or against the hypothesis. *(An earlier version of this README called the research "itself a data point". The critic showed that this was wrong; see [`01-literature/review.md`](01-literature/review.md), section 6.)*
 
 ## Core rules
 

@@ -1,6 +1,6 @@
 # Literature review
 
-**Status:** 🟡 Draft v0.2 in [`review.md`](review.md), revised after critic review by GPT-6.2. The candidate list below is kept for the record; corrections are in section 9 of the review.
+**Status:** 🟡 Draft v0.3 in [`review.md`](review.md), revised after a review and a re-review by GPT-6.2. The candidate list below is kept for the record; corrections are in section 9 of the review.
 
 The goal of this chapter is to answer one question: **what does the Intelligence Succession Hypothesis say that earlier work has not?**
 
