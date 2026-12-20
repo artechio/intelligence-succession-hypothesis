@@ -1,23 +1,23 @@
-"""The registered confirmatory analysis (pre-registration, section 6).
+"""The registered confirmatory analysis (pre-registration v0.5, section 6).
 
-Reads the frozen data set made by 03-data/scripts/prepare.py, checks it against
-its manifest (section 5.3), and runs:
+Reads the frozen data set made by 03-data/scripts/prepare.py, checks it and the
+code against the manifest (section 5.3), and runs:
 
-    H1   section 6.1: yearly windows, gate, reliability rule, fixed-effects
-         regression, decision rule
-    Q1   section 6.2: per-developer quadratic fit, interval across developers
-    6.5  the nine sensitivity analyses
+    H1   section 6.1: yearly windows, slopes with an intercept per suite
+         version, gate, fixed-effects regression, decision rule
+    Q1   section 6.2: per-developer quadratic fit with an intercept per suite
+         version, interval across developers
+    6.5  the sensitivity analyses
     4    generations and intervals (descriptive only)
 
     python 04-analysis/confirmatory.py --data 03-data --out 04-analysis/results
 
 This script must not be run on real data before the freeze. Any difference
-between it and section 6 is an error in one of them. It was checked against
-the simulation's procedure (02-model/power_simulation.py) on simulated data:
-see 04-analysis/tests/test_against_simulation.py.
-
-Units: a unit is a developer within one benchmark segment (section 3.1). With
-no unlinked suite versions, units and developers are the same.
+between it and section 6 is an error in one of them. Its primary H1 and Q1
+calculations were checked against the simulation's procedure
+(02-model/power_simulation.py) on simulated data, including suite turnover:
+see 04-analysis/tests/test_against_simulation.py. That check shows the two
+implementations agree; it does not show that either is statistically valid.
 """
 
 import argparse
@@ -36,12 +36,11 @@ import prepare as prep  # noqa: E402
 SESOI_BETA = 0.5
 SESOI_Q1 = 0.105
 S_CAP = 0.95
-REL_MIN = 0.8
 LEVEL = 0.95
 WINDOWS = (1, 2, 3, 4)          # window w runs from boundary w to boundary w + 1
 MIN_MODELS_WINDOW = 3
-MIN_WINDOWS = 3                 # gate: a unit qualifies with >= 3 eligible windows
-MIN_UNITS = 2
+MIN_WINDOWS = 3                 # a developer qualifies with >= 3 eligible windows
+MIN_DEVS = 3                    # gate for H1 and Q1: distinct developers
 MIN_MODELS_Q1 = 6
 T_END = 5.0                     # L + 60 months in study years
 NOT_ID = "not identifiable"
@@ -56,6 +55,7 @@ def load_processed(data_dir):
     for o in cap:
         o["t"] = float(o["t"])
         o["ln_c"] = float(o["ln_c"])
+        o["ln_c_chain"] = float(o["ln_c_chain"])
         o["frontier"] = int(o["frontier"])
         o["eligible"] = int(o["eligible"])
     with open(d / "boundaries.csv", newline="", encoding="utf-8") as f:
@@ -75,55 +75,57 @@ def boundary_table(bnd):
     return out
 
 
-def unit_models(cap):
-    """unit -> (developer, sorted list of (t, ln C)) for frontier observations."""
-    units = {}
+def models_by(cap, by_version=False):
+    """key -> (developer, sorted list of (t, ln C, suite version)) for frontier
+    observations. The key is the developer, or (sensitivity 10) developer|version."""
+    out = {}
     for o in cap:
         if o["frontier"] and o["eligible"]:
-            units.setdefault(o["unit_id"], (o["developer_id"], []))[1].append((o["t"], o["ln_c"]))
-    for u in units:
-        units[u][1].sort()
-    return units
+            key = "%s|%s" % (o["developer_id"], o["suite_version"]) if by_version else o["developer_id"]
+            out.setdefault(key, (o["developer_id"], []))[1].append((o["t"], o["ln_c"], o["suite_version"]))
+    for k in out:
+        out[k][1].sort()
+    return out
 
 
-def slope(ts, ys):
-    t, y = np.asarray(ts), np.asarray(ys)
-    tm, ym = t.mean(), y.mean()
-    return float(((t - tm) * (y - ym)).sum() / ((t - tm) ** 2).sum())
+def seg_slope(pts):
+    """Least-squares slope of ln C on t with an intercept per suite version;
+    None unless >= 3 models and >= 1 residual degree of freedom."""
+    n = len(pts)
+    vs = sorted({p[2] for p in pts})
+    if n < MIN_MODELS_WINDOW or n - len(vs) - 1 < 1:
+        return None
+    sxx = sxy = 0.0
+    for v in vs:
+        t = np.array([p[0] for p in pts if p[2] == v])
+        y = np.array([p[1] for p in pts if p[2] == v])
+        sxx += float(((t - t.mean()) ** 2).sum())
+        sxy += float(((t - t.mean()) * (y - y.mean())).sum())
+    return sxy / sxx if sxx > 0 else None
 
 
-# ---------------------------------------------------------------- decisions
-
-def decide(est, lo, hi, sesoi, contra=None):
-    contra = sesoi if contra is None else contra
-    if lo > sesoi:
-        return "supported"
-    if hi < contra:
-        return "contradicted"
-    return "inconclusive: positive, size unresolved" if lo > 0 else "inconclusive"
-
-
-def category(outcome):
-    return outcome.split(":")[0]
+def n_developers(keys):
+    return len({k.split("|", 1)[0] for k in keys})
 
 
 # ---------------------------------------------------------------- H1
 
-def h1_windows(cap, bnd, lagged=False, need_h=False, exclude_dev=None):
-    """Eligible windows (section 6.1). Returns records and counts of dropped windows."""
-    units, B = unit_models(cap), boundary_table(bnd)
-    recs, dropped = [], dict(too_few_models=0, missing_s_or_k=0, s_cap=0, no_lag=0, missing_h=0)
-    with_models = 0
+def h1_windows(cap, bnd, lagged=False, need_h=False, exclude_dev=None, by_version=False):
+    """Eligible windows (section 6.1). Returns records, dropped counts and the
+    number of windows with a computable slope (the denominator of the S-cap share)."""
+    units, B = models_by(cap, by_version), boundary_table(bnd)
+    recs, dropped = [], dict(no_slope=0, missing_s_or_k=0, s_cap=0, no_lag=0, missing_h=0)
+    with_slope = 0
     for u, (dev, models) in sorted(units.items()):
         if dev == exclude_dev:
             continue
         for w in WINDOWS:
-            pts = [(t, y) for t, y in models if w <= t < w + 1]
-            if len(pts) < MIN_MODELS_WINDOW:
-                dropped["too_few_models"] += 1
+            pts = [p for p in models if w <= p[0] < w + 1]
+            r = seg_slope(pts)
+            if r is None:
+                dropped["no_slope"] += 1
                 continue
-            with_models += 1
-            r = slope([p[0] for p in pts], [p[1] for p in pts])
+            with_slope += 1
             b0, b1 = (w - 1, w) if lagged else (w, w + 1)
             if b0 < 1:
                 dropped["no_lag"] += 1
@@ -145,19 +147,20 @@ def h1_windows(cap, bnd, lagged=False, need_h=False, exclude_dev=None):
                     continue
                 dh = k1["ln_h"] - k0["ln_h"]
             z0, z1 = math.log(1 / (1 - x0["s"])), math.log(1 / (1 - x1["s"]))
+            vs = sorted({p[2] for p in pts})
             recs.append(dict(unit=u, dev=dev, w=w, r=r, dz=z1 - z0, dk=k1["ln_k"] - k0["ln_k"],
                              dh=dh, b0=b0, b1=b1,
                              v0=(x0["se_s"] / (1 - x0["s"])) ** 2,
                              v1=(x1["se_s"] / (1 - x1["s"])) ** 2,
-                             n_models=len(pts),
+                             n_models=len(pts), versions=vs,
                              zbar=(z0 + z1) / 2, kbar=(k0["ln_k"] + k1["ln_k"]) / 2,
                              cbar=float(np.mean([p[1] for p in pts]))))
-    return recs, dropped, with_models
+    return recs, dropped, with_slope
 
 
 def gate(recs):
-    """Units with >= 3 eligible windows. The gate itself (>= 2) counts distinct
-    developers, so one developer split into segments cannot pass it alone."""
+    """Units (developers, or developer|version in sensitivity 10) with >= 3
+    eligible windows. The gate itself counts distinct developers."""
     counts = {}
     for r in recs:
         counts[r["unit"]] = counts.get(r["unit"], 0) + 1
@@ -165,12 +168,9 @@ def gate(recs):
     return [r for r in recs if r["unit"] in qual], qual
 
 
-def n_developers(units):
-    return len({u.rsplit("|", 1)[0] for u in units})
-
-
 def noise_cov(recs):
-    """Error covariance of dZ: dZ error = e(b1) - e(b0) at the developer's boundaries."""
+    """Error covariance of dZ (reported S errors): dZ error = e(b1) - e(b0) at
+    the developer's boundaries. Used only for the descriptive reliability."""
     n = len(recs)
     om = np.zeros((n, n))
     for i, a in enumerate(recs):
@@ -195,24 +195,29 @@ def fe_design(recs, qual, window_fe, extra=()):
     return np.column_stack(cols)
 
 
-def h1_estimate(recs, qual, window_fe=True, extra_h=False, sesoi=SESOI_BETA):
-    """Reliability rule, regression and decision (section 6.1, 6.3)."""
-    n = len(recs)
-    extra = ("dk", "dh") if extra_h else ("dk",)
-    Mz = fe_design(recs, qual, window_fe, extra)
-    pz = Mz.shape[1]
-    out = dict(n_windows=n, n_units=len(qual), units=qual, estimate=None, lo=None, hi=None,
-               reliability=None, outcome=NOT_ID)
+def reliability(recs, Mz):
+    """Descriptive reliability of dZ (section 6.1): 1 - expected noise variance
+    from the reported standard errors / residual variance, net of the other
+    regressors. Not used in any decision in v0.5."""
+    n, pz = Mz.shape
     if n - pz < 1 or np.linalg.matrix_rank(Mz) < pz:
-        out["reason"] = "reliability not computable"
-        return out
+        return None
     dz = np.array([r["dz"] for r in recs])
     res_z = dz - Mz @ np.linalg.lstsq(Mz, dz, rcond=None)[0]
     var_z = res_z @ res_z / (n - pz)
     annih = np.eye(n) - Mz @ np.linalg.pinv(Mz)
     noise_var = np.trace(annih @ noise_cov(recs)) / (n - pz)
-    rel = 1 - noise_var / var_z if var_z > 0 else -math.inf
-    out["reliability"] = float(rel)
+    return float(1 - noise_var / var_z) if var_z > 0 else None
+
+
+def h1_estimate(recs, qual, window_fe=True, extra_h=False, sesoi=SESOI_BETA):
+    """Regression and decision (sections 6.1, 6.3)."""
+    n = len(recs)
+    extra = ("dk", "dh") if extra_h else ("dk",)
+    Mz = fe_design(recs, qual, window_fe, extra)
+    out = dict(n_windows=n, n_units=len(qual), units=qual, estimate=None, lo=None, hi=None,
+               reliability=reliability(recs, Mz), outcome=NOT_ID)
+    dz = np.array([r["dz"] for r in recs])
     M = np.column_stack([dz, Mz])
     p = M.shape[1]
     if n - p < 2 or np.linalg.matrix_rank(M) < p:
@@ -230,21 +235,31 @@ def h1_estimate(recs, qual, window_fe=True, extra_h=False, sesoi=SESOI_BETA):
         se_h = math.sqrt(cov[2, 2])
         out.update(coef_dh=float(coef[2]), coef_dh_lo=float(coef[2] - tq * se_h),
                    coef_dh_hi=float(coef[2] + tq * se_h))
-    if rel < REL_MIN:
-        out["reason"] = "S too imprecise (reliability %.3f < %.1f)" % (rel, REL_MIN)
-        return out
-    out["outcome"] = decide(est, out["lo"], out["hi"], sesoi, contra=rel * sesoi)
+    out["outcome"] = decide_h1(out["lo"], sesoi)
     out["reason"] = ""
     return out
 
 
-def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=None):
-    recs, dropped, with_models = h1_windows(cap, bnd, lagged, extra_h, exclude_dev)
+def decide_h1(lo, sesoi=SESOI_BETA):
+    """v0.5: H1 can be supported or inconclusive, not contradicted (section 6.3)."""
+    return "supported" if lo > sesoi else "inconclusive"
+
+
+def decide_q1(lo, hi, sesoi=SESOI_Q1):
+    if lo > sesoi:
+        return "supported"
+    if hi < sesoi:
+        return "contradicted"
+    return "inconclusive"
+
+
+def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=None, by_version=False):
+    recs, dropped, with_slope = h1_windows(cap, bnd, lagged, extra_h, exclude_dev, by_version)
     recs, qual = gate(recs)
-    base = dict(dropped=dropped, windows_with_models=with_models,
-                s_cap_share=dropped["s_cap"] / with_models if with_models else None)
-    if n_developers(qual) < MIN_UNITS:
-        base.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_UNITS,
+    base = dict(dropped=dropped, windows_with_slope=with_slope,
+                s_cap_share=dropped["s_cap"] / with_slope if with_slope else None)
+    if n_developers(qual) < MIN_DEVS:
+        base.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_DEVS,
                     n_units=len(qual), units=qual, n_windows=len(recs), estimate=None)
         return base, recs
     base.update(h1_estimate(recs, qual, window_fe, extra_h))
@@ -253,58 +268,71 @@ def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=No
 
 # ---------------------------------------------------------------- Q1
 
-def accel(ts, ys):
-    tau = np.asarray(ts) - 2.5
-    X = np.column_stack([np.ones_like(tau), tau, tau * tau])
-    a, b, c = np.linalg.lstsq(X, np.asarray(ys), rcond=None)[0]
-    return (2 * c / b if b > 0 else None), float(b)
+def q1_fit(pts):
+    """(2c/b, b) of ln C = a_v + b tau + c tau^2 with an intercept per suite
+    version (tau = t - 2.5); (None, b or None) if not estimable or b <= 0."""
+    n = len(pts)
+    vs = sorted({p[2] for p in pts})
+    if n < MIN_MODELS_Q1 or n - len(vs) - 2 < 2:
+        return None, None
+    tau = np.array([p[0] for p in pts]) - 2.5
+    y = np.array([p[1] for p in pts])
+    X = np.column_stack([tau, tau * tau] + [np.array([p[2] == v for p in pts], float) for v in vs])
+    if np.linalg.matrix_rank(X) < X.shape[1]:
+        return None, None
+    coef = np.linalg.lstsq(X, y, rcond=None)[0]
+    b, c = float(coef[0]), float(coef[1])
+    return (2 * c / b if b > 0 else None), b
 
 
-def run_q1(cap):
-    units = unit_models(cap)
+def run_q1(cap, by_version=False):
+    units = models_by(cap, by_version)
     per = {}
     for u, (dev, models) in sorted(units.items()):
-        pts = [(t, y) for t, y in models if 0 < t <= T_END]
-        if len(pts) < MIN_MODELS_Q1:
-            per[u] = dict(n_models=len(pts), qualifies=False, reason="fewer than 6 frontier models")
-            continue
-        a_d, b_d = accel([p[0] for p in pts], [p[1] for p in pts])
-        per[u] = dict(n_models=len(pts), slope=b_d, accel=a_d, qualifies=a_d is not None,
-                      reason="" if a_d is not None else "fitted slope not positive")
+        pts = [p for p in models if 0 < p[0] <= T_END]
+        a_d, b_d = q1_fit(pts)
+        reason = ""
+        if a_d is None:
+            reason = ("fitted slope not positive" if b_d is not None
+                      else "fewer than 6 frontier models or too few degrees of freedom")
+        per[u] = dict(n_models=len(pts), n_versions=len({p[2] for p in pts}), slope=b_d, accel=a_d,
+                      qualifies=a_d is not None, reason=reason)
     acc = [v["accel"] for v in per.values() if v["qualifies"]]
     qual = [u for u, v in per.items() if v["qualifies"]]
     out = dict(units=per, n_units=len(acc), estimate=None, lo=None, hi=None)
-    if n_developers(qual) < MIN_UNITS:
-        out.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_UNITS)
+    if n_developers(qual) < MIN_DEVS:
+        out.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_DEVS)
         return out
     D = len(acc)
     a = float(np.mean(acc))
     se = float(np.std(acc, ddof=1) / math.sqrt(D))
     tq = stats.t.ppf(0.5 + LEVEL / 2, D - 1)
     out.update(estimate=a, se=se, lo=a - tq * se, hi=a + tq * se, df=D - 1,
-               outcome=decide(a, a - tq * se, a + tq * se, SESOI_Q1), reason="")
+               outcome=decide_q1(a - tq * se, a + tq * se), reason="")
     return out
 
 
 # ---------------------------------------------------------------- section 4
 
 def generations(cap):
-    """Doubling crossings from each unit's frontier value at L (descriptive)."""
+    """Doubling crossings on each offset-linked chain of suite versions (descriptive).
+    Counted from the developer's highest value at or before L on the chain; if
+    there is none, from its first observation after L (section 4)."""
     out = {}
     by_unit = {}
     for o in cap:
         by_unit.setdefault(o["unit_id"], []).append(o)
     for u, os_ in sorted(by_unit.items()):
         os_.sort(key=lambda o: (o["release_date"], o["model_id"]))
-        before = [o["ln_c"] for o in os_ if o["t"] <= 0]
-        after = [o for o in os_ if o["frontier"] and o["eligible"] and 0 < o["t"] <= T_END]
+        before = [o["ln_c_chain"] for o in os_ if o["t"] <= 0]
+        after = [o for o in os_ if o["eligible"] and 0 < o["t"] <= T_END]
         if not after:
             continue
-        base = max(before) if before else after[0]["ln_c"]
-        start = "frontier value at L" if before else "first frontier model after L"
+        base = max(before) if before else after[0]["ln_c_chain"]
+        start = "frontier value at L" if before else "first observation after L"
         crossings, level = [], 1
         for o in after:
-            while o["ln_c"] >= base + level * math.log(2):
+            while o["ln_c_chain"] >= base + level * math.log(2):
                 crossings.append(dict(generation=level, date=o["release_date"], t=o["t"]))
                 level += 1
         ts = [c["t"] for c in crossings]
@@ -317,12 +345,16 @@ def generations(cap):
 
 # ---------------------------------------------------------------- level form
 
-def level_form(recs_all, qual_min=MIN_WINDOWS):
-    """Sensitivity 3: ln r = a_d + (phi-1) ln C-bar + lam Z-bar + mu ln K-bar, r > 0."""
-    recs = [r for r in recs_all if r["r"] > 0]
+def level_form(recs_all):
+    """Sensitivity 3: ln r = a_u + (phi-1) ln C-bar + lam Z-bar + mu ln K-bar, r > 0.
+    ln C levels are comparable only within a suite version, so windows whose
+    models span two versions are dropped and each developer-version has its own
+    fixed effect."""
+    recs = [dict(r, unit="%s|%s" % (r["dev"], r["versions"][0])) for r in recs_all
+            if r["r"] > 0 and len(r["versions"]) == 1]
     recs, qual = gate(recs)
-    if n_developers(qual) < MIN_UNITS:
-        return dict(outcome="not estimable", reason="gate after keeping r > 0")
+    if n_developers(qual) < MIN_DEVS:
+        return dict(outcome="not estimable", reason="gate after keeping r > 0 and single-version windows")
     n = len(recs)
     X = np.column_stack([np.array([[r["cbar"], r["zbar"], r["kbar"]] for r in recs]),
                          fe_design(recs, qual, False)])
@@ -343,7 +375,7 @@ def level_form(recs_all, qual_min=MIN_WINDOWS):
 
 
 def per_unit(recs):
-    """Sensitivity 5: r on dZ and dlnK for each unit separately, where estimable."""
+    """Sensitivity 5: r on dZ and dlnK for each developer separately, where estimable."""
     out = {}
     for u in sorted({r["unit"] for r in recs}):
         rs = [r for r in recs if r["unit"] == u]
@@ -385,7 +417,8 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
                          ("6b_independent_and_D-A", dict(tags_allowed=("I", "D-A"))),
                          ("7_secondary_series", dict(series="secondary")),
                          ("9_revised_figures", dict(vintage="latest")),
-                         ("9b_revised_secondary", dict(series="secondary", vintage="latest"))):
+                         ("9b_revised_secondary", dict(series="secondary", vintage="latest")),
+                         ("11_with_entrants", dict(include_entrants=True))):
             alt = prep.prepare(data_dir, raw=raw, **kw)
             if alt["options"]["series"] == "secondary" and not alt["options"]["secondary_calibrated"]:
                 sens[name] = dict(h1=dict(outcome="not used", estimate=None,
@@ -393,9 +426,11 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
                                                  "Q1 only (its estimand does not depend on the scale)"))
             else:
                 sens[name] = dict(h1=run_h1(alt["capability"], alt["boundaries"])[0])
-            if name.startswith(("7", "9")):
+            if name.startswith(("7", "9", "11")):
                 sens[name]["q1"] = run_q1(alt["capability"])
     sens["8_lagged_dZ"] = run_h1(cap, bnd, lagged=True)[0]
+    sens["10_versions_as_units"] = dict(h1=run_h1(cap, bnd, by_version=True)[0],
+                                        q1=run_q1(cap, by_version=True))
     res["sensitivity"] = sens
     return res
 
@@ -413,9 +448,9 @@ def report(res, manifest_note):
     L = ["# Confirmatory results", "",
          "Generated by `04-analysis/confirmatory.py`. Do not edit by hand. %s" % manifest_note, "",
          "## Primary results", "",
-         "| Question | Outcome | Estimate [95% interval] | Units | Notes |",
+         "| Question | Outcome | Estimate [95% interval] | Developers | Notes |",
          "|---|---|---|---|---|",
-         "| H1 (β ≥ 0.5) | **%s** | %s | %s | reliability %s; %s |" % (
+         "| H1 (β ≥ 0.5) | **%s** | %s | %s | reliability of ΔZ (descriptive) %s; %s |" % (
              h1["outcome"], fmt_interval(h1), h1.get("n_units"),
              "%.3f" % h1["reliability"] if h1.get("reliability") is not None else "—",
              h1.get("reason") or "—"),
@@ -423,10 +458,13 @@ def report(res, manifest_note):
              q1["outcome"], fmt_interval(q1), q1["n_units"], q1.get("reason") or "—"),
          ""]
     d = h1["dropped"]
-    L += ["Windows with at least three frontier models: %d. Dropped: S above 0.95 at a boundary %d "
-          "(share %s); S or K missing %d." % (h1["windows_with_models"], d["s_cap"],
-                                               "%.1f%%" % (100 * h1["s_cap_share"]) if h1["s_cap_share"] is not None else "—",
-                                               d["missing_s_or_k"]), ""]
+    L += ["Windows with a computable slope: %d. Dropped: S above 0.95 at a boundary %d (share %s); "
+          "S or K missing %d." % (h1["windows_with_slope"], d["s_cap"],
+                                  "%.1f%%" % (100 * h1["s_cap_share"]) if h1["s_cap_share"] is not None else "—",
+                                  d["missing_s_or_k"]), ""]
+    stalled = [u for u, v in q1["units"].items() if not v["qualifies"]]
+    L += ["Developers not qualifying for Q1: %s." % (", ".join("%s (%s)" % (u, q1["units"][u]["reason"])
+                                                              for u in stalled) or "none"), ""]
     if "sensitivity" in res:
         L += ["## Sensitivity analyses (section 6.5; they do not change the primary results)", "",
               "| Analysis | H1 outcome | β [95% interval] | Notes |", "|---|---|---|---|"]
@@ -438,7 +476,7 @@ def report(res, manifest_note):
                 note += " Δln H coefficient %.3f [%.3f, %.3f]" % (x["coef_dh"], x["coef_dh_lo"], x["coef_dh_hi"])
             L.append("| %s | %s | %s | %s |" % (k, x["outcome"], fmt_interval(x), note.strip() or "—"))
         for k in ("6a_independent_only", "6b_independent_and_D-A", "7_secondary_series", "9_revised_figures",
-                  "9b_revised_secondary"):
+                  "9b_revised_secondary", "10_versions_as_units", "11_with_entrants"):
             if k in s:
                 x = s[k]["h1"]
                 note = x.get("reason") or "—"
@@ -475,7 +513,7 @@ def main():
     res = analyse(cap, bnd, data_dir=a.data)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    note = "Data checked against the frozen manifest (%d files)." % len(man)
+    note = "Data and code checked against the frozen manifest (%d files)." % len(man)
     (out / "confirmatory_results.json").write_text(json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8")
     (out / "confirmatory_results.md").write_text(report(res, note), encoding="utf-8")
     print("H1:", res["h1"]["outcome"], "| Q1:", res["q1"]["outcome"])

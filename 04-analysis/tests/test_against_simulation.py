@@ -14,6 +14,10 @@ procedure". This test:
 5. requires the same outcome in every replication, and the same estimate to
    within 1e-8.
 
+Scenarios include suite turnover (unlinked versions with their own offsets and
+scales), so the intercept-per-version slopes and fits, the per-version frontier
+rule and the gate of three developers are exercised.
+
 It also runs the full file-based route once (CSV files, freeze, manifest check,
 command-line analysis) and checks it matches the in-memory route.
 
@@ -42,14 +46,17 @@ import prepare as prep  # noqa: E402
 import confirmatory as conf  # noqa: E402
 
 LOCK = date(2027, 3, 1)          # any date; only the calendar arithmetic matters
-SCENARIOS = [                    # (noise, developers, lambda, variant, replications)
-    ("very precise", 10, 0.703, None, 150),
-    ("very precise", 20, 0.0, None, 100),
-    ("very precise", 6, 0.9, "industry shocks", 150),
-    ("precise", 10, 0.9, None, 150),
-    ("precise", 3, 0.3, "selective", 150),
-    ("today", 10, 0.0, None, 100),
-    ("today", 2, 0.0, "reverse", 100),       # reverse only with lambda = 0, as in the simulation
+SCENARIOS = [                    # (noise, developers, lambda, scenario options, replications)
+    ("very precise", 10, 0.703, {}, 120),
+    ("very precise", 20, 0.0, {}, 60),
+    ("very precise", 6, 0.9, {"variant": "industry shocks"}, 120),
+    ("precise", 10, 0.9, {"turnover": "offset"}, 150),
+    ("precise", 6, 0.703, {"turnover": "scale", "idio": 0.15}, 150),
+    ("precise", 3, 0.3, {"selective": True}, 150),
+    ("today", 10, 0.0, {"turnover": "offset"}, 100),
+    ("today", 3, 0.0, {"variant": "reverse"}, 150),   # reverse only with lambda = 0, as in the simulation
+    ("today", 4, 0.6, {"s_mult": 3.0, "k_sigma": 0.4}, 150),
+    ("today", 3, 0.3, {"turnover": "scale"}, 150),    # few developers: Q1 gate failures
 ]
 
 
@@ -64,6 +71,9 @@ def to_raw(sim, obs, rows, B):
     raw = dict(study=dict(lock_date=LOCK.isoformat()), developers=[], capability=[],
                suite_versions=[], series=[], measurements=[])
     rel = sim["rel"][rows].copy()
+    nseg = int(sim["seg"][rows].max()) + 1
+    raw["suite_versions"] = [blank("suite_versions", series="primary", suite_version="v%d" % k, order=k)
+                             for k in range(nseg)]
     for d, row in enumerate(rows):
         dev = "dev%02d" % d
         raw["developers"].append(blank("developers", developer_id=dev, name=dev,
@@ -77,7 +87,7 @@ def to_raw(sim, obs, rows, B):
             rel[d, j] = prep.study_time(day, B)
             raw["capability"].append(blank(
                 "capability", record_id="c%d_%d" % (d, j), series="primary", developer_id=dev,
-                model_id="m%d_%d" % (d, j), release_date=day.isoformat(), suite_version="1.1",
+                model_id="m%d_%d" % (d, j), release_date=day.isoformat(), suite_version="v%d" % sim["seg"][row, j],
                 horizon_minutes=repr(math.exp(obs["measured"][row, j])),
                 published_date=(day + timedelta(days=1)).isoformat()))
         for q, tag in (("S", "D"), ("K", "I")):
@@ -87,11 +97,11 @@ def to_raw(sim, obs, rows, B):
                                        check_public="pass", check_defined="pass", check_scope="pass",
                                        author_exposure="no"))
             for b in range(1, ps.YEARS + 1):
-                end = B[b]
+                start, end = prep.target_quarter(B[b])
                 v = obs["s_obs"][row, b] if q == "S" else math.exp(obs["k_obs"][row, b])
                 raw["measurements"].append(blank(
                     "measurements", record_id="%s_%d" % (sid, b), series_id=sid,
-                    period_start=prep.add_months(end, -3).isoformat(), period_end=end.isoformat(),
+                    period_start=start.isoformat(), period_end=end.isoformat(),
                     value=repr(float(v)), se_reported=repr(obs["sigma_s"]) if q == "S" else "",
                     published_date=(end + timedelta(days=30)).isoformat()))
     return raw, rel
@@ -108,11 +118,12 @@ def main():
     totals = dict(reps=0, skipped=0, h1_mismatch=0, q1_mismatch=0)
     outcomes = {}
     first_raw = None
-    for noise, devs, lam, variant, reps in SCENARIOS:
+    causes = {}
+    for noise, devs, lam, sc, reps in SCENARIOS:
         sigma_c, sigma_s = ps.NOISE[noise]
         rng = np.random.default_rng(ps.SEED + 99)
-        sim = ps.simulate(rng, reps * devs, lam, variant, groups=reps)
-        obs = ps.measure(rng, sim, sigma_c, sigma_s, variant)
+        sim = ps.simulate(rng, reps * devs, lam, sc, groups=reps)
+        obs = ps.measure(rng, sim, sigma_c, sigma_s, sc)
         for k in range(reps):
             rows = np.arange(k * devs, (k + 1) * devs)
             vals = obs["measured"][rows][sim["valid"][rows]]
@@ -126,24 +137,33 @@ def main():
             sim2 = dict(sim)
             sim2["rel"] = sim["rel"].copy()
             sim2["rel"][rows] = rel
-            ref_h1, ref_b, _ = ps.analyse_h1(sim2, obs, rows)
-            ref_q1, ref_a = ps.analyse_q1(sim2, obs, rows)
-            got_h1, got_q1 = conf.category(res["h1"]["outcome"]), conf.category(res["q1"]["outcome"])
+            h, q = ps.analyse_h1(sim2, obs, rows), ps.analyse_q1(sim2, obs, rows)
+            ref_h1, ref_b, ref_q1, ref_a = h["outcome"], h["estimate"], q["outcome"], q["estimate"]
+            got_h1, got_q1 = res["h1"]["outcome"], res["q1"]["outcome"]
+            if h["cause"]:
+                causes[h["cause"]] = causes.get(h["cause"], 0) + 1
+                want = "gate" if h["cause"] == "gate" else "not estimable"
+                if want not in res["h1"].get("reason", ""):
+                    totals["h1_mismatch"] += 1
+                    print("H1 cause mismatch", h["cause"], res["h1"].get("reason"))
             totals["reps"] += 1
             if got_h1 != ref_h1 or not same(res["h1"]["estimate"], ref_b):
                 totals["h1_mismatch"] += 1
-                print("H1 mismatch", noise, devs, lam, variant, k, got_h1, ref_h1,
+                print("H1 mismatch", noise, devs, lam, sc, k, got_h1, ref_h1,
                       res["h1"]["estimate"], ref_b)
             if got_q1 != ref_q1 or not same(res["q1"]["estimate"], ref_a):
                 totals["q1_mismatch"] += 1
-                print("Q1 mismatch", noise, devs, lam, variant, k, got_q1, ref_q1,
+                print("Q1 mismatch", noise, devs, lam, sc, k, got_q1, ref_q1,
                       res["q1"]["estimate"], ref_a)
             for q, o in (("H1", ref_h1), ("Q1", ref_q1)):
                 outcomes[(q, o)] = outcomes.get((q, o), 0) + 1
     print("replications:", totals["reps"], "| skipped (non-finite simulated values):",
           totals["skipped"], "| H1 mismatches:", totals["h1_mismatch"],
           "| Q1 mismatches:", totals["q1_mismatch"])
-    print("outcomes covered:", dict(sorted(outcomes.items())))
+    print("outcomes covered:", dict(sorted(outcomes.items())), "| H1 not-identifiable causes:", causes)
+    for need in (("H1", "supported"), ("H1", "inconclusive"), ("H1", conf.NOT_ID), ("Q1", "supported"),
+                 ("Q1", "contradicted"), ("Q1", "inconclusive")):   # Q1 gate failure: test_rules.py
+        assert outcomes.get(need), "outcome not covered: %s" % (need,)
     assert totals["h1_mismatch"] == 0 and totals["q1_mismatch"] == 0 and totals["skipped"] == 0
 
     # file-based route: CSV files, freeze, manifest check, command line
@@ -168,12 +188,24 @@ def main():
         assert same(got["q1"].get("estimate"), want["q1"]["estimate"])
         assert "sensitivity" in got and "9_revised_figures" in got["sensitivity"]
         # the manifest must catch a changed data file
-        with open(rawdir / "capability.csv", "a", encoding="utf-8") as f:
-            f.write("\n")
+        original = (rawdir / "capability.csv").read_bytes()
+        (rawdir / "capability.csv").write_bytes(original + b"\n")
         r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--data", str(tmp / "data"),
                                  "--out", str(tmp / "out2")], capture_output=True, text=True)
         assert r.returncode != 0 and "frozen manifest" in r.stderr + r.stdout
-        print("file-based route: matches; manifest check rejects changed data")
+        # ... and a changed code file (section 5.3: the manifest binds the code)
+        (rawdir / "capability.csv").write_bytes(original)
+        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--data", str(tmp / "data"),
+                                 "--out", str(tmp / "out3")], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        man = json.loads((tmp / "data" / "processed" / "MANIFEST.json").read_text(encoding="utf-8"))
+        assert "code/04-analysis/confirmatory.py" in man["files"] and "git_commit" in man["info"]
+        man["files"]["code/04-analysis/confirmatory.py"] = "0" * 64     # as if the code had changed
+        (tmp / "data" / "processed" / "MANIFEST.json").write_text(json.dumps(man), encoding="utf-8")
+        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--data", str(tmp / "data"),
+                                 "--out", str(tmp / "out4")], capture_output=True, text=True)
+        assert r.returncode != 0 and "confirmatory.py" in r.stderr + r.stdout
+        print("file-based route: matches; manifest check rejects changed data and changed code")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("PASS")

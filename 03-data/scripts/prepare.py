@@ -1,7 +1,7 @@
 """Prepare the confirmatory data set from the raw files.
 
-Implements sections 3.1-3.4, 4 (study time), 5.1 and 5.2 of the
-pre-registration (00-preregistration/hypothesis.md). The file formats are
+Implements sections 3.1-3.4, 4 (study time), 5.1, 5.2 and 5.3 (manifest) of
+the pre-registration v0.5 (00-preregistration/hypothesis.md). The file formats are
 described in 03-data/SCHEMA.md. Any difference between this script and those
 sections is an error in one of them.
 
@@ -10,7 +10,8 @@ sections is an error in one of them.
 
 Options for sensitivity analyses (used by 04-analysis/confirmatory.py, which
 calls prepare() directly): capability series (primary / secondary), vintage
-(first / latest published figure) and the source tags allowed for S, K and H.
+(first / latest published figure), the source tags allowed for S, K and H, and
+whether developers that entered the list after L are included.
 
 Requires Python 3.10+, numpy and scipy.
 """
@@ -20,6 +21,8 @@ import csv
 import hashlib
 import json
 import math
+import platform
+import subprocess
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -29,13 +32,13 @@ from scipy import stats
 YEARS = 5                      # boundaries at L + 12, 24, 36, 48, 60 months
 TAGS = ["I", "D-A", "D-B", "D"]  # highest independence first (section 5.2)
 QUANTITIES = ("S", "K", "H")
-LINK_MIN_MODELS = 5            # section 3.1
-LINK_MIN_SPAN = math.log(2)    # at least one doubling of C
-LINK_MAX_DEV = 0.15
+LINK_MIN_MODELS = 5            # section 3.1: offset linking, for generations only
 LEVEL = 0.95
-ALIGN_DAYS = 31                # "within one month of a yearly boundary"
-QUARTER_DAYS = (80, 100)       # a calendar quarter is 90-92 days
 CONSECUTIVE_MIN = 4            # validity check 5
+ROOT = Path(__file__).resolve().parents[2]
+# code and design files bound to the data freeze (section 5.3)
+CODE_FILES = ("00-preregistration/hypothesis.md", "03-data/scripts/prepare.py",
+              "04-analysis/confirmatory.py", "requirements.txt")
 
 RAW_FILES = {
     "study": "study.json",
@@ -94,6 +97,27 @@ def study_time(d, B):
         if d < B[k + 1]:
             return k + (d - B[k]).days / (B[k + 1] - B[k]).days
     return YEARS + (d - B[YEARS]).days / 365.25
+
+
+def quarter_of(d):
+    """(first day, last day) of the calendar quarter containing d."""
+    q0 = 3 * ((d.month - 1) // 3) + 1
+    start = date(d.year, q0, 1)
+    return start, add_months(start, 3) - timedelta(days=1)
+
+
+def target_quarter(b):
+    """The calendar quarter whose last day is nearest to boundary date b (ties:
+    the earlier quarter). S and K for boundary b must cover exactly this quarter;
+    H is taken at its last day (section 3.3)."""
+    cands = []
+    start, _ = quarter_of(b)
+    for k in (-1, 0, 1):
+        s = add_months(start, 3 * k)
+        e = add_months(s, 3) - timedelta(days=1)
+        cands.append((abs((e - b).days), e, s))
+    _, e, s = min(cands)
+    return s, e
 
 
 # ---------------------------------------------------------------- reading
@@ -157,28 +181,26 @@ def developer_roots(rows, log):
 # ---------------------------------------------------------------- linking
 
 def link_fit(x_old, y_new):
-    """Section 3.1 linking test: fit ln C_new = a + b ln C_old."""
+    """Section 3.1 linking, used for generations (section 4) only: consecutive
+    suite versions are linked by an offset, ln C_new = ln C_old + a, if at least
+    five models were measured on both. The slope of a least-squares fit is
+    reported as a diagnostic of the equal-scale assumption; it does not decide."""
     x, y = np.asarray(x_old, float), np.asarray(y_new, float)
     n = len(x)
     res = dict(n_overlap=n, span_doublings=(x.max() - x.min()) / math.log(2) if n else 0.0,
                a=None, b=None, b_lo=None, b_hi=None)
     if n < LINK_MIN_MODELS:
         return res, False, "fewer than %d overlap models" % LINK_MIN_MODELS
-    if x.max() - x.min() < LINK_MIN_SPAN:
-        return res, False, "overlap spans less than one doubling"
-    X = np.column_stack([np.ones(n), x])
-    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
-    resid = y - X @ coef
-    s2 = resid @ resid / (n - 2)
-    se_b = math.sqrt(s2 * np.linalg.inv(X.T @ X)[1, 1])
-    tq = stats.t.ppf(0.5 + LEVEL / 2, n - 2)
-    a, b = float(coef[0]), float(coef[1])
-    res.update(a=a, b=b, b_lo=b - tq * se_b, b_hi=b + tq * se_b)
-    if not (res["b_lo"] <= 1 <= res["b_hi"]):
-        return res, False, "95% interval for b excludes 1"
-    if abs(b - 1) > LINK_MAX_DEV:
-        return res, False, "|b - 1| > %.2f" % LINK_MAX_DEV
-    return res, True, "linked"
+    res["a"] = float(np.mean(y - x))
+    if n >= 3 and x.max() > x.min():
+        X = np.column_stack([np.ones(n), x])
+        coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+        resid = y - X @ coef
+        s2 = resid @ resid / (n - 2)
+        se_b = math.sqrt(s2 * np.linalg.inv(X.T @ X)[1, 1])
+        tq = stats.t.ppf(0.5 + LEVEL / 2, n - 2)
+        res.update(b=float(coef[1]), b_lo=float(coef[1] - tq * se_b), b_hi=float(coef[1] + tq * se_b))
+    return res, True, "linked by offset"
 
 
 # ---------------------------------------------------------------- capability
@@ -253,7 +275,9 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
                             first_published=parse_date(rs[0]["published_date"]),
                             record_id=chosen["record_id"])
 
-    # suite versions, ordered; consecutive versions linked or split (section 3.1)
+    # suite versions, ordered. Every version is its own segment for H1 and Q1
+    # (intercept per version, section 3.1); consecutive versions are linked by an
+    # offset into chains for the generation counts only (section 4).
     versions = sorted({k[2] for k in figures})
     order = {r["suite_version"]: int(r["order"]) for r in raw["suite_versions"]
              if r["series"] == series}
@@ -262,49 +286,47 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         if unknown:
             raise SchemaError("suite_versions.csv: no order for %s %s" % (series, unknown))
         versions.sort(key=lambda v: order[v])
-    linking, maps, seg_of = [], {}, {}
-    seg = versions[0] if versions else None
+    linking, offsets, chain_of = [], {}, {}
+    chain = versions[0] if versions else None
     for i, v in enumerate(versions):
         if i == 0:
-            seg_of[v] = seg
+            chain_of[v] = chain
             continue
         old = versions[i - 1]
         if series == "secondary" and not raw["study"].get("secondary_points_per_doubling"):
-            linking.append(dict(series=series, old=old, new=v, decision="segment",
+            linking.append(dict(series=series, old=old, new=v, decision="separate chain",
                                 reason="ECI conversion not calibrated: versions not linked"))
-            seg = v
-            seg_of[v] = seg
+            chain = v
+            chain_of[v] = chain
             continue
         by_model_old = {(k[0], k[1]): f["ln_c"] for k, f in figures.items() if k[2] == old}
         pairs = [(by_model_old[(k[0], k[1])], f["ln_c"]) for k, f in figures.items()
                  if k[2] == v and (k[0], k[1]) in by_model_old]
         res, ok, why = link_fit([p[0] for p in pairs], [p[1] for p in pairs])
-        linking.append(dict(series=series, old=old, new=v, decision="link" if ok else "segment",
+        linking.append(dict(series=series, old=old, new=v, decision="link" if ok else "separate chain",
                             reason=why, **res))
         if ok:
-            maps[old] = (res["a"], res["b"])
+            offsets[old] = res["a"]
         else:
-            seg = v
-        seg_of[v] = seg
+            chain = v
+        chain_of[v] = chain
 
-    def to_segment_scale(ln_c, v):
-        """Convert a value on version v to the newest version of v's segment."""
+    def to_chain_scale(ln_c, v):
+        """Convert a value on version v to the newest version of v's chain (offsets)."""
         i = versions.index(v)
-        while i + 1 < len(versions) and seg_of[versions[i + 1]] == seg_of[v]:
-            a, b = maps[versions[i]]
-            ln_c = a + b * ln_c
+        while i + 1 < len(versions) and chain_of[versions[i + 1]] == chain_of[v]:
+            ln_c = ln_c + offsets[versions[i]]
             i += 1
         return ln_c
 
-    # one value per (developer, model, segment): the newest version's figure
+    # one observation per (developer, model): its figure on the newest version
     per_model = {}
     for (dev, model, v), f in figures.items():
-        key = (dev, model, seg_of[v])
         rank = versions.index(v)
-        if key not in per_model or rank > per_model[key][0]:
-            per_model[key] = (rank, v, f)
+        if (dev, model) not in per_model or rank > per_model[(dev, model)][0]:
+            per_model[(dev, model)] = (rank, v, f)
     obs = []
-    for (dev, model, sg), (rank, v, f) in per_model.items():
+    for (dev, model), (rank, v, f) in per_model.items():
         reasons = []
         if not f["release"] > lock:
             reasons.append(("5.1.1", "released on or before L"))
@@ -317,24 +339,33 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
             log.append(dict(file="capability.csv", record_id=f["record_id"],
                             decision="not an observation", rule=rule,
                             reason=why + " (still counts for the frontier rule)"))
-        obs.append(dict(series=series, developer_id=dev, segment=sg, unit_id="%s|%s" % (dev, sg),
-                        model_id=model, release_date=f["release"].isoformat(),
-                        t=study_time(f["release"], B), ln_c=to_segment_scale(f["ln_c"], v),
-                        suite_version=v, eligible=int(not reasons), record_id=f["record_id"]))
+        ch = chain_of[v]
+        obs.append(dict(series=series, developer_id=dev, suite_version=v, chain=ch,
+                        unit_id="%s|%s" % (dev, ch), model_id=model,
+                        release_date=f["release"].isoformat(), t=study_time(f["release"], B),
+                        ln_c=f["ln_c"], ln_c_chain=to_chain_scale(f["ln_c"], v),
+                        eligible=int(not reasons), record_id=f["record_id"]))
 
-    # frontier rule: highest measured C of the developer so far, within the segment
-    obs.sort(key=lambda o: (o["unit_id"], o["release_date"], o["model_id"]))
-    best = {}
+    # frontier rule (section 3.1), within the observation's suite version: at least
+    # as high as every figure on that version of the developer's models released
+    # earlier, and as every other same-day release (so the order of same-day
+    # releases does not matter). Figures that are not observations count too.
+    on_version = {}
+    for (dev, model, v), f in figures.items():
+        on_version.setdefault((dev, v), []).append((f["release"], f["ln_c"], model))
     for o in obs:
-        prev = best.get(o["unit_id"], -math.inf)
-        o["frontier"] = int(o["ln_c"] >= prev)
-        best[o["unit_id"]] = max(prev, o["ln_c"])
+        rel = date.fromisoformat(o["release_date"])
+        others = [y for r, y, m in on_version[(o["developer_id"], o["suite_version"])]
+                  if r <= rel and m != o["model_id"]]
+        o["frontier"] = int(all(o["ln_c"] >= y for y in others))
+    obs.sort(key=lambda o: (o["developer_id"], o["release_date"], o["model_id"]))
     return obs, linking
 
 
 # ---------------------------------------------------------------- S, K, H
 
 def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
+    QUARTERS = {j: target_quarter(B[j]) for j in range(1, YEARS + 1)}
     check_unique(raw["series"], "series_id", "series.csv")
     check_unique(raw["measurements"], "record_id", "measurements.csv")
     series = {}
@@ -389,13 +420,13 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
             rid = m["record_id"]
             end, start = parse_date(m["period_end"]), parse_date(m["period_start"])
             first_pub = parse_date(ms[0]["published_date"])
-            k = min(range(1, YEARS + 1), key=lambda j: abs((end - B[j]).days))
+            k = next((j for j in range(1, YEARS + 1) if QUARTERS[j][1] == end), None)
             why = None
-            if abs((end - B[k]).days) > ALIGN_DAYS:
-                why = ("3.4", "validity check 'aligned': period does not end within a month of a boundary")
-            elif q in ("S", "K") and (start is None or not
-                                      QUARTER_DAYS[0] <= (end - start).days <= QUARTER_DAYS[1]):
-                why = ("3.4", "validity check 'aligned': period is not a calendar quarter")
+            if k is None:
+                why = ("3.4", "validity check 'aligned': period does not end on the last day of a "
+                              "boundary's target quarter")
+            elif q in ("S", "K") and start != QUARTERS[k][0]:
+                why = ("3.4", "validity check 'aligned': period is not the target calendar quarter")
             elif q in ("S", "K") and not start > lock:
                 why = ("5.1.1", "measured period begins on or before L")
             elif q == "H" and not end > lock:
@@ -444,10 +475,10 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
             continue
 
         def rank(c):
-            ses = [v["se"] for v in c["values"].values()]
+            # v0.5: highest tag, then earliest first publication (no preference for a
+            # smaller reported standard error, which would reward understatement)
             first = min(v["first_published"] for v in c["values"].values())
-            return (TAGS.index(c["tag"]), float(np.mean(ses)) if q == "S" else 0.0,
-                    first, c["series_id"])
+            return (TAGS.index(c["tag"]), first, c["series_id"])
         allowed.sort(key=rank)
         chosen[(dev, q)] = allowed[0]
         for c in allowed[1:]:
@@ -507,23 +538,34 @@ def measurement_value(m, q):
 
 # ---------------------------------------------------------------- driver
 
-def prepare(data_dir, series="primary", vintage="first", tags_allowed=tuple(TAGS), raw=None):
+def prepare(data_dir, series="primary", vintage="first", tags_allowed=tuple(TAGS), raw=None,
+            include_entrants=False):
     """Build the analysis data set. Returns a dict; writes nothing."""
     raw = raw if raw is not None else load_raw(data_dir)
     lock = parse_date(raw["study"]["lock_date"])
     B = boundary_dates(lock)
     log = []
     roots = developer_roots(raw["developers"], log)
+    # section 5.2: the primary population is the cohort listed at L; organisations
+    # that entered the top ten after L are added only in sensitivity analysis 11
+    basis = {r["developer_id"]: r["inclusion_basis"] for r in raw["developers"]}
+    if not include_entrants:
+        for d in sorted(roots):
+            if basis.get(roots[d]) == "top10_after_L":
+                log.append(dict(file="developers.csv", record_id=d, decision="exclude",
+                                rule="5.2", reason="entered after L (sensitivity analysis 11 only)"))
+        roots = {d: r for d, r in roots.items() if basis.get(r) != "top10_after_L"}
     cap, linking = prepare_capability(raw, lock, B, roots, series, vintage, log)
     bnd = prepare_measurements(raw, lock, B, roots, vintage, set(tags_allowed), log)
     return dict(lock_date=lock.isoformat(), boundaries_dates=[b.isoformat() for b in B],
                 options=dict(series=series, vintage=vintage, tags_allowed=list(tags_allowed),
+                             include_entrants=include_entrants,
                              secondary_calibrated=bool(raw["study"].get("secondary_points_per_doubling"))),
                 capability=cap, boundaries=bnd, linking=linking, log=log)
 
 
-CAP_COLS = ["series", "unit_id", "developer_id", "segment", "model_id", "release_date", "t",
-            "ln_c", "suite_version", "frontier", "eligible", "record_id"]
+CAP_COLS = ["series", "developer_id", "suite_version", "chain", "unit_id", "model_id", "release_date",
+            "t", "ln_c", "ln_c_chain", "frontier", "eligible", "record_id"]
 BND_COLS = ["developer_id", "boundary", "s", "se_s", "ln_k", "ln_h", "s_series", "s_tag",
             "k_series", "h_series"]
 LINK_COLS = ["series", "old", "new", "n_overlap", "span_doublings", "a", "b", "b_lo", "b_hi",
@@ -571,24 +613,49 @@ def manifest_files(data_dir):
     return files
 
 
-def write_manifest(data_dir):
+def hash_text_lf(path):
+    """SHA-256 of a text file with line endings normalised to LF, so that a
+    Windows checkout (CRLF) and a Unix checkout give the same hash."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def current_hashes(data_dir):
     d = Path(data_dir)
-    man = {str(p.relative_to(d)).replace("\\", "/"): sha256(p) for p in manifest_files(d)}
+    files = {str(p.relative_to(d)).replace("\\", "/"): sha256(p) for p in manifest_files(d)}
+    files.update({"code/" + c: hash_text_lf(ROOT / c) for c in CODE_FILES})
+    return files
+
+
+def write_manifest(data_dir):
+    """Section 5.3: hashes of the raw and processed data AND of the pre-registration,
+    preparation and analysis code and the dependency list, so that a change to
+    any of them after the freeze is detected. The git commit and the software
+    versions are recorded for information."""
+    d = Path(data_dir)
+    try:
+        commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True,
+                                text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit = "unknown"
+    import scipy
+    info = dict(git_commit=commit, python=platform.python_version(), numpy=np.__version__,
+                scipy=scipy.__version__)
+    man = dict(files=current_hashes(d), info=info)
     write_text(d / "processed" / "MANIFEST.json", json.dumps(man, indent=2) + "\n")
-    return man
+    return man["files"]
 
 
 def check_manifest(data_dir):
-    """Raise if any raw or processed file differs from the frozen manifest."""
+    """Raise if any data, code or design file differs from the frozen manifest."""
     d = Path(data_dir)
     path = d / "processed" / "MANIFEST.json"
     if not path.exists():
         raise SystemExit("No MANIFEST.json: the data has not been frozen (section 5.3).")
-    man = json.loads(path.read_text(encoding="utf-8"))
-    now = {str(p.relative_to(d)).replace("\\", "/"): sha256(p) for p in manifest_files(d)}
+    man = json.loads(path.read_text(encoding="utf-8"))["files"]
+    now = current_hashes(d)
     if now != man:
-        changed = sorted(set(now.items()) ^ set(man.items()))
-        raise SystemExit("Data differs from the frozen manifest: %s" % [c[0] for c in changed])
+        changed = sorted({c[0] for c in set(now.items()) ^ set(man.items())})
+        raise SystemExit("Data or code differs from the frozen manifest: %s" % changed)
     return man
 
 

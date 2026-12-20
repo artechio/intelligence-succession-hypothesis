@@ -1,6 +1,7 @@
-"""Unit tests for the data rules (pre-registration sections 3.1, 3.4, 4, 5.1, 5.2)
-and for parts of the analysis the simulation does not exercise (segments, the
-Q1 gate, sensitivity analyses, generations).
+"""Unit tests for the data rules (pre-registration v0.5 sections 3.1, 3.4, 4,
+5.1, 5.2) and for parts of the analysis the simulation does not exercise
+(same-day releases, exact boundary dates, rank deficiency, the Q1 gate,
+entrants, sensitivity analyses, generations), several with hand-computed values.
 
     python 04-analysis/tests/test_rules.py
 """
@@ -38,7 +39,7 @@ def base_raw(devs=("A", "B")):
     return raw
 
 
-def add_series(raw, sid, q, dev, tag="D", values=None, se=0.01, boundaries=range(1, 6), **kw):
+def add_series(raw, sid, q, dev, tag="D", values=None, se=0.01, boundaries=range(1, 6), pub_days=20, **kw):
     info = dict(series_id=sid, quantity=q, developer_id=dev, source_tag=tag,
                 sampling_design="design" if q == "S" else "", check_public="pass",
                 check_defined="pass", check_scope="pass", author_exposure="no")
@@ -46,10 +47,12 @@ def add_series(raw, sid, q, dev, tag="D", values=None, se=0.01, boundaries=range
     raw["series"].append(row("series", **info))
     for b in boundaries:
         v = values[b] if values else (0.2 + 0.1 * b if q == "S" else 10.0 ** b)
+        start, end = prep.target_quarter(B[b])
         raw["measurements"].append(row(
             "measurements", record_id="%s_%d" % (sid, b), series_id=sid,
-            period_start=prep.add_months(B[b], -3).isoformat(), period_end=B[b].isoformat(),
-            value=v, se_reported=se if q == "S" else "", published_date=(B[b] + timedelta(days=20)).isoformat()))
+            period_start=start.isoformat(), period_end=end.isoformat(),
+            value=v, se_reported=se if q == "S" else "",
+            published_date=(end + timedelta(days=pub_days)).isoformat()))
 
 
 def add_model(raw, dev, mid, day, minutes, version="1", series="primary", published=None, **kw):
@@ -70,6 +73,12 @@ def logged(prepared, rid, rule):
 
 def test_calendar():
     assert B[1] == date(2029, 2, 28) and B[4] == date(2032, 2, 29)
+    # target quarter: the calendar quarter whose last day is nearest the boundary;
+    # 15 August is 46 days after 30 June and 46 before 30 September: the earlier wins
+    assert prep.target_quarter(date(2029, 2, 28)) == (date(2029, 1, 1), date(2029, 3, 31))
+    assert prep.target_quarter(date(2029, 8, 15)) == (date(2029, 4, 1), date(2029, 6, 30))
+    assert prep.target_quarter(date(2029, 8, 16)) == (date(2029, 7, 1), date(2029, 9, 30))
+    assert prep.target_quarter(date(2029, 12, 31)) == (date(2029, 10, 1), date(2029, 12, 31))
     assert prep.study_time(B[3], B) == 3.0
     assert 2 < prep.study_time(B[2] + timedelta(days=100), B) < 3
     assert prep.study_time(LOCK - timedelta(days=365), B) < 0
@@ -95,8 +104,9 @@ def test_series_rules():
     raw["developers"][2]["parent_id"] = "B"
     add_series(raw, "S_A_dev", "S", "A", tag="D", se=0.005)
     add_series(raw, "S_A_ind", "S", "A", tag="I", se=0.02)           # higher tag wins over smaller SE
-    add_series(raw, "S_B_1", "S", "Bsub", tag="D", se=0.02)          # subsidiary counted with B
-    add_series(raw, "S_B_2", "S", "B", tag="D", se=0.01)             # same tag: smaller SE wins
+    add_series(raw, "S_B_1", "S", "Bsub", tag="D", se=0.005, pub_days=40)   # subsidiary counted with B
+    add_series(raw, "S_B_2", "S", "B", tag="D", se=0.02, pub_days=20)  # same tag: earlier publication
+                                                                      # wins, not the smaller SE (v0.5)
     add_series(raw, "K_A_short", "K", "A", tag="I", boundaries=(1, 2, 4, 5))   # not consistent
     add_series(raw, "K_A_exposed", "K", "A", tag="I", author_exposure="yes")
     add_series(raw, "K_B", "K", "B", tag="I")
@@ -138,6 +148,15 @@ def test_measurement_cutoffs_and_vintage():
     raw3["measurements"][0]["period_start"] = (LOCK - timedelta(days=1)).isoformat()
     raw3["measurements"][0]["period_end"] = (LOCK + timedelta(days=89)).isoformat()
     assert logged(prep.prepare(None, raw=raw3), "S_A_1", "3.4")
+    # the quarter before the target quarter, and a 3-month period that is not a
+    # calendar quarter, are both rejected (exact calendar quarter, v0.5)
+    raw4 = base_raw()
+    add_series(raw4, "S_A", "S", "A")
+    ms = raw4["measurements"]
+    ms[0]["period_start"], ms[0]["period_end"] = "2028-10-01", "2028-12-31"
+    ms[1]["period_start"], ms[1]["period_end"] = "2030-01-15", "2030-04-14"
+    p4 = prep.prepare(None, raw=raw4)
+    assert logged(p4, "S_A_1", "3.4") and logged(p4, "S_A_2", "3.4")
 
 
 def test_capability_cutoffs_and_frontier():
@@ -164,6 +183,24 @@ def test_capability_cutoffs_and_frontier():
     p2 = prep.prepare(None, raw=raw2, vintage="latest")
     o = p2["capability"][0]
     assert abs(o["ln_c"] - math.log(200)) < 1e-12 and o["eligible"] == 0   # first published before L
+    # same-day releases: compared with the record before that day and with each
+    # other; only the highest (and ties) are frontier, whatever the file order
+    for order in (1, -1):
+        raw3 = base_raw()
+        d0, d1 = LOCK + timedelta(days=30), LOCK + timedelta(days=90)
+        rows = [("a", d0, 100), ("hi", d1, 150), ("lo", d1, 140), ("tie", d1, 150)]
+        for mid, day, m in rows[::order]:
+            add_model(raw3, "A", mid, day, m)
+        fr = {o["model_id"]: o["frontier"] for o in prep.prepare(None, raw=raw3)["capability"]}
+        assert fr == dict(a=1, hi=1, lo=0, tie=1), fr
+    # exact boundary dates: a model released on L is not an observation; one
+    # released on boundary 2 belongs to window 2 (w <= t < w + 1); one released
+    # on boundary 5 is the last day of the study and is used by Q1 (t <= 5)
+    raw4 = base_raw()
+    for mid, day in (("onL", LOCK), ("onB2", B[2]), ("onB5", B[5])):
+        add_model(raw4, "A", mid, day, 100 + len(mid))
+    get = {o["model_id"]: o for o in prep.prepare(None, raw=raw4)["capability"]}
+    assert get["onL"]["eligible"] == 0 and get["onB2"]["t"] == 2.0 and get["onB5"]["t"] == 5.0
 
 
 def test_linking_and_segments():
@@ -172,7 +209,7 @@ def test_linking_and_segments():
     raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i)
                              for i, v in enumerate(("1", "2", "3"))]
     day = LOCK + timedelta(days=10)
-    for i in range(6):                                   # v1 -> v2: 6 models over ~2.6 doublings, b = 1
+    for i in range(6):                                   # v1 -> v2: 6 overlap models, offset ln 2
         m = 20 * 1.4 ** i
         add_model(raw, "A", "o%d" % i, day + timedelta(days=i), m, version="1")
         add_model(raw, "A", "o%d" % i, day + timedelta(days=i), 2 * m * math.exp(rng.normal(0, 0.01)), version="2")
@@ -181,16 +218,52 @@ def test_linking_and_segments():
         add_model(raw, "B", "p%d" % i, day + timedelta(days=i), 60 * 2 ** i, version="3")
     p = prep.prepare(None, raw=raw)
     l12, l23 = p["linking"]
-    assert l12["decision"] == "link" and abs(l12["b"] - 1) < 0.05
-    assert l23["decision"] == "segment" and "fewer than 5" in l23["reason"]
+    assert l12["decision"] == "link" and abs(l12["a"] - math.log(2)) < 0.02
+    assert l23["decision"] == "separate chain" and "fewer than 5" in l23["reason"]
+    # one observation per model, on the newest version it was measured on
     a_models = [o for o in p["capability"] if o["developer_id"] == "A"]
-    assert {o["segment"] for o in a_models} == {"1"} and all(o["suite_version"] == "2" for o in a_models)
-    b_units = {o["unit_id"] for o in p["capability"] if o["developer_id"] == "B"}
-    assert b_units == {"B|1", "B|3"}                     # the same models in two segments
-    # a slope far from 1 is not linked
-    x = np.log([10, 20, 40, 80, 160, 320])
-    res, ok, why = prep.link_fit(x, 1.5 * x)
-    assert not ok and "excludes 1" in why
+    assert len(a_models) == 6 and all(o["suite_version"] == "2" for o in a_models)
+    assert {o["unit_id"] for o in a_models} == {"A|1"}
+    b_models = [o for o in p["capability"] if o["developer_id"] == "B"]
+    assert len(b_models) == 4 and {o["unit_id"] for o in b_models} == {"B|3"}
+    # the frontier restarts on each version: a lower figure on a new version is frontier
+    raw2 = base_raw()
+    add_model(raw2, "A", "old", LOCK + timedelta(days=10), 500, version="1")
+    add_model(raw2, "A", "new", LOCK + timedelta(days=50), 100, version="2")
+    raw2["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i)
+                              for i, v in enumerate(("1", "2"))]
+    assert all(o["frontier"] for o in prep.prepare(None, raw=raw2)["capability"])
+
+
+def test_segment_intercepts_by_hand():
+    # window slope with an intercept per suite version: two pairs, each rising
+    # 0.4 over 0.2 years, the second shifted up by 3.6 by a new version: slope 2
+    pts = [(1.1, 1.0, "1"), (1.3, 1.4, "1"), (1.5, 5.0, "2"), (1.7, 5.4, "2")]
+    assert abs(conf.seg_slope(pts) - 2.0) < 1e-12
+    assert conf.seg_slope(pts[:3]) is None                      # 3 models, 2 versions: no residual df
+    assert abs(conf.seg_slope(pts[:3] + [(1.2, 1.2, "1")]) - 2.0) < 1e-12
+    # Q1 fit: exact quadratic ln C = 1 + 0.5 tau + 0.1 tau^2, with a jump of 7 at a
+    # version change, gives 2c/b = 0.4 exactly
+    taus = np.linspace(-2.4, 2.4, 9)
+    pts = [(t + 2.5, 1 + 0.5 * t + 0.1 * t * t + (7 if t > 0 else 0), "2" if t > 0 else "1") for t in taus]
+    a, b = conf.q1_fit(pts)
+    assert abs(a - 0.4) < 1e-9 and abs(b - 0.5) < 1e-9
+    assert conf.q1_fit(pts[:5]) == (None, None)                 # fewer than 6 models
+    neg = [(t, -y, v) for t, y, v in pts]
+    assert conf.q1_fit(neg)[0] is None and conf.q1_fit(neg)[1] < 0   # slope not positive
+
+
+def test_rank_deficiency():
+    # dZ the same for every developer within a window: collinear with the window
+    # fixed effects, so H1 is not identifiable (rank), not "inconclusive"
+    recs = []
+    for d in ("A", "B", "C"):
+        for w in (1, 2, 3, 4):
+            recs.append(dict(unit=d, dev=d, w=w, r=1.0 + 0.1 * w + (0.05 if d == "B" else 0),
+                             dz=0.3 * w, dk=1.0 + 0.2 * ((w * 7 + ord(d)) % 5), b0=w, b1=w + 1,
+                             v0=1e-4, v1=1e-4))
+    out = conf.h1_estimate(recs, ["A", "B", "C"])
+    assert out["outcome"] == conf.NOT_ID and "rank" in out["reason"]
 
 
 def test_analysis_gates_and_sensitivity():
@@ -249,14 +322,23 @@ def test_analysis_gates_and_sensitivity():
     # 9: no revisions in the data, so the same result
     assert s["9_revised_figures"]["h1"]["estimate"] == h1["estimate"]
     gens = res["generations"]["A|1"]
-    assert gens["counted_from"] == "first frontier model after L" and len(gens["crossings"]) >= 8
+    assert gens["counted_from"] == "first observation after L" and len(gens["crossings"]) >= 8
     assert conf.report(res, "test").startswith("# Confirmatory results")
-    # gates count developers: one developer, or one developer split into two segments, fails
-    one = [o for o in cap if o["developer_id"] == "A"]
-    split = one + [dict(o, unit_id="A|2", segment="2") for o in one]
-    for data in (one, split):
+    # 10: one suite version here, so developer-version units equal developers
+    assert s["10_versions_as_units"]["h1"]["estimate"] == h1["estimate"]
+    assert s["11_with_entrants"]["h1"]["estimate"] == h1["estimate"]
+    # gates count developers: two developers fail, even when each version is a unit
+    two = [o for o in cap if o["developer_id"] in ("A", "B")]
+    split = two + [dict(o, suite_version="2") for o in two if o["t"] > 2.5]
+    for data in (two, split):
         assert conf.run_q1(data)["outcome"] == conf.NOT_ID
+        assert conf.run_q1(data, by_version=True)["outcome"] == conf.NOT_ID
         assert conf.run_h1(data, bnd)[0]["outcome"] == conf.NOT_ID
+    # Q1 gate: three developers, one with only five frontier models after L
+    short = [o for o in cap if o["developer_id"] in ("A", "B")] + \
+        [o for o in cap if o["developer_id"] == "C"][:5]
+    q = conf.run_q1(short)
+    assert q["outcome"] == conf.NOT_ID and "gate" in q["reason"] and not q["units"]["C"]["qualifies"]
 
 
 def test_schema_errors():
@@ -274,10 +356,24 @@ def test_schema_errors():
 
 
 def test_decide():
-    assert conf.decide(0.8, 0.6, 1.0, 0.5) == "supported"
-    assert conf.decide(0.2, 0.0, 0.45, 0.5, contra=0.4) == "inconclusive"
-    assert conf.decide(0.2, 0.1, 0.35, 0.5, contra=0.4) == "contradicted"
-    assert conf.decide(0.5, 0.1, 0.9, 0.5) == "inconclusive: positive, size unresolved"
+    # H1 (v0.5): supported or inconclusive only; an interval wholly below 0.5 is inconclusive
+    assert conf.decide_h1(0.51) == "supported"
+    assert conf.decide_h1(0.5) == "inconclusive" and conf.decide_h1(-0.3) == "inconclusive"
+    assert conf.decide_q1(0.11, 0.3) == "supported"
+    assert conf.decide_q1(-0.2, 0.1) == "contradicted"
+    assert conf.decide_q1(0.05, 0.2) == "inconclusive"
+
+
+def test_entrants():
+    raw = base_raw(("A", "E"))
+    raw["developers"][0]["inclusion_basis"] = "measured_12m_before_L"
+    raw["developers"][1]["inclusion_basis"] = "top10_after_L"
+    for dev in ("A", "E"):
+        add_model(raw, dev, "m", LOCK + timedelta(days=30), 100)
+    p = prep.prepare(None, raw=raw)
+    assert {o["developer_id"] for o in p["capability"]} == {"A"} and logged(p, "E", "5.2")
+    p2 = prep.prepare(None, raw=raw, include_entrants=True)
+    assert {o["developer_id"] for o in p2["capability"]} == {"A", "E"}
 
 
 
@@ -303,7 +399,7 @@ def test_uncalibrated_eci_versions_not_linked():
             add_model(raw, "A", "e%d" % i, LOCK + timedelta(days=10 + i), "", version=v,
                       series="secondary", index_value=120 + 5 * i + shift)
     p = prep.prepare(None, raw=raw, series="secondary")
-    assert p["linking"][0]["decision"] == "segment" and "not calibrated" in p["linking"][0]["reason"]
+    assert p["linking"][0]["decision"] == "separate chain" and "not calibrated" in p["linking"][0]["reason"]
     raw["study"]["secondary_points_per_doubling"] = 5.0
     assert prep.prepare(None, raw=raw, series="secondary")["linking"][0]["decision"] == "link"
 
