@@ -275,7 +275,8 @@ Please:
 3. Check that 02-model/power_simulation.py implements section 6 of
    00-preregistration/hypothesis.md exactly. If you can run Python, run it
    (or the parts you can) and compare with the results file
-   (02-model/power_results_v0.6.md for v0.6).
+   (02-model/power_results_v0.7.md for v0.7; each earlier version has
+   its own results file).
 3a. Check the lock procedure in the git history: whether each lock grid
    (02-model/LOCK_GRID*.md) was committed before the code it tests was
    frozen and run, whether later changes to it only add text, and whether
