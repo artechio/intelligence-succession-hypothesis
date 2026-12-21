@@ -815,6 +815,14 @@ SC = {
     "selective attribution ×0.05 + developer shocks 0.2": {"selective": 0.05, "idio": 0.2},
     "selective attribution ×0.25 + industry shocks + developer shocks 0.2":
         {"selective": 0.25, "variant": "industry shocks", "idio": 0.2},
+    # v0.8 held-out scenarios, written by GPT-6.2 from 02-model/HELDOUT_BRIEF_v0.8.md
+    # (answer verbatim in 02-model/HELDOUT_ROWS_v0.8.md); options exactly as proposed
+    "HO-1": {"rho_zk": 0.8, "rho_zk_year": 0.85, "k_sigma": 0.7, "idio": 0.1},
+    "HO-2": {"variant": "industry shocks", "idio": 0.15, "rho_zk_year": 0.6, "s_ar": 0.7},
+    "HO-3": {"release_timing": 1.5, "s_missing_slow": 0.45, "s_missing": 0.05, "idio": 0.3},
+    "HO-4": {"release_timing": 1.5, "designation_low": 0.35, "idio": 0.25},
+    "HO-5": {"turnover": "scale", "gap": (1.0, 1.6), "scale": (0.5, 1.7), "idio": 0.1},
+    "HO-6": {"variant": "industry shocks", "idio": 0.1, "release_timing": 1.0},
 }
 
 LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses seed + i
@@ -894,7 +902,13 @@ LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses 
     ("H1-R1", "H1", "selective attribution ×0.02 + developer shocks 0.2", "very precise", 20),
     ("H1-R2", "H1", "selective attribution ×0.05 + developer shocks 0.2", "very precise", 20),
     ("H1-R3", "H1", "selective attribution ×0.25 + industry shocks + developer shocks 0.2", "very precise", 20),
-    # v0.8 held-out rows (written by the critic) are added here before the grid is committed
+    # v0.8 held-out rows, written by the critic (GPT-6.2)
+    ("HO-1", "H1", "HO-1", "precise", 18),
+    ("HO-2", "H1", "HO-2", "precise S", 20),
+    ("HO-3", "H1", "HO-3", "very precise", 20),
+    ("HO-4", "Q1", "HO-4", "today", 18),
+    ("HO-5", "Q1", "HO-5", "precise", 20),
+    ("HO-6", "Q1", "HO-6", "precise", 20),
 ]
 
 # v0.8 (observer's decision, 2026-12-21): rows with selective attribution are outside
