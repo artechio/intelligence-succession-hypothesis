@@ -1,6 +1,6 @@
 # Mathematical model
 
-**Status:** 🟡 Draft v0.7; the critic re-review requests major changes. The v0.7 lock condition is not met: 50 of 53 rows pass (section 5).
+**Status:** 🟡 Draft v0.8. The v0.8 lock condition is met: all 73 tested rows pass (section 5). v0.8 has not yet been reviewed by the critic.
 **Critic reviews:**
 - v0.3: [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md).
 - v0.4: [GPT-6.2 re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md) ("request major changes"); [Claude Fable 5.2 internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md) (same vendor, supplementary); [response to both](../05-critique/methodology-v0.4-2026-12-20-response.md).
@@ -183,19 +183,20 @@ The available H series is staff headcount, not human labour in the hours S is me
 
 ## 5. Power simulation
 
-Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results_v0.7.md`](power_results_v0.7.md) (v0.7; console log [`lock_v07_run.log`](lock_v07_run.log)); [`power_results_v0.6.md`](power_results_v0.6.md) (v0.6) and [`power_results.md`](power_results.md) (v0.5), kept unchanged. Lock grids: [`LOCK_GRID_v0.7.md`](LOCK_GRID_v0.7.md), [`LOCK_GRID_v0.6.md`](LOCK_GRID_v0.6.md), [`LOCK_GRID.md`](LOCK_GRID.md) (v0.5). Development diagnostics: [`dev_v07/`](dev_v07/) (v0.7), [`dev/`](dev/) (v0.6). Fixed seeds; reproducible.
+Script: [`power_simulation.py`](power_simulation.py). Results: [`power_results_v0.8.md`](power_results_v0.8.md) (v0.8; console log [`lock_v08_run.log`](lock_v08_run.log)); [`power_results_v0.7.md`](power_results_v0.7.md) (v0.7; console log [`lock_v07_run.log`](lock_v07_run.log)); [`power_results_v0.6.md`](power_results_v0.6.md) (v0.6) and [`power_results.md`](power_results.md) (v0.5), kept unchanged. Lock grids: [`LOCK_GRID_v0.8.md`](LOCK_GRID_v0.8.md), [`LOCK_GRID_v0.7.md`](LOCK_GRID_v0.7.md), [`LOCK_GRID_v0.6.md`](LOCK_GRID_v0.6.md), [`LOCK_GRID.md`](LOCK_GRID.md) (v0.5). Development diagnostics: [`dev_v08/`](dev_v08/) (v0.8), [`dev_v07/`](dev_v07/) (v0.7), [`dev/`](dev/) (v0.6). Fixed seeds; reproducible.
 
 ### What it does
 
 It generates data from equation (1), with full dynamics, and then runs the **primary H1 and Q1 calculations** of the pre-registration (section 6):
-- frontier models designated without their figure (v0.7; every simulated release is one);
+- frontier models designated without their figure (every simulated release is one unless a v0.8 designation option drops some);
+- v0.8 options: missing S figures (at random or after slow years), persistent S error, release timing that follows growth, missed and figure-dependent designations; and Q1's rule dropping short-lived suite versions;
 - window slopes with an intercept per suite version;
 - Q1 fits with an intercept and a scale per suite version (v0.6);
 - the S cap, the gates, the fixed-effects regression with the wider of the classical and the developer-clustered interval (v0.6), and the decision rules.
 
 It computes the true β for each scenario from a noise-free population of 20,000 developers. For Q1 it judges each replication against the within-version g that replication's qualifying developers actually realised, computed from their true ln C at the release dates of the frontier models used (v0.7). It also reports misses of the v0.6 target (their true paths every four weeks) and of their whole-period g.
 
-**It does not simulate:** quarter averages, missing periods, source selection, persistent errors in S, entrants, plateaus or the sensitivity analyses.
+**It does not simulate:** quarter averages, source selection, entrants, plateaus, the attribution-method and designation-date rules (which act on the files) or the sensitivity analyses. Missing S figures and persistent errors in S are simulated since v0.8.
 
 **Main scenario (judgements, not calibrations):**
 - doubling time 5 months at lock;
@@ -227,7 +228,19 @@ It computes the true β for each scenario from a noise-free population of 20,000
 
 **β also depends on how adoption unfolds.** With the v0.3 smooth paths, β at λ = 0.3 is 1.17, not 0.17. So the H1 threshold β = 0.5 corresponds to different values of λ under different adoption paths. **H1 is a claim about an association in the data, not about λ.** In the main scenario the threshold corresponds to λ ≈ 0.70, more than twice the median (0.3) of Davidson & Houlden's range for the corresponding exponent (the mapping is the author's interpretation).
 
+### Lock grid (v0.8): met
+
+The grid ([`LOCK_GRID_v0.8.md`](LOCK_GRID_v0.8.md)) was committed alone (`3ee3e38`), after six held-out rows written by GPT-6.2 from a results-free brief ([`HELDOUT_ROWS_v0.8.md`](HELDOUT_ROWS_v0.8.md)) and before the code was frozen (`e4044c8`). It was run once from that commit ([`power_results_v0.8.md`](power_results_v0.8.md); log [`lock_v08_run.log`](lock_v08_run.log)). Every tested rate passes if its count is at most the 99.9% quantile of Binomial(n, 0.025), at whatever denominator it reaches; below 25,000 it is "tested at reduced power".
+
+**All 73 tested rows pass, at all 220 tested rates.**
+- **Held-out rows HO-1 to HO-6 (the critic's) pass** at 0.0–1.5%. None of them has suite versions shorter than a year or selective attribution, so they did not probe the two known weak spots.
+- **The 16 v0.8 author rows pass**, at up to 2.55% (Q1-28, release timing with scale turnover); full-size Q1 rates with suite changes sit near 2.5%.
+- **The two v0.7 Q1 failures (Q1-15, HO7-4) pass because Q1 now declines to answer:** with versions every six to twelve months it is "not identifiable" in 99.2–99.9% of runs. Their conditional rates were tested at 1% and 9% power. Q1-24, HO7-3 and HO7-6 are also at reduced power (8–12%); the grid named Q1-24 in advance but not HO7-3 or HO7-6 (erratum in the grid file).
+- **Selective attribution still breaks H1 at the threshold.** The reported rows, outside H1's registered assumption, give 2.2% (×0.02 strength), 3.3% (×0.05), 6.8% (×0.25 with industry shocks) and 4.2% (HO7-1, the v0.7 failure) false "supported". v0.8 does not withstand this; it makes H1's error control conditional on its absence.
+
 ### Lock grid (v0.7): not met
+
+*In this block HO-n means v0.7's held-out row, now HO7-n.*
 
 The grid ([`LOCK_GRID_v0.7.md`](LOCK_GRID_v0.7.md)) was committed with the frozen code (`16fc553`) and run once, with no confirmation stage. Each row ran until every tested rate had at least 25,000 runs in its denominator (at most 400,000). A rate passes if its count is at most the 99.9% quantile of Binomial(n, 0.025): a true 2.5% fails with probability at most 0.1%, a true 3.0% with at least 95.8%. 157 rates were tested; one, in held-out row HO-3, stayed below 25,000 at the cap and is reported only, under a cap rule the author added before any error count (the grid fails either way). **50 of 53 rows pass; three fail.**
 
@@ -246,7 +259,7 @@ The grid ([`LOCK_GRID_v0.7.md`](LOCK_GRID_v0.7.md)) was committed with the froze
 
 The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_results_v0.6.md`](power_results_v0.6.md)). The v0.5 grid failed in rows H1-5 (3.06%), Q1-9 (4.55% of decided runs) and Q1-10 (14.0% and 9.7% of decided runs); see [`power_results.md`](power_results.md).
 
-### Main results (v0.7)
+### Main results (v0.7; in v0.8 only the Q1 cells with suite turnover differ, by at most 2.3 points)
 
 **H1: percentage of runs reaching "supported"** (1,000 per cell):
 
@@ -292,18 +305,18 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 6. **When the suite changes, Q1 is mostly inconclusive.** It measures only curvature within versions.
 7. **Smooth adoption breaks H1.** With the v0.3 smooth paths, β = 1.17 but the median estimate is −0.06. 30.5% of windows exceed the S cap, and too little varies between developers in a year.
 8. **Year fixed effects remove the association that industry-wide shocks produce.** With λ = 0, the true β is 0.00 with them and 0.33 without.
-9. **Selective attribution matters once growth varies within a developer.** With developer shocks and no effect of S, the median estimate is 0.43, and "supported" occurs in 0.8% of runs (precise, ten developers). Without developer shocks the median is 0.07. **At the threshold it produces false "supported" results above the pass limit** (lock row HO-1).
+9. **Selective attribution matters once growth varies within a developer.** With developer shocks and no effect of S, the median estimate is 0.43, and "supported" occurs in 0.8% of runs (precise, ten developers). Without developer shocks the median is 0.07. **At the threshold it produces false "supported" results above the pass limit** (v0.7 lock row HO-1, now HO7-1: 4.2% in the v0.8 grid; reported rows H1-R2 and H1-R3: 3.3% and 6.8%).
 
 ### What this means
 
-- **The v0.7 design cannot be locked as it stands.** HO-1, Q1-15 and HO-4 fail.
+- **The v0.7 design cannot be locked as it stands.** HO-1, Q1-15 and HO-4 fail. *(v0.8 meets its lock condition; see the v0.8 lock grid above.)*
 - **H1 is not protected against selective attribution at the threshold.** A "supported" from self-reported S could come from developers crediting AI after good years.
 - **Q1's interval under frequent scale changes of the suite runs slightly above nominal on the side that counts against ISH.**
 - **With the data available today, the expected outcome for H1 is "not identifiable".** If an S series appeared at today's precision, the expected outcome would be "inconclusive".
 - **The H1 test is therefore mainly a definition of what data would be needed,** and a commitment to run the test if that data appears.
 - **The threshold β = 0.5 was kept** after this was known, by the observer's direction.
 
-**These results are simplified and possibly optimistic,** not upper bounds. The simulation leaves out plateaus and declines in capability, missing years, selective disclosure, varying human input, persistent errors in S, and measurement periods (it uses point values at boundaries).
+**These results are simplified and possibly optimistic,** not upper bounds. The simulation leaves out plateaus and declines in capability, selective disclosure, varying human input and measurement periods (missing S figures and persistent S errors are simulated since v0.8) (it uses point values at boundaries).
 
 ---
 
@@ -328,8 +341,10 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] v0.7: designated frontier, release-date Q1 target, new pass rule, 53-row grid with six held-out rows, one run (section 5): not met, 50 of 53 rows
 - [x] Critic review of v0.7 against a pinned commit: request major changes (run by the author at the observer's request)
 - [x] Response to the v0.7 re-review; errata made
-- [ ] Observer decisions on v0.8 (listed in the response)
-- [ ] Extend the simulation with plateaus, missing years, quarter averages, persistent errors in S, selective disclosure and varying human input
+- [x] Observer decisions on v0.8 (listed in the response)
+- [x] v0.8: attribution rule, Q1 version rule, designation dates, reduced-power rule, new simulator options, 78-row grid with six held-out rows by the critic, one run (section 5): met, 73 of 73 tested rows
+- [ ] Critic review of v0.8 against a pinned commit
+- [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 
 ## References

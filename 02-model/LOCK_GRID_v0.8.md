@@ -120,3 +120,7 @@ If the run stops before the results file is written (a crash, memory exhaustion 
 ## Not changed after this commit
 
 No row, seed, option, error definition or rule in this file changes after it is committed. Any correction is appended below as a dated erratum; nothing is deleted. The code is frozen in a separate, later commit, and the grid is run once from that commit.
+
+## Erratum 1 (2026-12-21, written after the run)
+
+The section "Known before the run" named three rows whose conditional rates would be tested at reduced power (Q1-15, Q1-24, HO7-4). Two more were, and were not named: HO7-6 (offset turnover with versions every 0.5–1 years, the same cause; 3,701 gate-passing runs, power 12%) and HO7-3 (an H1 row identifiable in under 1% of runs; 3,299 identifiable runs, power 10%). Both pass. Nothing else in this file changes.

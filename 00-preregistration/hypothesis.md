@@ -1,6 +1,6 @@
 # Pre-registration
 
-**Status:** 🟡 Draft (not yet locked; v0.8 is being prepared: its lock grid has not been run, section 6.6; the v0.7 lock condition was not met)
+**Status:** 🟡 Draft (not yet locked). The v0.8 lock condition is met: every tested row of its grid passes (section 6.6). v0.8 has not yet been reviewed by the critic, and the other items of section 10 are open.
 **Version:** 0.8 (draft)
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-21
@@ -13,7 +13,7 @@
 
 > Until this document is locked with the tag `prereg-v1`, no data will be collected to test the hypothesis. The lock date is written **L** below.
 
-> **What changed from v0.7.** The v0.7 lock grid failed in 3 of 53 rows (HO-1, Q1-15, HO-4), and the GPT-6.2 re-review of v0.7 requested major changes ([response](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview-response.md)). v0.8 is the observer's answer to both, after post hoc development diagnostics ([`02-model/dev_v08/`](../02-model/dev_v08/)).
+> **What changed from v0.7.** The v0.7 lock grid failed in 3 of 53 rows (its HO-1, Q1-15 and HO-4, now HO7-1, Q1-15 and HO7-4), and the GPT-6.2 re-review of v0.7 requested major changes ([response](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview-response.md)). v0.8 is the observer's answer to both, after post hoc development diagnostics ([`02-model/dev_v08/`](../02-model/dev_v08/)).
 > - **H1 is kept as a test, with its error control stated as conditional** on S errors that do not follow capability growth (section 6.1). The diagnostics showed that a growth-following S error of 0.2–0.5 points of S is enough to break it, and no data rule can show that such an error is absent. Selective-attribution rows are reported, not tested. Observer's decision.
 > - **S counts for H1 only from series whose attribution method was published before the period measured** (section 3.2). Observer's decision.
 > - **Q1 drops short-lived suite versions:** a version counts only with at least 3 frontier models of the developer spanning at least 0.75 years (section 6.2). Noisy figures on short versions biased Q1 down. Observer's decision. Its price: if the suite is revised about yearly or faster, Q1 will usually be "not identifiable" (section 6.7).
@@ -364,12 +364,12 @@ r_{d,w} = a_d + γ_w + β · ΔZ_{d,w} + κ · Δln K_{d,w} + e_{d,w}
 - Classical error in S or in compute biases it, usually towards zero.
 - Selective attribution of credit to AI after good years biases it upwards.
 - **Compute error with correlated adoption and compute growth (v0.7; GPT-6.2 re-review of v0.6, finding 1).** If the rise in Z and compute growth move together, error in ln K leaves part of compute's effect to ΔZ. The lock grid tests it in rows H1-17 to H1-24. In H1-17 to H1-20 the correlation is between developers' averages, which the developer fixed effects absorb. In H1-21 to H1-24 it is between year-to-year deviations within developers. In development these moved the estimate down, not up, in this model (`02-model/dev_v07/diag_v07_rho.log`). The direction depends on the model and is not a general result.
-- The lock grid tests the procedure against these (rows H1-7 to H1-9, H1-12, H1-17 to H1-24, and held-out row HO-1, which adds selective attribution at the threshold).
-- **The procedure does not withstand selective attribution at the threshold.** Held-out row HO-1 (selective attribution with industry shocks and developer shocks of 0.2, true β = 0.5, very precise data, 20 developers) gives a false "supported" in 4.1% of all runs and 4.7% of identifiable runs, against a pass limit of about 2.8%. Row H1-12 had tested selective attribution only at β ≈ 0, where it passes (0.9%). The grid does not show which part of HO-1's combination drives the excess (section 6.6). Measured reliability of S does not screen this out (section 7.1).
+- The lock grid tests the procedure against these (rows H1-7 to H1-9, H1-12, H1-17 to H1-24, v0.7's held-out row HO-1, now HO7-1, which adds selective attribution at the threshold; in v0.8 it is reported, not tested).
+- **The procedure does not withstand selective attribution at the threshold.** v0.7's held-out row HO-1, now HO7-1 (selective attribution with industry shocks and developer shocks of 0.2, true β = 0.5, very precise data, 20 developers) gives a false "supported" in 4.1% of all runs and 4.7% of identifiable runs, against a pass limit of about 2.8%. Row H1-12 had tested selective attribution only at β ≈ 0, where it passes (0.9%). The v0.7 grid did not show which part of the combination drives the excess (section 6.6); the v0.8 diagnostics below did. In the v0.8 grid the row gives 4.2% / 4.8%. Measured reliability of S does not screen this out (section 7.1).
 
 **H1's registered assumption (v0.8; observer's decision).** H1's error control holds only if the error in measured S does not follow capability growth. The v0.8 development diagnostics ([`02-model/dev_v08/`](../02-model/dev_v08/), post hoc, development seeds only) located the v0.7 failure (HO-1):
-- without selective attribution, HO-1's shocks give 1.6% false "supported", within the limit; the failure needs developer shocks **and** an S error that follows growth;
-- the effect is not monotone in the error's size: it peaks at a quarter of HO-1's strength (7%), so HO-1 understated the exposure;
+- without selective attribution, that row's shocks give 1.6% false "supported", within the limit; the failure needs developer shocks **and** an S error that follows growth;
+- the effect is not monotone in the error's size: it peaks at a quarter of the row's strength (7%), so the row understated the exposure;
 - a growth-following error with a standard deviation of 0.2 points of S, within developer and window, gives 2.4% (limit 2.8%); 0.5 points gives 3.5%. The true yearly change in S has a standard deviation of about 8 points.
 
 No data rule can show that such an error is absent. The attribution rule of section 3.2 makes it less likely. **A "supported" result therefore means: a positive association above the threshold, valid if developers' S errors do not follow their capability growth.** The lock grid runs selective-attribution rows and reports them; they are not tested (rows H1-12, HO7-1, H1-R1 to H1-R3).
@@ -379,7 +379,7 @@ No data rule can show that such an error is absent. The attribution rule of sect
 - adjacent ΔZ values share a measurement, so their errors are negatively correlated;
 - growth is persistent within a developer.
 
-A clustered interval alone is not reliable with three to ten developers, which is why the wider of the two is used. Neither covers shocks shared across developers within a year beyond what the window fixed effects absorb. So **the lock grid** tests the false-result rate of the whole procedure ([`02-model/LOCK_GRID_v0.8.md`](../02-model/LOCK_GRID_v0.8.md) for v0.8, to be committed alone, before the commit that freezes the code, and before the run). The v0.7 grid ([`LOCK_GRID_v0.7.md`](../02-model/LOCK_GRID_v0.7.md)) was committed, with its rows, seeds and pass rule, in the same commit that froze the v0.7 code (`16fc553`), before the run. The simulator was changed in three commits: the procedure and the lock-grid driver in `d385802`, before the held-out rows existed; the yearly adoption–compute correlation and rows H1-21 to H1-24 in `8998233`; the held-out rows and the cap rule in `16fc553`. *(Corrected after the GPT-6.2 re-review of v0.7: an earlier version said the grid was fixed before the code was frozen.)* Section 6.6 gives the result.
+A clustered interval alone is not reliable with three to ten developers, which is why the wider of the two is used. Neither covers shocks shared across developers within a year beyond what the window fixed effects absorb. So **the lock grid** tests the false-result rate of the whole procedure ([`02-model/LOCK_GRID_v0.8.md`](../02-model/LOCK_GRID_v0.8.md) for v0.8, committed alone in `3ee3e38`, after the critic's held-out rows and before the commit that froze the code, `e4044c8`; run once from that commit). The v0.7 grid ([`LOCK_GRID_v0.7.md`](../02-model/LOCK_GRID_v0.7.md)) was committed, with its rows, seeds and pass rule, in the same commit that froze the v0.7 code (`16fc553`), before the run. The simulator was changed in three commits: the procedure and the lock-grid driver in `d385802`, before the held-out rows existed; the yearly adoption–compute correlation and rows H1-21 to H1-24 in `8998233`; the held-out rows and the cap rule in `16fc553`. *(Corrected after the GPT-6.2 re-review of v0.7: an earlier version said the grid was fixed before the code was frozen.)* Section 6.6 gives the result.
 
 ### 6.2 Q1: the registered procedure
 
@@ -414,10 +414,10 @@ Q1 has its **own** sample. It does not depend on S or K data.
 - **With one suite version** the fit is ln C = a + b·(e^{gτ} − 1)/g: one intercept, one scale, one g.
 
 **What the interval covers.**
-- The estimand is the **realised** within-version g of these developers (section 2). The interval's width comes from how much the developers' fitted g differ. That includes real differences between them as well as error. With one suite version, the v0.7 lock grid finds it conservative: it misses the realised g on each side in 0–0.9% of runs. With suite changes it is close to nominal, at about 1.1–2.6% on each side in most rows, and above the pass limit in two rows where versions change every six to twelve months (Q1-15 and HO-4: the interval falls below the realised g in 3.1% and 2.9% of runs; section 6.6).
+- The estimand is the **realised** within-version g of these developers (section 2). The interval's width comes from how much the developers' fitted g differ. That includes real differences between them as well as error. With one suite version, the v0.7 lock grid finds it conservative: it misses the realised g on each side in 0–0.9% of runs. With suite changes it is close to nominal, at about 1.1–2.6% on each side in most rows, and above the pass limit in two rows where versions change every six to twelve months (Q1-15 and v0.7's HO-4: the interval falls below the realised g in 3.1% and 2.9% of runs; section 6.6). v0.8 drops short-lived versions, and in the v0.8 grid every such row passes, mainly because Q1 is then almost always "not identifiable"; with versions every 0.75 years or more, the misses are 1.1–2.5% on each side.
 - **It does not cover shocks shared by all developers**, because those are part of the estimand.
-- *The Fable 5.2 review showed that, if the estimand were instead the rate of the industry's underlying process, shared shocks would make this interval invalid: about 27% false "supported" with ten developers (finding 1). The realised estimand (adopted in v0.5) avoids that. The lock grid tests it under industry shocks (rows Q1-5 to Q1-7, Q1-17, Q1-18, Q1-22, Q1-23, HO-6). Q1-18, which combines industry shocks with suite changes, failed in v0.6 against the v0.6 target; in v0.7 it passes against the release-date target (section 6.6).*
-- **It does not cover the difference between within-version and whole-period acceleration** (section 2). The lock grid reports, without testing, how often the interval misses the whole-period value. With industry shocks and suite changes the interval misses it far more often than nominal: 9.2% and 9.5% in Q1-18, 16–23% in Q1-22 and Q1-23 (section 6.6).
+- *The Fable 5.2 review showed that, if the estimand were instead the rate of the industry's underlying process, shared shocks would make this interval invalid: about 27% false "supported" with ten developers (finding 1). The realised estimand (adopted in v0.5) avoids that. The lock grid tests it under industry shocks (rows Q1-5 to Q1-7, Q1-17, Q1-18, Q1-22, Q1-23, v0.7's HO-6 (now HO7-6), and in v0.8 the critic's HO-6). Q1-18, which combines industry shocks with suite changes, failed in v0.6 against the v0.6 target; in v0.7 and v0.8 it passes against the release-date target (section 6.6).*
+- **It does not cover the difference between within-version and whole-period acceleration** (section 2). The lock grid reports, without testing, how often the interval misses the whole-period value. With industry shocks and suite changes the interval misses it far more often than nominal: in the v0.8 grid 9.5% and 9.8% in Q1-18, 15–23% in Q1-22 and Q1-23 (section 6.6).
 
 ### 6.3 Decision rules and smallest effects of interest
 
@@ -503,9 +503,11 @@ These are reported alongside the primary results. They do not change them.
 
 ### 6.6 What the simulation shows
 
-The primary H1 and Q1 calculations above are simulated in [`02-model/power_simulation.py`](../02-model/power_simulation.py) ([v0.7 results](../02-model/power_results_v0.7.md); [v0.6 results](../02-model/power_results_v0.6.md) and [v0.5 results](../02-model/power_results.md), kept unchanged; [model page](../02-model/README.md), section 5).
+The primary H1 and Q1 calculations above are simulated in [`02-model/power_simulation.py`](../02-model/power_simulation.py) ([v0.8 results](../02-model/power_results_v0.8.md); [v0.7 results](../02-model/power_results_v0.7.md); [v0.6 results](../02-model/power_results_v0.6.md) and [v0.5 results](../02-model/power_results.md), kept unchanged; [model page](../02-model/README.md), section 5).
 
-**The v0.8 lock grid (not yet run).** It will be fixed in [`LOCK_GRID_v0.8.md`](../02-model/LOCK_GRID_v0.8.md), committed alone, before the commit that freezes the code, with seed 20291223 + i. Planned content, already in the code (`02-model/power_simulation.py`):
+*Row names: in v0.8, HO-1 to HO-6 are the critic's held-out rows. The v0.7 held-out rows are HO7-1 to HO7-6; where text about v0.7 below says HO-n, it means v0.7's row, now HO7-n.*
+
+**The v0.8 lock grid.** It was fixed in [`LOCK_GRID_v0.8.md`](../02-model/LOCK_GRID_v0.8.md), committed alone (`3ee3e38`) after the critic's held-out rows (`1734d62`) and before the commit that froze the code (`e4044c8`), with seed 20291223 + i. Its content:
 - every v0.7 row, as a regression row; the v0.7 held-out rows are renamed HO7-1 to HO7-6 and are no longer held out;
 - 16 author rows for the options added after the re-review of v0.7: missing S figures (at random and after slow years), persistent S error, capability-dependent release timing, missed and figure-dependent designations, and frequent suite changes with the Q1 version rule (H1-25 to H1-32, Q1-24 to Q1-31);
 - reported rows, not tested, for selective attribution: H1-12, HO7-1 and H1-R1 to H1-R3;
@@ -513,7 +515,34 @@ The primary H1 and Q1 calculations above are simulated in [`02-model/power_simul
 
 **Pass rule (v0.8).** Every tested rate passes if its count is at most the 99.9% quantile of Binomial(n, 0.025), at whatever denominator n it reaches. A rate whose n is below 25,000 is labelled "tested at reduced power", with its power against a true 3%. A rate with n = 0 passes: no run reached the analysis (author's rule, approved by the observer). In the development check of the stopping rule ([`diag_v08_stop`](../02-model/dev_v08/diag_v08_stop.log)), the chance of a false failure at a true 2.5% was 0.085–0.104% at every identification rate from 1% to 100%, for both kinds of rate. Power against 3% for a conditional rate is 96–97% down to 7% identification, 61% at 3% and 13% at 1%.
 
-**What the v0.7 simulation implements, and what it leaves out.**
+**v0.8 lock grid: the lock condition is met.**
+- **The run.** Once, from the freeze commit `e4044c8`, on 2026-12-21 (17:17–18:38 UTC), with no confirmation stage ([results](../02-model/power_results_v0.8.md), committed unedited in `8074bcb`; console log [`lock_v08_run.log`](../02-model/lock_v08_run.log)).
+- **Every one of the 73 tested rows passes, at all 220 tested rates.** Under the union bound in the grid file, a procedure whose rates were all exactly 2.5% would have failed somewhere with probability up to 22%.
+- **The held-out rows (HO-1 to HO-6, written by GPT-6.2) all pass**, with false-result rates of 0.0–1.5%:
+  - H1: HO-1 0.15%, HO-2 1.1%, HO-3 1.1% false "supported";
+  - Q1: HO-5 at most 1.5% on any rate; HO-4 and HO-6 had no false result and no miss of the realised g in 25,000 runs. In HO-6 (industry shocks) Q1 decides in two-thirds of runs (32.8% "supported", 34.8% "contradicted"), always correctly against the realised g of those runs: the shared shocks move the realised g itself away from 0.105. Zero misses are not surprising: the interval's width comes from differences between developers, which is conservative when the developers share most of their shocks (Q1-6 to Q1-8 miss in 0.06–0.14% of runs).
+- **The held-out pass is a weak test of the known weak spots.** None of the six critic rows has suite versions shorter than a year, and none has selective attribution; three gave 0.0–0.15%. They probed other conditions (adoption–compute correlation, persistent and missing S, release timing, designation), and the procedure withstood those.
+- **The 16 v0.8 author rows all pass:** H1-25 to H1-32 at 1.0–1.6% false "supported"; Q1-24 to Q1-31 at 0.1–2.5% on any rate. The highest full-size rates in the grid are in Q1 rows with suite changes: Q1-28 (release timing with scale turnover) 2.55% and Q1-26 2.52%, near the nominal 2.5% and within the limit (about 2.8%).
+- **Five rows were tested at reduced power.** The grid named three of them before the run (Q1-15, Q1-24, HO7-4); HO7-6 (same 0.5–1 year gap, offset turnover) and HO7-3 (an H1 row identifiable in under 1% of runs) were not named, an omission recorded as an erratum in the grid file after the run. HO7-6 passed v0.7 at full size; here its conditional rates have 12% power. Their rates over all runs are tested at full size; their rates over gate-passing or identifiable runs are not:
+
+| Row | Runs reaching the analysis | Largest conditional rate | Power against 3% |
+|---|---|---|---|
+| Q1-15 (failed in v0.7) | 494 of 400,000 | 2.23% | 1% |
+| Q1-24 | 3,199 of 400,000 | 2.41% | 8% |
+| HO7-3 | 3,299 of 400,000 | 1.55% | 10% |
+| HO7-4 (failed in v0.7 as HO-4) | 3,267 of 400,000 | 2.63% | 9% |
+| HO7-6 | 3,701 of 400,000 | 1.38% | 12% |
+
+- **The two v0.7 Q1 failures pass because Q1 now declines to answer**, as the grid said in advance for them: with suite versions every six to twelve months, Q1 is "not identifiable" in 99.2–99.9% of runs. These rows do not show that Q1's interval became accurate in those conditions.
+- **Selective attribution still breaks H1 at the threshold.** The reported rows (outside H1's registered assumption, not tested) give false "supported" in:
+  - H1-12 (β ≈ 0): 0.9%;
+  - H1-R1 (×0.02 strength): 2.2%;
+  - H1-R2 (×0.05): 3.3%, above the limit;
+  - H1-R3 (×0.25, with industry shocks): 6.8%, above it;
+  - HO7-1 (the v0.7 failure): 4.2% of all runs, 4.8% of identifiable runs, above it.
+  v0.8 did not make H1 withstand this; it moved it out of what H1 claims to control (section 6.1). A "supported" holds only under that assumption.
+
+**What the v0.7 simulation implements, and what it leaves out.** *(v0.8 adds missing S figures, persistent S error, capability-dependent release timing and missed designations, as options in the grid above; the other omissions below remain.)*
 - **It implements:**
   - the designated frontier (every simulated release is designated, section 3.1);
   - window slopes with an intercept per version;
@@ -557,16 +586,16 @@ The primary H1 and Q1 calculations above are simulated in [`02-model/power_simul
 
 **The v0.5 rule would still reject Q1 under suite changes.** Counting false results among decided runs, as v0.5 did, the Q1 rows with suite turnover still fail, as in v0.6: in Q1-9, for example, 0.87% of all runs are a false "supported" and 2.3% of runs are "supported", so more than a third of the "supported" decisions are false (judged against the realised g). The test was replaced in v0.6 (section 12); a critic should judge that replacement.
 
-**Decision rates** (v0.7; section 9). The grid reports how often each outcome occurs in every row ([results](../02-model/power_results_v0.7.md)). At the threshold, where every decision is false:
+**Decision rates** (v0.7; section 9; the v0.8 grid gives the same picture: H1 "supported" in 0.0–1.6% of runs in tested rows at the threshold, Q1 decided in up to 33–35% of runs each way with industry shocks, in the critic's HO-6). The grid reports how often each outcome occurs in every row ([results](../02-model/power_results_v0.7.md)). At the threshold, where every decision is false:
 - H1 is "supported" in 0.0–1.7% of runs in passing rows and "inconclusive" or "not identifiable" in the rest;
 - Q1 is decided in about 2.5% of runs in each direction with today's noise and no shared shocks; with industry shocks it is decided far more often, in up to 25–33% of runs in each direction (Q1-6, Q1-7, Q1-23), but those decisions are about the realised g, which then differs from the population value.
 
-**Misses of the whole-period acceleration** (reported, not tested).
+**Misses of the whole-period acceleration** (reported, not tested; v0.8 grid).
 - In most rows they are close to the within-version misses: up to about 3.2%.
-- **With industry shocks and suite changes they are not:** 6.0% and 6.1% (Q1-17), 9.2% and 9.5% (Q1-18), 16.0% and 16.4% (Q1-22), 22.4% and 22.9% (Q1-23), against a nominal 2.5% on each side. In held-out row HO-6 they are 3.2% and 3.5%.
+- **With industry shocks and suite changes they are not:** 6.1% and 6.3% (Q1-17), 9.5% and 9.8% (Q1-18), 15.4% and 16.4% (Q1-22), 21.8% and 23.4% (Q1-23), against a nominal 2.5% on each side (v0.7: 6.0/6.1, 9.2/9.5, 16.0/16.4, 22.4/22.9). In row HO7-6 (v0.7's HO-6) they are 3.1% and 3.4%.
 - So when METR changes its suite in a period of shared shocks, **a Q1 decision says little about the whole-period acceleration**, only about the acceleration within versions.
 
-**Main results** (1,000 runs per cell, development seed; [results](../02-model/power_results_v0.7.md)):
+**Main results** (1,000 runs per cell, development seed; [v0.8 results](../02-model/power_results_v0.8.md)). They are the same as in v0.7 except in the Q1 cells with suite turnover, where the version rule changes outcome rates by at most 2.3 points; the one quoted figure that changes is marked.
 - **H1 with today's measurement** (S error of 7 points):
   - "supported" in at most 0.8% of runs, whatever β;
   - the median estimate is near zero even at β = 0.72;
@@ -580,7 +609,7 @@ The primary H1 and Q1 calculations above are simulated in [`02-model/power_simul
   - at λ = 0.9 (g ≈ 0.133), "supported" in 15% and 26%.
 - **Q1 when the suite changes** (versions every one to two years). The power cost of the within-version estimand is large:
   - if growth did not speed up, "contradicted" falls from 99% to 5–7% of runs (ten developers, today's noise), and from 100% to 10–11% (twenty);
-  - with precise capability data and twenty developers, from 100% to about 51%;
+  - with precise capability data and twenty developers, from 100% to about 48–50% (v0.7: about 51%);
   - at λ = 0.9, "supported" falls from 15% to 3–5% (ten developers) and from 26% to 4–5% (twenty).
 - **Selective attribution with developer shocks** (true β = 0.00): median estimate 0.43, "supported" in 0.8% of runs (precise, ten developers).
 - **Industry shocks with no effect of S:** true β = 0.00 with window fixed effects, 0.33 without.
@@ -641,7 +670,7 @@ v0.6 answers those failures (section 13).
 - **v0.8 makes both less likely to be decisive.**
   - **H1** now needs an S series with an attribution method published before the period. That is rarer still, so "not identifiable" is even more likely. If H1 is "supported", it holds only under the assumption of section 6.1.
   - **Q1** drops suite versions that a developer used for less than 0.75 years or for fewer than three frontier models. In the development check, with versions replaced every six to twelve months, Q1 passed its gate in 49 of 40,000 runs with ten developers and 289 with twenty. METR's Time Horizon 1.1 was saturated within about a year (section 9). If the suite keeps changing at that pace, Q1 will most likely be "not identifiable".
-- **The v0.7 lock condition was not met** (section 6.6). The v0.8 grid has not been run.
+- **The v0.8 lock condition is met** (section 6.6), but the two v0.7 Q1 failures pass because Q1 is then almost always "not identifiable", and selective attribution still produces false "supported" results above the limit (reported rows).
 
 This is recorded **before** the data, so that:
 - an inconclusive or non-identifiable result is not read as evidence against ISH;
@@ -656,7 +685,7 @@ This is recorded **before** the data, so that:
 
 - **Supported:** at a given rate of compute growth, developers whose human share of AI R&D shrank faster than other developers' in the same year also grew faster than them that year. The whole 95% interval is above the smallest effect of interest.
   - Reverse causation, common trends and selective attribution could produce this too.
-  - In particular, reliability of measured S does not screen out selective attribution: attribution error adds variance to ΔZ that behaves like signal (Fable 5.2 review, finding 4). Lock row H1-12 measures how often it produces "supported" when S has no effect (0.9%). Held-out row HO-1 measures it at the threshold, and there it produces a false "supported" in 4.1% of runs, above the pass limit (section 6.6). **So a "supported" from developers' self-reported S would not, under v0.7, be protected against selective attribution.**
+  - In particular, reliability of measured S does not screen out selective attribution: attribution error adds variance to ΔZ that behaves like signal (Fable 5.2 review, finding 4). Lock row H1-12 measures how often it produces "supported" when S has no effect (0.9%). v0.7's held-out row HO-1 (now HO7-1) measures it at the threshold, and there it produces a false "supported" in 4.1% of runs, above the pass limit (section 6.6). **So a "supported" from developers' self-reported S would not, under v0.7, be protected against selective attribution.** v0.8 does not change that; it states H1's error control as conditional on its absence (section 6.1). In the v0.8 grid the reported selective-attribution rows give 2.2–6.8% false "supported" at the threshold (section 6.6).
 - **Inconclusive:** the data cannot show an association of at least 0.5.
   - This includes an interval wholly below 0.5, which is reported but **is not evidence against H1** (section 2).
 - **Not identifiable:** the public data needed does not exist, or too few developers qualify. This is a finding about public evidence, not about the hypothesis.
@@ -699,7 +728,7 @@ The two results are reported side by side. Neither is used to explain the other.
 | Human researchers (H) | Sensitivity analysis 2 (headcount, a proxy) |
 | Stable differences between developers | Developer fixed effects |
 | Reverse causation (C → S) | Not excluded; simulated (section 6.6); sensitivity analysis 8 reduces it only partly |
-| Selective attribution (more credit to AI after good years) | Not excluded; in the lock grid (rows H1-12 and HO-1). At the threshold it fails the grid (HO-1, section 6.6) |
+| Selective attribution (more credit to AI after good years) | Not excluded. Outside H1's registered assumption (section 6.1): in the v0.8 grid, rows H1-12, HO7-1 and H1-R1 to H1-R3 are reported, not tested; at the threshold they give 2.2–6.8% false "supported", above the limit (section 6.6) |
 | Changes of benchmark suite | H1: intercept per suite version. Q1: intercept and scale per version (v0.6). In the lock grid (rows H1-10, H1-11, H1-16, Q1-9 to Q1-21); sensitivity analyses 10 and 12 |
 | Algorithmic breakthroughs, cheaper inference, benchmark optimisation, release policy, spillovers between developers | Not modelled. Any of these could produce the predicted association. |
 | Selective disclosure | Not correctable; independent-source analyses reported separately |
@@ -724,7 +753,7 @@ The two results are reported side by side. Neither is used to explain the other.
 - **Why the primary series was kept.** The observer directed that it be kept (logs/human-interventions.md). The author's scientific reasons are:
   1. **Its units have a meaning.** The time horizon is measured in minutes of human working time. A doubling of it is a doubling of something concrete, which gives ln C, β's scale and the generation count (section 4) a meaning. The ECI and MCI are index scales on which "doubling" has no direct meaning.
   2. **It has a long record.** It has per-model measurements going back years, so each developer's frontier at L is defined.
-  3. **Suite changes no longer make H1 impossible.** Under v0.4 rules, a new unlinked suite every one to two years made the H1 gate fail in every simulated run. With an intercept per suite version (section 3.1), H1 is identifiable in about a third (ten developers) to two-thirds (twenty) of such runs and its error rates pass the lock grid (rows H1-10, H1-11). Q1 under suite changes passes the v0.7 grid when versions change every 0.75–3 years, but fails in two rows where the scale changes every six to twelve months (Q1-15, HO-4; section 6.6), and it works only by measuring acceleration within versions, at a large cost in power. So this reason is still incomplete.
+  3. **Suite changes no longer make H1 impossible.** Under v0.4 rules, a new unlinked suite every one to two years made the H1 gate fail in every simulated run. With an intercept per suite version (section 3.1), H1 is identifiable in about a third (ten developers) to two-thirds (twenty) of such runs and its error rates pass the lock grid (rows H1-10, H1-11). Q1 under suite changes passes the v0.7 grid when versions change every 0.75–3 years, but fails in two rows where the scale changes every six to twelve months (Q1-15, v0.7's HO-4; section 6.6), and it works only by measuring acceleration within versions, at a large cost in power. So this reason is still incomplete.
 - **The model's functional form is assumed** (model, section 6).
 - **Vendors on both sides.**
   - The author's developer, Anthropic, is likely in the sample. Anthropic publishes figures relevant to S.
@@ -753,8 +782,9 @@ The two results are reported side by side. Neither is used to explain the other.
 - [x] Observer decisions listed at the end of that response: make v0.8; pre-fixed attribution; reduced-power rule; held-out rows from the critic; after the diagnostics, H1 kept with a conditional assumption and Q1's short-version rule (logs/human-interventions.md)
 - [x] v0.8: held-out rows written by the critic from [`HELDOUT_BRIEF_v0.8.md`](../02-model/HELDOUT_BRIEF_v0.8.md), committed verbatim ([`HELDOUT_ROWS_v0.8.md`](../02-model/HELDOUT_ROWS_v0.8.md), `1734d62`). *Not as planned:* the author ran the chat, at the observer's direction.
 - [x] v0.8: `LOCK_GRID_v0.8.md` committed alone (`3ee3e38`)
-- [ ] v0.8: freeze the code in a separate commit, then run once
-- [ ] **The v0.8 lock grid passes every tested row**
+- [x] v0.8: freeze the code in a separate commit (`e4044c8`, comments only), then run once (results `8074bcb`)
+- [x] **The v0.8 lock grid passes every tested row:** met, 73 of 73 tested rows, 220 rates; five rows' conditional rates at reduced power; reported selective-attribution rows above the limit (section 6.6)
+- [ ] Critic review of v0.8 against a named commit and file list
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
@@ -773,7 +803,7 @@ v0.7's lock grid was not met (HO-1, Q1-15, HO-4), and the GPT-6.2 re-review of v
 |---|---|---|
 | H1's error control unqualified | **Conditional on S errors that do not follow capability growth**; selective-attribution rows reported, not tested (section 6.1). Observer's decision. | Diagnostics: 0.2–0.5 points of growth-following S error break it; no data rule can exclude it |
 | Any S series meeting §3.2 | **Attribution method published before the period** (section 3.2). Observer's decision. | Limits selective attribution |
-| Q1 uses every suite version | **Versions with fewer than 3 frontier models of the developer, or spanning less than 0.75 years, are dropped** (section 6.2). Observer's decision; the span measured on the developer's release dates is the author's operational choice. | Short versions with noisy figures biased Q1 by about −0.04 (Q1-15, HO-4) |
+| Q1 uses every suite version | **Versions with fewer than 3 frontier models of the developer, or spanning less than 0.75 years, are dropped** (section 6.2). Observer's decision; the span measured on the developer's release dates is the author's operational choice. | Short versions with noisy figures biased Q1 by about −0.04 (Q1-15, v0.7's HO-4) |
 | Designation with a source URL | **Source date required; a model designated after its first figure is excluded** (section 3.1). Author's rule, approved by the observer. | Re-review, finding 13 |
 | Cap rule for conditional rates | **Every rate tested at the denominator reached**, "tested at reduced power" below 25,000; n = 0 passes. Observer's decision (n = 0: author's rule, approved). | Re-review, findings 4 and 15 |
 | Stopping rule not checked | Checked: the chance of a false failure stays at 0.1% at every identification rate (section 6.6) | Re-review, finding 6 |
@@ -794,7 +824,7 @@ v0.6's lock grid was not met (row Q1-18), and the GPT-6.2 re-review of v0.6 requ
 | H1 described as a test of the hypothesis | **One-sided positive-evidence test**; β̂ also reported two-sided as description (sections 2, 7.1). Observer's decision. | Re-review: H1 cannot count against ISH, so it is not a falsification test |
 | "Low-information prospective protocol" | **Prospective monitoring protocol**; decision rates reported next to error rates; no power requirement for the lock. Observer's decision. | Re-review: the design's purpose was not stated plainly |
 | Pass rule: 2.5% + 2 Monte Carlo SE, 5,000 runs, one confirmation run | Count ≤ 99.9% quantile of Bin(n, 0.025), n ≥ 25,000 per tested rate, cap 400,000, no confirmation stage. Observer's decision. | The old rule could not separate 2.5% from 3% and failed by chance; a true 2.5% now passes with 99.9%, a true 3.0% fails with at least 95.8% |
-| — | **Cap rule:** a rate over identifiable or gate-passing runs still below 25,000 at the cap is reported, not tested. Author's decision, made after the feasibility check and before any error count; not yet ruled on by the observer. | Held-out row HO-3 is identifiable in under 1% of runs and could not reach 25,000 |
+| — | **Cap rule:** a rate over identifiable or gate-passing runs still below 25,000 at the cap is reported, not tested. Author's decision, made after the feasibility check and before any error count; not yet ruled on by the observer. | v0.7's held-out row HO-3 is identifiable in under 1% of runs and could not reach 25,000 |
 | Lock grid: 37 rows, seed 20261222 + i | 53 rows: 37 from v0.6, 10 author rows from development, 6 held-out rows written by a separate Claude agent; seed 20281222 + i ([`LOCK_GRID_v0.7.md`](../02-model/LOCK_GRID_v0.7.md)) | New grid required by the v0.6 rule; held-out rows chosen by the observer |
 | No test of compute error with correlated adoption and compute growth | Rows H1-17 to H1-24 | Re-review, finding 1 |
 | Data: no frontier designation | Columns `designated_frontier`, `designation_source_url`; `prepare.py` takes frontier status from them | Follows the new frontier rule |
