@@ -17,7 +17,7 @@ procedure". This test:
 Scenarios include suite turnover (unlinked versions with their own offsets and
 scales, including frequent versions with a wide scale range), so the
 intercept-per-version slopes, the Q1 fit with an intercept and a scale per
-version, the designated frontier (v0.7: every simulated release), the H1 interval (the wider of the
+version, the designated frontier (every simulated release, unless a v0.8 designation option drops some), the H1 interval (the wider of the
 classical and the developer-clustered one) and the gate of three developers
 are exercised.
 

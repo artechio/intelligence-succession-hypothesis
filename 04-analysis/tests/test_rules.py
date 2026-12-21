@@ -1,4 +1,4 @@
-"""Unit tests for the data rules (pre-registration v0.7 sections 3.1, 3.4, 4,
+"""Unit tests for the data rules (pre-registration v0.8 sections 3.1, 3.4, 4,
 5.1, 5.2) and for parts of the analysis the simulation does not exercise
 (same-day releases, exact boundary dates, rank deficiency, the Q1 gate,
 entrants, sensitivity analyses, generations), several with hand-computed values.

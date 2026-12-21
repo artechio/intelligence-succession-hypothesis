@@ -1,4 +1,4 @@
-"""Power simulation for the ISH pre-registration (v0.8; v0.7 text below kept where unchanged).
+"""Power simulation for the ISH pre-registration (v0.8).
 
 Question: if the model in 02-model/README.md is true, how often would the
 registered confirmatory procedure (00-preregistration/hypothesis.md, section 6)
@@ -6,12 +6,14 @@ reach each outcome, with data that could become public after the lock?
 
 What this script implements, and what it does not. It implements the primary
 H1 and Q1 calculations of section 6 for complete simulated data: frontier
-models (v0.7: designated without the measured figure; in the simulation every
-release is a frontier-class model, so every release is used), yearly windows, slopes with an
+models (designated without the measured figure; every release is designated
+unless designation_miss or designation_low says otherwise), yearly windows, slopes with an
 intercept per suite version, the S cap, the gates, the fixed-effects
-regression and its interval, the Q1 fit and the decision rules. It does NOT
-simulate: quarter averages (S and K are point values at the boundaries),
-missing reporting periods, source selection, the sensitivity analyses, or
+regression and its interval, the Q1 fit (v0.8: only suite versions with at
+least 3 frontier models of the developer spanning at least 0.75 years) and the
+decision rules. It does NOT simulate: quarter averages (S and K are point
+values at the boundaries), the attribution-method and designation-date rules
+(they act on the files; see the unit tests), source selection, the sensitivity analyses, or
 developers that enter after L. Any difference between this script and the
 primary calculations of section 6 is an error in one of them.
 
@@ -54,6 +56,17 @@ Scenario options (dict `sc`):
     rho_zk_year (v0.7) correlation of the year-to-year deviations (sd 0.3
               each) of the logit slope of S and of the growth of ln K, within
               each developer; it is not absorbed by developer fixed effects
+    selective (v0.8) True = the v0.7 strength, or a number that scales it
+    release_timing (v0.8) a: each gap between releases is multiplied by
+              exp(-a (r / r0 - 1)), r the growth rate at the previous release,
+              within 1-12 months (up to 61 releases)
+    designation_miss (v0.8) probability that a frontier model is not designated
+    designation_low (v0.8) probability that a model whose figure is below the
+              developer's earlier best on the same suite version is not designated
+    s_ar      (v0.8) year-to-year autocorrelation of the S error
+    s_missing (v0.8) probability that a yearly S figure is not published
+    s_missing_slow (v0.8) extra probability of non-publication after a year of
+              capability growth below r0
 
 Estimands, defined on TRUE quantities:
 
@@ -71,7 +84,7 @@ Estimands, defined on TRUE quantities:
              whole true path every four weeks) and the whole-period g, whose
              population mean is used to set lam.
 
-Registered procedure (pre-registration v0.7, section 6):
+Registered procedure (pre-registration v0.8, section 6):
 
     H1  windows w = 1..4. Window slope r: least squares of measured ln C on
         release time over the developer's frontier models in the window, with
@@ -84,7 +97,8 @@ Registered procedure (pre-registration v0.7, section 6):
         classical t interval and the interval clustered by developer (CR1,
         G - 1 degrees of freedom). Outcomes: supported (lower bound > 0.5),
         inconclusive, not identifiable.
-    Q1  each developer's frontier models released in (0, 5]:
+    Q1  each developer's frontier models released in (0, 5], on suite versions
+        with at least 3 of them spanning at least 0.75 years (v0.8):
         ln C = a_v + s_v (exp(g tau) - 1) / g, tau = t - 2.5, an intercept and
         a scale per suite version, one g, least squares (g profiled over
         [-3, 3]). Needs >= 6 models, >= 2 residual degrees of freedom, a
@@ -94,16 +108,17 @@ Registered procedure (pre-registration v0.7, section 6):
         Outcomes: supported (lower bound > 0.105), contradicted (upper bound <
         0.105), inconclusive, not identifiable.
 
-The lock grid (02-model/LOCK_GRID_v0.7.md) is run once, with its own seeds.
+The lock grid (02-model/LOCK_GRID_v0.8.md) is run once, with its own seeds.
 Each row runs in chunks of 5,000 replications from one random stream until
 every tested rate has a denominator of at least 25,000 (or 400,000
-replications are reached). A tested rate passes if its count is at most the
-99.9 % quantile of Binomial(n, 0.025). A rate over identifiable or
-gate-passing runs that is still short of 25,000 at the cap is reported, not
-tested. Rows run in parallel processes; each
+replications are reached). Every tested rate, at whatever denominator n it
+reaches, passes if its count is at most the 99.9 % quantile of
+Binomial(n, 0.025); below 25,000 it is labelled "tested at reduced power";
+with n = 0 it passes. Rows in REPORTED_ROWS are run and reported, not tested.
+Rows run in parallel processes; each
 row has its own seed, so the results do not depend on the number of processes.
 
-Run:  python 02-model/power_simulation.py           (writes 02-model/power_results_v0.7.md)
+Run:  python 02-model/power_simulation.py           (writes 02-model/power_results_v0.8.md)
       python 02-model/power_simulation.py out.md --smoke   (tiny run, seed 1, to check the code runs)
 Fixed seeds: results are reproducible. Runtime: several hours.
 """
@@ -731,10 +746,10 @@ def run(devs, lam, noise, reps, sc=None, seed=SEED, tests=("H1", "Q1"), rng=None
 # ---------------------------------------------------------------- lock grid
 
 def pass_count(n):
-    """v0.7 pass rule: the largest count allowed for a tested rate with
+    """Pass rule (since v0.7): the largest count allowed for a tested rate with
     denominator n, the 99.9 % quantile of Binomial(n, 0.025). For n >= 25,000 a
     true rate of 2.5 % passes with probability >= 99.9 % and a true rate of
-    3.0 % fails with probability >= 95 % (02-model/LOCK_GRID_v0.7.md)."""
+    3.0 % fails with probability >= 95 % (02-model/LOCK_GRID_v0.8.md)."""
     return int(stats.binom.ppf(PASS_QUANTILE, n, NOMINAL))
 
 
@@ -825,7 +840,7 @@ SC = {
     "HO-6": {"variant": "industry shocks", "idio": 0.1, "release_timing": 1.0},
 }
 
-LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses seed + i
+LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.8.md; row i uses seed + i
     ("H1-1", "H1", "main", "precise", 3),
     ("H1-2", "H1", "main", "precise", 10),
     ("H1-3", "H1", "main", "very precise", 20),

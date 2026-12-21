@@ -1,4 +1,4 @@
-"""The registered confirmatory analysis (pre-registration v0.7, section 6).
+"""The registered confirmatory analysis (pre-registration v0.8, section 6).
 
 Reads the frozen data set made by 03-data/scripts/prepare.py, checks it and the
 code against the manifest (section 5.3), and runs:
@@ -7,7 +7,8 @@ code against the manifest (section 5.3), and runs:
          version, gate, fixed-effects regression, the wider of the classical
          and the developer-clustered interval, decision rule
     Q1   section 6.2: per-developer fit of g with an intercept and a scale per
-         suite version, interval across developers
+         suite version (v0.8: short-lived versions dropped), interval across
+         developers
     6.5  the sensitivity analyses
     4    generations and intervals (descriptive only)
 
