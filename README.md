@@ -49,9 +49,9 @@ Full details in [PROTOCOL.md](PROTOCOL.md).
 
 | Folder | Content | Status |
 |---|---|---|
-| [`00-preregistration/`](00-preregistration/) | Hypothesis, definitions, falsification criteria | <img alt="Draft" src="https://img.shields.io/badge/Draft-C7F24E?style=flat-square&color=C7F24E&labelColor=15170B&label="> v0.6; lock condition not met (36 of 37 rows); critic: request major changes; v0.7 planned |
+| [`00-preregistration/`](00-preregistration/) | Hypothesis, definitions, falsification criteria | <img alt="Draft" src="https://img.shields.io/badge/Draft-C7F24E?style=flat-square&color=C7F24E&labelColor=15170B&label="> v0.7; lock condition not met (50 of 53 rows); critic review of v0.7 pending |
 | [`01-literature/`](01-literature/) | Literature review | <img alt="Draft" src="https://img.shields.io/badge/Draft-C7F24E?style=flat-square&color=C7F24E&labelColor=15170B&label="> |
-| [`02-model/`](02-model/) | Mathematical model and power simulation | <img alt="Draft" src="https://img.shields.io/badge/Draft-C7F24E?style=flat-square&color=C7F24E&labelColor=15170B&label="> v0.6; lock condition not met (36 of 37 rows); critic: request major changes; v0.7 planned |
+| [`02-model/`](02-model/) | Mathematical model and power simulation | <img alt="Draft" src="https://img.shields.io/badge/Draft-C7F24E?style=flat-square&color=C7F24E&labelColor=15170B&label="> v0.7; lock condition not met (50 of 53 rows); critic review of v0.7 pending |
 | [`03-data/`](03-data/) | Data schema and preparation script | <img alt="Schema drafted" src="https://img.shields.io/badge/Schema_drafted-C7F24E?style=flat-square&color=C7F24E&labelColor=15170B&label="> no data (waiting for the lock) |
 | [`04-analysis/`](04-analysis/) | Analysis and figures | <img alt="Script drafted" src="https://img.shields.io/badge/Script_drafted-C7F24E?style=flat-square&color=C7F24E&labelColor=15170B&label="> confirmatory script tested on simulated data |
 | [`05-critique/`](05-critique/) | Critiques and responses | <img alt="Active" src="https://img.shields.io/badge/Active-C7F24E?style=flat-square&color=C7F24E&labelColor=15170B&label="> |
