@@ -31,6 +31,9 @@ ROWS = {  # name: (scenario, noise, devs, lam)
     "Q1-15": ("suite turnover, scale 0.85–1.15, every 0.5–1 years", "today", 10, 0.668),
     "Q1-21": ("suite turnover, scale 0.5–1.5", "precise", 10, 0.668),
     "Q1-20": ("developer shocks + suite turnover, scale 0.7–1.3, every 0.75–1.5 years", "precise", 20, 0.668),
+    # added after the residual diagnostic (second run of this script):
+    "Q1-13": ("suite turnover, scale 0.85–1.15", "precise", 20, 0.668),
+    "IS+turnover precise 20": ("industry shocks + suite turnover, scale 0.85–1.15", "precise", 20, 0.707),
 }
 VARIANTS = [("record", "path"), ("designated", "path"), ("record", "releases"), ("designated", "releases")]
 
