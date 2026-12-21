@@ -9,7 +9,7 @@
 - v0.4 was reviewed again by GPT-6.2 ([re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md), "request major changes"). It also had a supplementary same-vendor review by Claude Fable 5.2 ([internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md)), which does not count as the protocol's critic review. One [response](../05-critique/methodology-v0.4-2026-12-20-response.md) answers both.
 - v0.5 was not reviewed: its own lock grid failed (section 6.6), and v0.6 was written in answer to that.
 - v0.6 was reviewed by GPT-6.2 ([re-review](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview.md) ("request major changes"); [response](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview-response.md)). The author, not the observer, ran it, and it was not pinned to a commit. v0.7 answers it.
-- v0.7 has not been reviewed yet. Its own lock grid fails (section 6.6).
+- v0.7 was reviewed by GPT-6.2 against commit `39db7ce` ([re-review](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview.md), "request major changes"; response pending). The author ran it at the observer's request, a recorded deviation. Its own lock grid fails (section 6.6).
 
 > Until this document is locked with the tag `prereg-v1`, no data will be collected to test the hypothesis. The lock date is written **L** below.
 
@@ -723,7 +723,8 @@ The two results are reported side by side. Neither is used to explain the other.
 - [ ] **The v0.7 lock grid passes every row.** Not met: 50 of 53 rows pass; HO-1, Q1-15 and HO-4 fail (section 6.6; [results](../02-model/power_results_v0.7.md)). A changed procedure needs a new grid with new seeds, committed before its run.
 - [ ] Observer rules on the cap rule for conditional rates (grid file), added by the author after the feasibility check
 - [x] Critic review of v0.6 by a critic from another vendor: GPT-6.2, "request major changes" (see the top of this file). *Not as planned:* the author ran it, not the observer, and it was not given a named commit and file list.
-- [ ] Critic review of v0.7, run by the observer, against a named commit and file list (`05-critique/CRITIC_BRIEF.md`, which now takes both)
+- [x] Critic review of v0.7 against a named commit and file list: GPT-6.2, "request major changes" ([re-review](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview.md)). *Not as planned:* the author ran it, at the observer's request, not the observer.
+- [ ] Response to the v0.7 re-review
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
