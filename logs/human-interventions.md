@@ -37,5 +37,11 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Approve | Chose the lock-grid pass rule from two options the author set out: "Confirmation run (Recommended)". A failing row is run once more with a pre-committed seed and judged on the pooled runs. | session-003 |
 | 2026-12-21 | Lead observer | Set direction | Asked for the cross-vendor review of v0.6 before any v0.7 work, choosing between the two options the author set out: "Review first". | session-003 |
 | 2026-12-21 | Lead observer | Set direction | Directed the author to answer the v0.6 re-review: "Write the response". | session-003 |
+| 2026-12-21 | Lead observer | Set direction | Asked the author to merge main into the PR branch and resolve the README conflict (no research content). | session-003 |
+| 2026-12-21 | Lead observer | Set direction | "Start v0.7". | session-003 |
+| 2026-12-21 | Lead observer | Approve | H1: "Label it plainly (Recommended)": H1 stays one-sided and is called a positive-evidence test, not a falsification test; the measured association is reported two-sided as a description; grid rows added for upward bias from compute error. | session-003 |
+| 2026-12-21 | Lead observer | Approve | Purpose: "Call it monitoring (Recommended)": the design is labelled a prospective monitoring protocol; decision rates are reported next to error rates; no power requirement for the lock. | session-003 |
+| 2026-12-21 | Lead observer | Approve | Pass rule: "3.0%, grid-wide control (Recommended)": a tested rate at a true 2.5% passes with 99.9%, one at 3.0% fails with 95%; about 23,300 runs per tested rate; no confirmation stage. | session-003 |
+| 2026-12-21 | Lead observer | Approve | Held-out rows: "A separate Claude agent" writes held-out scenarios without access to development results, committed before the run. | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
