@@ -158,3 +158,23 @@ The within-version figures ([`dev/diag_q1_withinversion.log`](dev/diag_q1_within
 
 This sentence is descriptive. No row, seed, error definition or pass rule changes.
 
+
+## Erratum 2 (added after the run, in response to the GPT-6.2 re-review of v0.6, finding 2)
+
+The confirmation-stage section above says: "A true rate of 2.85% would fail the pooled test more often than it passes. So this stage does not let a real excess through". The first sentence is true only **for a row that has already failed its first run**. The conclusion does not follow: the confirmation stage can only add passes, so for the whole procedure it raises the chance that a row passes at every true rate.
+
+Exact binomial figures for one tested rate, 5,000 runs per stage (first run passes at ≤ 147 misses, pooled at ≤ 281):
+
+| True rate | Single-run rule passes | With confirmation passes | Passes on confirmation, if it failed first |
+|---|---|---|---|
+| 2.50% | 97.7% | 99.2% | 65.9% |
+| 2.75% | 80.7% | 84.9% | 21.7% |
+| 2.85% | 66.9% | 70.4% | 10.6% |
+| 3.00% | 42.3% | 43.8% | 2.6% |
+| 3.25% | 11.5% | 11.5% | 0.1% |
+
+The stage adds at most about four percentage points, near 2.75%. The larger weakness is the base rule itself, which passes a true rate of 2.85% two times in three (GPT finding 6).
+
+In the v0.6 run the confirmation stage changed no verdict. Only Q1-18 was confirmed, and it failed both the first run and the pooled test.
+
+No row, seed, error definition or pass rule of this grid changes.

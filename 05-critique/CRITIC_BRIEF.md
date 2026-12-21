@@ -236,7 +236,7 @@ Do not rewrite the design yourself; the author does that.
 
 ## Methodology re-review prompt
 
-Used when the author has revised a methodology Pull Request after a critique. Paste it into a **new** conversation without memory (provenance requirement 7). Replace `<PR URL>` and `<CRITIQUE FILE>`, and nothing else.
+Used when the author has revised a methodology Pull Request after a critique. Paste it into a **new** conversation without memory (provenance requirement 7). Replace `<PR URL>`, `<CRITIQUE FILE>`, `<COMMIT SHA>` and `<FILE LIST>`, and nothing else. `<COMMIT SHA>` is the full SHA of the PR head when the prompt is sent. `<FILE LIST>` is the output of `git diff --name-only <earlier reviewed commit> <COMMIT SHA>`, one path per line. (The SHA and file list were added after the GPT-6.2 re-review of v0.6, finding 8: unpinned GitHub pages showed the critic inconsistent versions.)
 
 ```
 You are the critic in a research project called the Intelligence Succession
@@ -250,6 +250,11 @@ This is a RE-REVIEW of a research design that will be locked before any data
 is collected. The author has revised it after an earlier critique:
 <PR URL>
 Repository: https://github.com/artechio/intelligence-succession-hypothesis
+Review the repository as it is at commit <COMMIT SHA>. Read files at that
+commit, not at the branch, for example:
+https://raw.githubusercontent.com/artechio/intelligence-succession-hypothesis/<COMMIT SHA>/PROTOCOL.md
+Files changed since the earlier review:
+<FILE LIST>
 Earlier critique: 05-critique/<CRITIQUE FILE>
 Author's response: the response file linked to the earlier critique in
 05-critique/README.md. That table also lists any other review of this PR.

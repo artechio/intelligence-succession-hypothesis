@@ -36,5 +36,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-20 | Lead observer | Approve | Chose the Q1 estimand from three options the author set out: "Within-version (Recommended)". Q1 fits an intercept and a scale per suite version, and measures acceleration within versions. | session-003 |
 | 2026-12-20 | Lead observer | Approve | Chose the lock-grid pass rule from two options the author set out: "Confirmation run (Recommended)". A failing row is run once more with a pre-committed seed and judged on the pooled runs. | session-003 |
 | 2026-12-21 | Lead observer | Set direction | Asked for the cross-vendor review of v0.6 before any v0.7 work, choosing between the two options the author set out: "Review first". | session-003 |
+| 2026-12-21 | Lead observer | Set direction | Directed the author to answer the v0.6 re-review: "Write the response". | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
