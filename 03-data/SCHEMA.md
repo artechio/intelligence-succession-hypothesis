@@ -65,6 +65,8 @@ Records for an organisation not in this list are excluded and logged.
 | `announced_date` | First public announcement, if before release |
 | `first_evaluated_date` | Earliest published evaluation of the model, if known |
 | `suite_version` | Version of the benchmark suite. For the ECI: the method version, named by the date of its changelog entry |
+| `designated_frontier` | 1 if the developer presented the model at release as its most capable model, 0 otherwise (pre-registration §3.1, v0.7). Decided from release documents only, before and without looking at the model's measured figure; the same value on every record of the model |
+| `designation_source_url` | Release document the designation is taken from |
 | `horizon_minutes` | Primary series: the 50% time horizon in minutes |
 | `index_value` | Secondary series: the ECI value (general index) |
 | `ci_low_minutes`, `ci_high_minutes` | Published interval, recorded but not used |
@@ -73,7 +75,7 @@ Records for an organisation not in this list are excluded and logged.
 
 **ECI records** are copied from each snapshot. A model whose value changes between snapshots gets a new record with the later snapshot's date (one record per model and value change).
 
-**Models from before L are entered too.** They do not enter the analysis, but they count for the frontier rule: a model is a frontier model if its C is at least the highest C of any earlier model of the same developer **on the same suite version**. The same holds for models excluded by rules 5.1.2 and 5.1.3.
+**Frontier models (v0.7)** are the models with `designated_frontier` = 1. The measured figure plays no part: v0.6's record-high rule (a model is frontier if its C is at least the highest C of the developer's earlier models on the same suite version) was dropped, because selecting on the noisy figure biased Q1 (`02-model/dev_v07/`). Models from before L may still be entered; they are not observations.
 
 ### 2.4 `suite_versions.csv`: order of benchmark versions
 
@@ -134,7 +136,7 @@ Checks 3 (dated), 4 (aligned) and 5 (consistent) are applied by the script to th
 3. Keeps **one observation per developer and model**: its figure on the newest suite version that measured it. H1 and Q1 give each suite version its own intercept, so no conversion between versions is needed for them.
 4. **Links consecutive suite versions for generation counts only**, by an offset (the mean difference), if at least five models were measured on both; otherwise the new version starts a new **chain**. The slope of new on old values is written to `linking.csv` as a diagnostic. `ln_c_chain` is ln C converted to the newest version of its chain.
 5. Marks a model as an **observation** if it was released after L, was not announced or evaluated on or before L, and its figure was first published after L.
-6. Marks **frontier** models, within each developer and **suite version**: at least as high as every figure on that version of the developer's models released earlier, and as every other same-day release. Models before L count. The order of same-day releases does not matter.
+6. Marks **frontier** models: those with `designated_frontier` = 1 (v0.7). It rejects a record whose designation is missing or not 0/1, and a model whose records disagree.
 7. Computes **study time**: exactly k at boundary k, linear in days between boundaries.
 
 **S, K and H (sections 3.2–3.4, 5.1, 5.2)**
@@ -161,7 +163,7 @@ The list is defined by a rule (section 5.2) that refers to L. It is therefore fi
 ## 5. Interpretations the critic should check
 
 These points are written into the pre-registration v0.5 (sections 3.1, 4, 5.2, 6.1, 6.2 and 6.5), and the scripts implement them as follows.
-- **Frontier rule across the cutoff.** Models released before L, or excluded by rules 5.1.2–5.1.3, still count when deciding whether a later model is a frontier model, as "the highest measured C of any model from that developer so far" requires. They are not observations.
+- **Frontier designation (v0.7).** Whether a model is a frontier model does not depend on other models or on any measured figure, so models before L, or excluded by rules 5.1.2–5.1.3, no longer affect it.
 - **Units.** H1 and Q1 use developers as units, with an intercept per suite version inside each developer's window slopes and Q1 fit. Sensitivity analysis 10 uses developer-versions instead. **Gates count distinct developers** (at least three), in H1 and Q1.
 - **Several versions.** A model measured on several versions uses its first-published figure on the newest of them.
 - **Ranges and rounding.** Their standard errors are added in quadrature to the reported one.
