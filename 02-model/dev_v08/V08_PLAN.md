@@ -73,3 +73,11 @@ Logs are next to the scripts in this folder. None of these runs used a lock seed
 2. Under the reduced-power rule, a rate with denominator 0 passes (no run reached the analysis; count 0 ≤ limit 0).
 3. A change of attribution method within an S series starts a new series, whose method date is the new method's publication date (as for the other changes in §3.2, points 1–4). The classification protocol remains an allowed departure only if the published method already allows for it.
 4. K series need no published attribution method.
+
+## Observer decisions after the diagnostics (logs/human-interventions.md, 2026-12-21)
+
+- **H1:** kept as a test under pre-fixed attribution, with its error control stated as conditional on no S error that follows capability growth above about 0.2 points of S. Selective-attribution rows are reported, not tested; HO-1 is reclassified by this decision.
+- **Q1:** suite versions with fewer than 3 frontier models of the developer, or spanning less than 0.75 years, are dropped before the fit (values fixed before the test below).
+- **Additions 1–4 above:** approved.
+
+**Test of the Q1 rule** (`diag_v08_q1_rule`, seeds 20300601+, one run, no tuning after it): with versions every 0.75–1.5 or 1–2 years the bias is gone (median ĝ − realised g −0.005 to +0.001) and every one-sided miss is at or below 2.52 %. With versions every 0.5–1 years Q1 almost never qualifies (49 of 40,000 runs pass the gate with 10 developers, 289 with 20); its false decisions over all runs are at most 0.02 %. The price: if the real suite is revised about yearly or faster, Q1 will usually be "not identifiable".

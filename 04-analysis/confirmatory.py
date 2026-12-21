@@ -43,6 +43,8 @@ MIN_MODELS_WINDOW = 3
 MIN_WINDOWS = 3                 # a developer qualifies with >= 3 eligible windows
 MIN_DEVS = 3                    # gate for H1 and Q1: distinct developers
 MIN_MODELS_Q1 = 6
+Q1_MIN_VERSION_MODELS = 3              # v0.8 (section 6.2): a suite version counts for Q1 only
+Q1_MIN_VERSION_SPAN = 0.75             # with at least 3 frontier models spanning 0.75 years
 T_END = 5.0                     # L + 60 months in study years
 NOT_ID = "not identifiable"
 
@@ -317,6 +319,20 @@ def refine(curve):
     return float(G_GRID[i] + off * (G_GRID[1] - G_GRID[0])), i
 
 
+def q1_keep(t, sv):
+    """v0.8 (observer's decision, 2026-12-21): Q1 uses, for each developer, only
+    the suite versions on which it has at least Q1_MIN_VERSION_MODELS frontier
+    models whose release dates span at least Q1_MIN_VERSION_SPAN years; the
+    other versions' models are dropped before the fit. Returns a boolean mask."""
+    t, sv = np.asarray(t, dtype=float), np.asarray(sv)
+    keep = np.zeros(len(t), dtype=bool)
+    for v in np.unique(sv):
+        m = sv == v
+        if m.sum() >= Q1_MIN_VERSION_MODELS and t[m].max() - t[m].min() >= Q1_MIN_VERSION_SPAN:
+            keep |= m
+    return keep
+
+
 def q1_fit(pts, equal_scale=False):
     """Section 6.2, for one developer: ln C_i = a_v + s_v (exp(g tau_i) - 1) / g,
     tau = t - 2.5, an intercept a_v and a scale s_v for each suite version v,
@@ -371,8 +387,12 @@ def run_q1(cap, by_version=False, equal_scale=False):
     per = {}
     for u, (dev, models) in sorted(units.items()):
         pts = [p for p in models if 0 < p[0] <= T_END]
+        n_all = len(pts)
+        if pts:
+            keep = q1_keep([p[0] for p in pts], [str(p[2]) for p in pts])
+            pts = [p for p, k in zip(pts, keep) if k]
         g_d, reason = q1_fit(pts, equal_scale)
-        per[u] = dict(n_models=len(pts), n_versions=len({p[2] for p in pts}), g=g_d,
+        per[u] = dict(n_models_before_version_rule=n_all, n_models=len(pts), n_versions=len({p[2] for p in pts}), g=g_d,
                       qualifies=g_d is not None, reason=reason)
     acc = [v["g"] for v in per.values() if v["qualifies"]]
     qual = [u for u, v in per.items() if v["qualifies"]]

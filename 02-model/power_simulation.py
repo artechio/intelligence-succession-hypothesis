@@ -143,6 +143,8 @@ MIN_MODELS_WINDOW = 3
 MIN_WINDOWS = 3
 MIN_DEVS = 3                           # gate for H1 and Q1
 MIN_MODELS_Q1 = 6
+Q1_MIN_VERSION_MODELS = 3              # v0.8: a suite version counts for Q1 only with at least
+Q1_MIN_VERSION_SPAN = 0.75             # 3 frontier models of the developer spanning 0.75 years
 NOMINAL = 0.025
 # noise scenarios: (sigma on ln C per model, sigma on S in percentage points / 100)
 NOISE = {
@@ -245,6 +247,7 @@ def simulate(rng, n, lam, sc=None, groups=1):
         shock_r = shock_r + sc["idio"] * rng.normal(0, 1, (n, YEARS))
 
     ln_c = np.zeros((n, STEPS + 1))
+    rate = np.full((n, STEPS + 1), R0)                 # instantaneous growth rate of ln C
     ln_k = np.zeros((n, STEPS + 1))
     z = np.zeros((n, STEPS + 1))
     s_path = np.zeros((n, STEPS + 1))
@@ -260,6 +263,7 @@ def simulate(rng, n, lam, sc=None, groups=1):
         r = R0 * np.exp((PHI - 1) * ln_c[:, i] + lam_d * (z[:, i] - z0) + MU * ln_k[:, i]
                         + shock_r[:, y])
         ln_c[:, i + 1] = ln_c[:, i] + r * DT
+        rate[:, i] = r
         ln_k[:, i + 1] = ln_k[:, i] + gk_year[:, y] * DT
         rise = slope[:, y]
         if variant == "reverse":
@@ -267,7 +271,18 @@ def simulate(rng, n, lam, sc=None, groups=1):
         lg = lg + rise * DT
 
     gaps = rng.uniform(2, 6, (n, MAX_REL)) / 12
-    rel = np.concatenate([np.zeros((n, 1)), np.cumsum(gaps, axis=1)], axis=1)[:, :MAX_REL]
+    a_rt = sc.get("release_timing")
+    if a_rt:
+        # v0.8 (GPT-6.2 re-review of v0.7, finding 3): releases come sooner after fast
+        # growth: each gap is scaled by exp(-a (r / R0 - 1)), r the growth rate at the
+        # previous release, and kept within 1-12 months
+        rel = np.zeros((n, MAX_REL))
+        for j in range(1, MAX_REL):
+            i0 = np.minimum(np.round(rel[:, j - 1] / DT).astype(int), STEPS)
+            r_prev = rate[np.arange(n), i0]
+            rel[:, j] = rel[:, j - 1] + np.clip(gaps[:, j] * np.exp(-a_rt * (r_prev / R0 - 1)), 1 / 12, 1.0)
+    else:
+        rel = np.concatenate([np.zeros((n, 1)), np.cumsum(gaps, axis=1)], axis=1)[:, :MAX_REL]
     valid = rel <= YEARS
     idx = np.minimum(np.round(rel / DT).astype(int), STEPS)
     true_c_rel = np.take_along_axis(ln_c, idx, axis=1)
@@ -328,19 +343,41 @@ def measure(rng, sim, sigma_c, sigma_s, sc=None):
     scale = np.take_along_axis(sim["seg_scale"], seg, axis=1)
     measured = scale * sim["true_c_rel"] + off + rng.normal(0, sigma_c, sim["true_c_rel"].shape)
     frontier = sim["valid"].copy()
+    # v0.8 (finding 7): designations that miss some frontier models, at random or,
+    # against the rule of section 3.1, more often when the figure is low
+    if sc.get("designation_miss"):
+        frontier &= rng.random(frontier.shape) >= sc["designation_miss"]
+    if sc.get("designation_low"):
+        prev_max = np.maximum.accumulate(np.where(sim["valid"], measured, -np.inf), axis=1)
+        prev_max = np.concatenate([np.full((n, 1), -np.inf), prev_max[:, :-1]], axis=1)
+        low = sim["valid"] & (measured < prev_max) & (seg == np.concatenate([seg[:, :1], seg[:, :-1]], axis=1))
+        frontier &= ~(low & (rng.random(frontier.shape) < sc["designation_low"]))
     s_obs = np.zeros((n, YEARS + 1))
     k_obs = np.zeros((n, YEARS + 1))
     s_err = sigma_s * sc.get("s_mult", 1.0)
     k_sig = sc.get("k_sigma", SIGMA_K)
+    rho_s = sc.get("s_ar", 0.0)                        # v0.8: persistent S error, AR(1) across years
+    prev = None
     for b in range(1, YEARS + 1):
         s_true = boundary(sim["s"], b)
-        noise = rng.normal(0, s_err, n)
+        noise = rng.normal(0, s_err, n)                # without s_ar: the v0.7 draws, unchanged
+        if rho_s and prev is not None:
+            noise = rho_s * prev + math.sqrt(1 - rho_s * rho_s) * noise
+        prev = noise
         sel = sc.get("selective")
         if sel and b >= 2:                                 # v0.8: a number scales the strength; True = 1
             growth = boundary(sim["ln_c"], b) - boundary(sim["ln_c"], b - 1)
             noise = noise + 0.05 * (1.0 if sel is True else float(sel)) * (growth - R0) / 0.3   # more credit to AI after good years
         s_obs[:, b] = np.clip(s_true + noise, 0.001, 0.999)
         k_obs[:, b] = boundary(sim["ln_k"], b) + rng.normal(0, k_sig, n)
+        # v0.8 (finding 7): S figures not published, at random or after a slow year
+        miss = np.zeros(n, dtype=bool)
+        if sc.get("s_missing"):
+            miss |= rng.random(n) < sc["s_missing"]
+        if sc.get("s_missing_slow") and b >= 2:
+            slow = boundary(sim["ln_c"], b) - boundary(sim["ln_c"], b - 1) < R0
+            miss |= slow & (rng.random(n) < sc["s_missing_slow"])
+        s_obs[miss, b] = np.nan
     return dict(measured=measured, frontier=frontier, s_obs=s_obs, k_obs=k_obs, sigma_s=sigma_s)
 
 
@@ -454,7 +491,7 @@ def analyse_h1(sim, obs, rows):
         m = fr & (rel >= w) & (rel < w + 1)
         r = seg_slopes(rel, meas, m, seg)
         s0, s1 = s_obs[:, w], s_obs[:, w + 1]
-        cap_ok = (s0 <= S_CAP) & (s1 <= S_CAP)
+        cap_ok = (s0 <= S_CAP) & (s1 <= S_CAP)          # False where an S figure is missing (nan)
         has = ~np.isnan(r)
         with_models += int(has.sum())
         capped += int((has & ~cap_ok).sum())
@@ -509,6 +546,20 @@ def h1_interval(M, y, g):
     half = max(half_ols, half_cr)
     est = float(coef[0])
     return est, est - half, est + half
+
+
+def q1_keep(t, sv):
+    """v0.8 (observer's decision, 2026-12-21): Q1 uses, for each developer, only
+    the suite versions on which it has at least Q1_MIN_VERSION_MODELS frontier
+    models whose release dates span at least Q1_MIN_VERSION_SPAN years; the
+    other versions' models are dropped before the fit. Returns a boolean mask."""
+    t, sv = np.asarray(t, dtype=float), np.asarray(sv)
+    keep = np.zeros(len(t), dtype=bool)
+    for v in np.unique(sv):
+        m = sv == v
+        if m.sum() >= Q1_MIN_VERSION_MODELS and t[m].max() - t[m].min() >= Q1_MIN_VERSION_SPAN:
+            keep |= m
+    return keep
 
 
 def q1_fit(tau, y, sg):
@@ -577,7 +628,8 @@ def analyse_q1(sim, obs, rows):
     truec = sim["true_c_rel"][rows]
     acc, who, tgt = [], [], []
     for d in range(len(rows)):
-        u = use[d]
+        u = np.flatnonzero(use[d])
+        u = u[q1_keep(rel[d][u], seg[d][u])]
         g_d, _ = q1_fit(rel[d][u] - 2.5, meas[d][u], seg[d][u])
         if g_d is not None:
             acc.append(g_d)

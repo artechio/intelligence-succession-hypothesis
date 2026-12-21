@@ -62,6 +62,11 @@ SCENARIOS = [                    # (noise, developers, lambda, scenario options,
     ("today", 3, 0.3, {"turnover": "scale"}, 150),    # few developers: Q1 gate failures
     ("today", 10, 0.9, {"turnover": "scale", "scale": (0.7, 1.3), "gap": (0.5, 1)}, 100),   # v0.6
     ("precise", 20, 0.668, {"turnover": "scale", "variant": "industry shocks"}, 60),       # v0.6
+    # v0.8 (GPT-6.2 re-review of v0.7, findings 3 and 7): options that change the files
+    ("precise", 10, 0.703, {"s_missing": 0.2, "s_missing_slow": 0.4}, 100),   # S figures not published
+    ("today", 10, 0.668, {"designation_miss": 0.2, "turnover": "scale", "gap": (0.5, 1)}, 80),
+    ("today", 10, 0.668, {"designation_low": 0.5, "turnover": "scale"}, 80),
+    ("precise", 10, 0.703, {"release_timing": 1.0, "s_ar": 0.7}, 80),
 ]
 
 
@@ -93,7 +98,7 @@ def to_raw(sim, obs, rows, B):
             raw["capability"].append(blank(
                 "capability", record_id="c%d_%d" % (d, j), series="primary", developer_id=dev,
                 model_id="m%d_%d" % (d, j), release_date=day.isoformat(), suite_version="v%d" % sim["seg"][row, j],
-                designated_frontier="1", designation_source_url="simulated",
+                designated_frontier="1" if obs["frontier"][row, j] else "0", designation_source_url="simulated",
                 designation_date=day.isoformat(),
                 horizon_minutes=repr(math.exp(obs["measured"][row, j])),
                 published_date=(day + timedelta(days=1)).isoformat()))
@@ -108,6 +113,8 @@ def to_raw(sim, obs, rows, B):
             for b in range(1, ps.YEARS + 1):
                 start, end = prep.target_quarter(B[b])
                 v = obs["s_obs"][row, b] if q == "S" else math.exp(obs["k_obs"][row, b])
+                if not np.isfinite(v):
+                    continue                     # v0.8: a figure that was not published
                 raw["measurements"].append(blank(
                     "measurements", record_id="%s_%d" % (sid, b), series_id=sid,
                     period_start=start.isoformat(), period_end=end.isoformat(),
