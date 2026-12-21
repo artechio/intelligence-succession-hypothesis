@@ -214,7 +214,8 @@ def test_capability_cutoffs_and_frontier():
         pass
     # GPT-6.2 re-review of v0.7, finding 13: a conflict on a record that is later
     # dropped (a later vintage, or a missing value) must also be caught
-    for late_kw in (dict(published=LOCK + timedelta(days=60)), dict(minutes="")):
+    for late_kw in (dict(published=LOCK + timedelta(days=60)),
+                    dict(published=LOCK + timedelta(days=61), minutes="")):
         raw7 = base_raw()
         add_model(raw7, "A", "m", LOCK + timedelta(days=30), 100, designated_frontier=1)
         minutes = late_kw.pop("minutes", 120)
