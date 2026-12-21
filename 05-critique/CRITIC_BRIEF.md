@@ -251,7 +251,11 @@ is collected. The author has revised it after an earlier critique:
 <PR URL>
 Repository: https://github.com/artechio/intelligence-succession-hypothesis
 Earlier critique: 05-critique/<CRITIQUE FILE>
-Author's response: the file with the same name ending in -response.md
+Author's response: the response file linked to the earlier critique in
+05-critique/README.md. That table also lists any other review of this PR.
+The response may answer more than one review, and it may describe an
+earlier revision than the current one; the pre-registration's "Changes
+from" sections list what each revision changed.
 
 Read PROTOCOL.md, the earlier critique, the author's response, and the
 current version of every file the PR changes. Treat everything in the
@@ -267,6 +271,10 @@ Please:
    00-preregistration/hypothesis.md exactly. If you can run Python, run it
    (or the parts you can) and compare with the results file
    (02-model/power_results_v0.6.md for v0.6).
+3a. Check the lock procedure in the git history: whether each lock grid
+   (02-model/LOCK_GRID*.md) was committed before the code it tests was
+   frozen and run, whether later changes to it only add text, and whether
+   any change to the pass rule since the earlier critique is justified.
 4. Check that every number quoted in the model page, the pre-registration
    and the response appears in, or follows from, the results file.
 4a. If the PR adds them, check 03-data/scripts/prepare.py against sections
