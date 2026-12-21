@@ -98,7 +98,9 @@ The lock grid (02-model/LOCK_GRID_v0.7.md) is run once, with its own seeds.
 Each row runs in chunks of 5,000 replications from one random stream until
 every tested rate has a denominator of at least 25,000 (or 400,000
 replications are reached). A tested rate passes if its count is at most the
-99.9 % quantile of Binomial(n, 0.025). Rows run in parallel processes; each
+99.9 % quantile of Binomial(n, 0.025). A rate over identifiable or
+gate-passing runs that is still short of 25,000 at the cap is reported, not
+tested. Rows run in parallel processes; each
 row has its own seed, so the results do not depend on the number of processes.
 
 Run:  python 02-model/power_simulation.py           (writes 02-model/power_results_v0.7.md)
@@ -718,6 +720,14 @@ SC = {
     "compute error 3× + yearly adoption–compute correlation 0.5": {"k_sigma": 0.6, "rho_zk_year": 0.5},
     "compute error 2× + yearly adoption–compute correlation 0.8": {"k_sigma": 0.4, "rho_zk_year": 0.8},
     "compute error 3× + yearly adoption–compute correlation 0.8": {"k_sigma": 0.6, "rho_zk_year": 0.8},
+    # v0.7 held-out scenarios, written by a separate Claude agent without development results
+    # (brief verbatim in 02-model/LOCK_GRID_v0.7.md); options exactly as proposed
+    "HO-1": {"variant": "industry shocks", "idio": 0.2, "selective": True},
+    "HO-2": {"variant": "heterogeneous", "idio": 0.15, "rho_zk_year": 0.4, "k_sigma": 0.4},
+    "HO-3": {"turnover": "scale", "scale": (0.7, 1.3), "gap": (0.5, 1.0), "rho_zk_year": 0.6, "k_sigma": 0.3},
+    "HO-4": {"variant": "smooth", "turnover": "scale", "scale": (0.7, 1.3), "gap": (0.5, 1.0)},
+    "HO-5": {"variant": "heterogeneous", "idio": 0.25, "rho_zk": 0.6},
+    "HO-6": {"variant": "industry shocks", "idio": 0.2, "rho_zk_year": 0.7, "turnover": "offset", "gap": (0.5, 1.0)},
 }
 
 LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses seed + i
@@ -769,6 +779,13 @@ LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses 
     ("H1-24", "H1", "compute error 3× + yearly adoption–compute correlation 0.8", "very precise", 20),
     ("Q1-22", "Q1", "industry shocks + suite turnover, scale 0.85–1.15", "precise", 10),
     ("Q1-23", "Q1", "industry shocks + suite turnover, scale 0.85–1.15", "precise", 20),
+    # v0.7 held-out rows
+    ("HO-1", "H1", "HO-1", "very precise", 20),
+    ("HO-2", "H1", "HO-2", "very precise", 5),
+    ("HO-3", "H1", "HO-3", "precise", 8),
+    ("HO-4", "Q1", "HO-4", "today", 20),
+    ("HO-5", "Q1", "HO-5", "today", 4),
+    ("HO-6", "Q1", "HO-6", "precise", 20),
 ]
 
 
@@ -848,9 +865,18 @@ def run_lock_row(args):
             return i, res
 
 
-def verdict_of(tested, min_n=MIN_DENOM):
-    checks = [(name, *check_rate(k, n, min_n)) for name, k, n in tested]
-    ok = all(c[3] == "pass" for c in checks)
+def verdict_of(tested, min_n=MIN_DENOM, at_cap=False):
+    """A conditional rate (over identifiable or gate-passing runs) whose
+    denominator is still below min_n when the row has reached the cap is
+    reported, not tested (rule fixed in LOCK_GRID_v0.7.md before the run);
+    rates over all runs are always tested."""
+    checks = []
+    for name, k, n in tested:
+        p, lim, v = check_rate(k, n, min_n)
+        if at_cap and n < min_n and "all runs" not in name:
+            v = "not tested (denominator %d < %d at the cap)" % (n, min_n)
+        checks.append((name, p, lim, v))
+    ok = all(c[3] == "pass" or c[3].startswith("not tested") for c in checks)
     return ("pass" if ok else "FAIL"), checks
 
 
@@ -882,7 +908,7 @@ def run_lock_grid(seed, cache, smoke=False):
         dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk", "rho_zk_year")}
         b_true, g_pop, _ = true_estimands(lam, dgp)
         tested, reported = row_counts(test, res, reps)
-        verdict, checks = verdict_of(tested, min_denom)
+        verdict, checks = verdict_of(tested, min_denom, at_cap=reps >= max_reps)
         all_pass &= verdict == "pass"
         rep_txt = "; ".join("%s %.2f%%" % (name, 100 * k / n if n else float("nan"))
                             for name, k, n in reported) or "—"

@@ -1,0 +1,6 @@
+HO-1 runs; lambda 0.671; smallest denominator share 0.891 -> about 28058 replications for 25000
+HO-2 runs; lambda 0.537; smallest denominator share 0.796 -> about 31407 replications for 25000
+HO-3 runs; lambda 0.499; smallest denominator share 0.004 -> about 6250000 replications for 25000
+HO-4 runs; lambda 0.440; smallest denominator share 0.732 -> about 34153 replications for 25000
+HO-5 runs; lambda 0.770; smallest denominator share 1.000 -> about 25000 replications for 25000
+HO-6 runs; lambda 0.757; smallest denominator share 0.875 -> about 28571 replications for 25000
