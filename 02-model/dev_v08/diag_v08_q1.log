@@ -1,0 +1,41 @@
+done row 0
+done row 1
+done row 2
+done row 3
+done row 4
+done row 5
+done row 6
+done row 7
+done row 8
+done row 9
+done row 10
+done row 11
+done row 12
+done row 13
+done row 14
+done row 15
+done row 16
+done row 17
+done row 18
+done row 19
+options | noise | devs | lambda | gate-passing | lower above g | upper below g | false sup / con (all runs)
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (0.5, 1.0)} | today | 10 | 0.668 | 10492 | 2.411% | 2.936% | 0.480% / 0.608%
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (0.5, 1.0)} | today | 20 | 0.668 | 17913 | 2.574% | 2.981% | 0.832% / 0.984%
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (0.5, 1.0)} | precise | 20 | 0.668 | 21791 | 2.308% | 2.143% | 0.812% / 0.624%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (0.5, 1.0)} | today | 10 | 0.668 | 10379 | 2.592% | 2.756% | 0.464% / 0.544%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (0.5, 1.0)} | today | 20 | 0.668 | 17694 | 2.538% | 3.018% | 0.832% / 0.948%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (0.5, 1.0)} | precise | 20 | 0.668 | 21773 | 2.048% | 2.122% | 0.728% / 0.636%
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (0.75, 1.5)} | today | 10 | 0.668 | 24978 | 2.382% | 2.290% | 1.016% / 0.920%
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (0.75, 1.5)} | today | 20 | 0.668 | 25000 | 2.448% | 2.540% | 1.136% / 0.976%
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (0.75, 1.5)} | precise | 20 | 0.668 | 25000 | 2.144% | 1.732% | 0.716% / 0.480%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (0.75, 1.5)} | today | 10 | 0.668 | 24980 | 2.378% | 2.326% | 1.024% / 0.936%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (0.75, 1.5)} | today | 20 | 0.668 | 24999 | 2.320% | 2.468% | 1.056% / 1.092%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (0.75, 1.5)} | precise | 20 | 0.668 | 25000 | 2.308% | 1.884% | 0.752% / 0.560%
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (1.0, 2.0)} | today | 10 | 0.668 | 25000 | 2.308% | 2.036% | 0.912% / 0.644%
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (1.0, 2.0)} | today | 20 | 0.668 | 25000 | 2.572% | 2.104% | 1.028% / 0.676%
+{'turnover': 'scale', 'scale': (0.85, 1.15), 'gap': (1.0, 2.0)} | precise | 20 | 0.668 | 25000 | 1.728% | 1.204% | 0.444% / 0.220%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (1.0, 2.0)} | today | 10 | 0.668 | 25000 | 2.404% | 2.084% | 0.932% / 0.740%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (1.0, 2.0)} | today | 20 | 0.668 | 25000 | 2.356% | 1.952% | 1.012% / 0.768%
+{'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (1.0, 2.0)} | precise | 20 | 0.668 | 25000 | 1.608% | 1.192% | 0.408% / 0.280%
+{'variant': 'smooth', 'turnover': 'scale', 'scale': (0.7, 1.3), 'gap': (0.5, 1.0)} | today | 20 | 0.440 | 18349 | 2.485% | 3.074% | 0.940% / 1.012%
+{'turnover': 'offset', 'gap': (0.5, 1.0)} | today | 10 | 0.668 | 10666 | 2.531% | 2.560% | 0.520% / 0.528%

@@ -54,12 +54,13 @@ COLUMNS = {
                    "basis_source_url", "notes"],
     "capability": ["record_id", "series", "developer_id", "model_id", "model_name",
                    "release_date", "announced_date", "first_evaluated_date", "suite_version",
-                   "designated_frontier", "designation_source_url", "horizon_minutes", "index_value", "ci_low_minutes", "ci_high_minutes", "published_date",
+                   "designated_frontier", "designation_source_url", "designation_date", "horizon_minutes", "index_value", "ci_low_minutes", "ci_high_minutes", "published_date",
                    "source_url", "notes"],
     "suite_versions": ["series", "suite_version", "order", "notes"],
     "series": ["series_id", "quantity", "developer_id", "publisher", "source_tag",
                "definition_url", "sampling_design", "check_public", "check_defined",
-               "check_scope", "deviations", "ai_systems", "author_exposure", "notes"],
+               "check_scope", "attribution_method_url", "attribution_method_published",
+               "deviations", "ai_systems", "author_exposure", "notes"],
     "measurements": ["record_id", "series_id", "period_start", "period_end", "value",
                      "range_low", "range_high", "rounding_step", "se_reported", "unit",
                      "published_date", "source_url", "notes"],
@@ -247,7 +248,7 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
     # model must carry 0 or 1, and all must agree, checked before any record is
     # dropped (missing values, vintage). Corrected after the GPT-6.2 re-review of
     # v0.7, finding 13: the check used to see only the figures kept.
-    desig = {}
+    desig, desig_date = {}, {}
     for r in rows:
         if r["developer_id"] not in roots:
             continue
@@ -258,6 +259,25 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         if desig.setdefault(key, r["designated_frontier"]) != r["designated_frontier"]:
             raise SchemaError("capability.csv: model %s of %s has conflicting designated_frontier values"
                               % (r["model_id"], key[0]))
+        # v0.8 (GPT-6.2 re-review of v0.7, finding 13): the designation's source and
+        # the date of that source are required, the same on every record of the model
+        d = parse_date(r["designation_date"])
+        if not r["designation_source_url"] or d is None:
+            raise SchemaError("capability.csv %s: designation source URL and date are required (section 3.1, v0.8)"
+                              % r["record_id"])
+        if desig_date.setdefault(key, d) != d:
+            raise SchemaError("capability.csv: model %s of %s has conflicting designation dates"
+                              % (r["model_id"], key[0]))
+    # a designation whose source is dated after the model's first published figure
+    # (on either capability series) could have been made with the figure in view:
+    # the model's records are excluded (section 3.1, v0.8)
+    first_fig = {}
+    for r in raw["capability"]:
+        pub = parse_date(r["published_date"])
+        if r["developer_id"] in roots and pub is not None:
+            key = (roots[r["developer_id"]], r["model_id"])
+            first_fig[key] = min(pub, first_fig.get(key, pub))
+    late = {key for key, d in desig_date.items() if key in first_fig and d > first_fig[key]}
     # one figure per (developer, model, suite version): first or latest published
     groups = {}
     for r in rows:
@@ -265,6 +285,10 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         if r["developer_id"] not in roots:
             log.append(dict(file="capability.csv", record_id=rid, decision="exclude",
                             rule="5.2", reason="developer not in developer list"))
+            continue
+        if (roots[r["developer_id"]], r["model_id"]) in late:
+            log.append(dict(file="capability.csv", record_id=rid, decision="exclude", rule="3.1",
+                            reason="designation source dated after the model's first published figure"))
             continue
         ln_c = capability_ln(r, series, raw["study"])
         if not r["release_date"] or not r["published_date"] or ln_c is None:
@@ -404,6 +428,13 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
             fails.append(("3.4", "validity check 'tagged' not passed"))
         if q == "S" and not info["sampling_design"]:
             fails.append(("3.4", "validity check 'uncertainty': no sampling design"))
+        # v0.8 (section 3.2, observer's decision): S counts only if the method that
+        # attributes work to AI or to humans was published before the period measured
+        method_pub = None
+        if q == "S":
+            method_pub = parse_date(info["attribution_method_published"])
+            if not info["attribution_method_url"] or method_pub is None:
+                fails.append(("3.2", "attribution method not published in advance (no method URL or date)"))
         if info["author_exposure"] == "yes":
             fails.append(("5.1.6", "author had non-public information about this series"))
 
@@ -437,6 +468,8 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
                 why = ("3.4", "validity check 'aligned': period is not the target calendar quarter")
             elif q in ("S", "K") and not start > lock:
                 why = ("5.1.1", "measured period begins on or before L")
+            elif q == "S" and method_pub is not None and not start > method_pub:
+                why = ("3.2", "measured period begins on or before the attribution method was published")
             elif q == "H" and not end > lock:
                 why = ("5.1.1", "measured on or before L")
             elif not first_pub > lock:

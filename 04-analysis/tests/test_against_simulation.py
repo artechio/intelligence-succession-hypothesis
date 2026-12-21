@@ -93,7 +93,8 @@ def to_raw(sim, obs, rows, B):
             raw["capability"].append(blank(
                 "capability", record_id="c%d_%d" % (d, j), series="primary", developer_id=dev,
                 model_id="m%d_%d" % (d, j), release_date=day.isoformat(), suite_version="v%d" % sim["seg"][row, j],
-                designated_frontier="1",
+                designated_frontier="1", designation_source_url="simulated",
+                designation_date=day.isoformat(),
                 horizon_minutes=repr(math.exp(obs["measured"][row, j])),
                 published_date=(day + timedelta(days=1)).isoformat()))
         for q, tag in (("S", "D"), ("K", "I")):
@@ -101,7 +102,9 @@ def to_raw(sim, obs, rows, B):
             raw["series"].append(blank("series", series_id=sid, quantity=q, developer_id=dev,
                                        source_tag=tag, sampling_design="simulated" if q == "S" else "",
                                        check_public="pass", check_defined="pass", check_scope="pass",
-                                       author_exposure="no"))
+                                       author_exposure="no",
+                                       attribution_method_url="simulated" if q == "S" else "",
+                                       attribution_method_published=(LOCK - timedelta(days=1)).isoformat() if q == "S" else ""))
             for b in range(1, ps.YEARS + 1):
                 start, end = prep.target_quarter(B[b])
                 v = obs["s_obs"][row, b] if q == "S" else math.exp(obs["k_obs"][row, b])

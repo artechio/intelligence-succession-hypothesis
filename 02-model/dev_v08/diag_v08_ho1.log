@@ -1,0 +1,10 @@
+row | lambda | false supported, all runs | identifiable runs | limit (all) | median beta-hat
+industry + developer shocks 0.2 (no selective) | 0.671 | 404 / 25000 = 1.616% | 404 / 24991 = 1.617% | 2.81% | 0.490
+selective alone | 0.703 | 70 / 25000 = 0.280% | 70 / 24839 = 0.282% | 2.81% | 0.326
+selective + developer shocks 0.2 | 0.700 | 1395 / 25000 = 5.580% | 1395 / 24822 = 5.620% | 2.81% | 0.660
+selective + industry shocks | 0.660 | 67 / 25000 = 0.268% | 67 / 22139 = 0.303% | 2.81% | 0.258
+HO-1 full (industry + dev 0.2 + selective) | 0.671 | 944 / 25000 = 3.776% | 944 / 21940 = 4.303% | 2.81% | 0.600
+HO-1 with selective x0.25 | 0.671 | 1764 / 25000 = 7.056% | 1764 / 24642 = 7.159% | 2.81% | 0.770
+HO-1 with selective x0.5 | 0.671 | 1654 / 25000 = 6.616% | 1654 / 23943 = 6.908% | 2.81% | 0.718
+HO-1 with selective x0.75 | 0.671 | 1298 / 25000 = 5.192% | 1298 / 22958 = 5.654% | 2.81% | 0.656
+selective + dev 0.2, x0.5 | 0.700 | 2472 / 25000 = 9.888% | 2472 / 24989 = 9.892% | 2.81% | 0.800

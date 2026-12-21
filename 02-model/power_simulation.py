@@ -335,9 +335,10 @@ def measure(rng, sim, sigma_c, sigma_s, sc=None):
     for b in range(1, YEARS + 1):
         s_true = boundary(sim["s"], b)
         noise = rng.normal(0, s_err, n)
-        if sc.get("selective") and b >= 2:
+        sel = sc.get("selective")
+        if sel and b >= 2:                                 # v0.8: a number scales the strength; True = 1
             growth = boundary(sim["ln_c"], b) - boundary(sim["ln_c"], b - 1)
-            noise = noise + 0.05 * (growth - R0) / 0.3      # more credit to AI after good years
+            noise = noise + 0.05 * (1.0 if sel is True else float(sel)) * (growth - R0) / 0.3   # more credit to AI after good years
         s_obs[:, b] = np.clip(s_true + noise, 0.001, 0.999)
         k_obs[:, b] = boundary(sim["ln_k"], b) + rng.normal(0, k_sig, n)
     return dict(measured=measured, frontier=frontier, s_obs=s_obs, k_obs=k_obs, sigma_s=sigma_s)
@@ -679,16 +680,26 @@ def pass_count(n):
     return int(stats.binom.ppf(PASS_QUANTILE, n, NOMINAL))
 
 
+def power_at(n, p=0.030):
+    """Chance that a rate whose true value is p fails the pass rule at denominator n."""
+    return float(stats.binom.sf(pass_count(n), n, p)) if n else 0.0
+
+
 def check_rate(k, n, min_n=MIN_DENOM):
-    """Return (rate, limit as a rate, verdict). A rate whose denominator is
-    below min_n fails: the grid could not test it with the required power."""
+    """Return (rate, limit as a rate, verdict). v0.8 rule (observer's decision,
+    2026-12-21, replacing the v0.7 cap rule): every rate is tested with the same
+    rule at the denominator it reaches. A rate whose denominator is below min_n is
+    labelled "tested at reduced power", with its power against 3 % stated. With a
+    denominator of 0 no run reached the analysis, no error is possible, and the
+    rate passes (count 0 <= limit 0)."""
     if n == 0:
-        return float("nan"), float("nan"), "FAIL (no runs)"
+        return float("nan"), float("nan"), "pass (no run reached this analysis)"
     p = k / n
     lim = pass_count(n) / n
+    v = "pass" if k <= pass_count(n) else "FAIL"
     if n < min_n:
-        return p, lim, "FAIL (denominator %d < %d)" % (n, min_n)
-    return p, lim, "pass" if k <= pass_count(n) else "FAIL"
+        v += " (tested at reduced power: power against 3%% is %.0f%%)" % (100 * power_at(n))
+    return p, lim, v
 
 
 SC = {
@@ -865,18 +876,13 @@ def run_lock_row(args):
             return i, res
 
 
-def verdict_of(tested, min_n=MIN_DENOM, at_cap=False):
-    """A conditional rate (over identifiable or gate-passing runs) whose
-    denominator is still below min_n when the row has reached the cap is
-    reported, not tested (rule fixed in LOCK_GRID_v0.7.md before the run);
-    rates over all runs are always tested."""
+def verdict_of(tested, min_n=MIN_DENOM):
+    """A row passes if every tested rate passes (v0.8: no rate is exempt)."""
     checks = []
     for name, k, n in tested:
         p, lim, v = check_rate(k, n, min_n)
-        if at_cap and n < min_n and "all runs" not in name:
-            v = "not tested (denominator %d < %d at the cap)" % (n, min_n)
         checks.append((name, p, lim, v))
-    ok = all(c[3] == "pass" or c[3].startswith("not tested") for c in checks)
+    ok = all(c[3].startswith("pass") for c in checks)
     return ("pass" if ok else "FAIL"), checks
 
 
@@ -908,7 +914,7 @@ def run_lock_grid(seed, cache, smoke=False):
         dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk", "rho_zk_year")}
         b_true, g_pop, _ = true_estimands(lam, dgp)
         tested, reported = row_counts(test, res, reps)
-        verdict, checks = verdict_of(tested, min_denom, at_cap=reps >= max_reps)
+        verdict, checks = verdict_of(tested, min_denom)
         all_pass &= verdict == "pass"
         rep_txt = "; ".join("%s %.2f%%" % (name, 100 * k / n if n else float("nan"))
                             for name, k, n in reported) or "—"

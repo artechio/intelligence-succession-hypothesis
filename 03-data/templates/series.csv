@@ -1,1 +1,1 @@
-series_id,quantity,developer_id,publisher,source_tag,definition_url,sampling_design,check_public,check_defined,check_scope,deviations,ai_systems,author_exposure,notes
+series_id,quantity,developer_id,publisher,source_tag,definition_url,sampling_design,check_public,check_defined,check_scope,attribution_method_url,attribution_method_published,deviations,ai_systems,author_exposure,notes

@@ -44,6 +44,9 @@ def add_series(raw, sid, q, dev, tag="D", values=None, se=0.01, boundaries=range
     info = dict(series_id=sid, quantity=q, developer_id=dev, source_tag=tag,
                 sampling_design="design" if q == "S" else "", check_public="pass",
                 check_defined="pass", check_scope="pass", author_exposure="no")
+    if q == "S":                                   # v0.8: attribution method published before L
+        info.update(attribution_method_url="https://example.org/method",
+                    attribution_method_published=(LOCK - timedelta(days=30)).isoformat())
     info.update(kw)
     raw["series"].append(row("series", **info))
     for b in boundaries:
@@ -58,6 +61,8 @@ def add_series(raw, sid, q, dev, tag="D", values=None, se=0.01, boundaries=range
 
 def add_model(raw, dev, mid, day, minutes, version="1", series="primary", published=None, **kw):
     kw.setdefault("designated_frontier", 1)
+    kw.setdefault("designation_source_url", "https://example.org/release")
+    kw.setdefault("designation_date", day.isoformat())
     raw["capability"].append(row(
         "capability", record_id="%s_%s_%s_%s%s" % (dev, mid, version, published or "",
                                                   "" if series == "primary" else "_" + series), series=series,
@@ -124,6 +129,57 @@ def test_series_rules():
     assert {r["s_series"] for r in p2["boundaries"] if r["developer_id"] == "B"} == {""}
 
 
+def test_attribution_method_in_advance():
+    """v0.8, section 3.2: an S series counts only if its attribution method was
+    published (URL and date) before the period measured."""
+    raw = base_raw()
+    add_series(raw, "S_A_none", "S", "A", attribution_method_url="", attribution_method_published="")
+    add_series(raw, "S_B_late", "S", "B",
+               attribution_method_published=(B[1] + timedelta(days=10)).isoformat())
+    add_series(raw, "K_A", "K", "A", tag="I")            # K needs no attribution method
+    p = prep.prepare(None, raw=raw)
+    assert logged(p, "S_A_none", "3.2")
+    chosen = {(r["developer_id"], r["boundary"]): r for r in p["boundaries"]}
+    assert chosen[("A", 1)]["s_series"] == "" and chosen[("A", 1)]["ln_k"] != ""
+    # the period for boundary 1 begins before the method's date and is dropped;
+    # boundaries 2-5 remain (four consecutive: the series still qualifies)
+    assert logged(p, "S_B_late_1", "3.2") and not logged(p, "S_B_late_2", "3.2")
+    assert [chosen[("B", b)]["s_series"] for b in range(1, 6)] == ["", "S_B_late", "S_B_late", "S_B_late", "S_B_late"]
+
+
+def test_designation_source_dated_before_first_figure():
+    """v0.8, section 3.1 (GPT-6.2 re-review of v0.7, finding 13): the designation
+    needs a source URL and date; a model whose designation source is dated after
+    its first published figure, on either series, is excluded and logged."""
+    raw = base_raw()
+    day = LOCK + timedelta(days=30)
+    add_model(raw, "A", "ok", day, 100)
+    add_model(raw, "A", "late", day, 100, designation_date=(day + timedelta(days=10)).isoformat())
+    add_model(raw, "B", "late2", day, 100)
+    add_model(raw, "B", "late2", day, 5.0, series="secondary", published=day - timedelta(days=1))
+    p = prep.prepare(None, raw=raw)
+    models = {o["model_id"] for o in p["capability"]}
+    assert "ok" in models and "late" not in models and "late2" not in models
+    assert logged(p, "A_late_1_", "3.1") and logged(p, "B_late2_1_", "3.1")
+    for bad in (dict(designation_source_url=""), dict(designation_date="")):
+        raw = base_raw()
+        add_model(raw, "A", "m", day, 100, **bad)
+        try:
+            prep.prepare(None, raw=raw)
+            raise AssertionError("missing designation source accepted (%s)" % bad)
+        except prep.SchemaError:
+            pass
+    raw = base_raw()                                   # dates must agree across a model's records
+    add_model(raw, "A", "m", day, 100)
+    add_model(raw, "A", "m", day, 120, published=day + timedelta(days=5),
+              designation_date=(day - timedelta(days=1)).isoformat())
+    try:
+        prep.prepare(None, raw=raw)
+        raise AssertionError("conflicting designation dates accepted")
+    except prep.SchemaError:
+        pass
+
+
 def test_measurement_cutoffs_and_vintage():
     raw = base_raw()
     add_series(raw, "S_A", "S", "A")
@@ -180,8 +236,9 @@ def test_capability_cutoffs_and_frontier():
     assert "x" not in get and logged(p, "Z_x_1_", "5.2")
     # first-published figure, first publication date for rule 5.1.3
     raw2 = base_raw()
-    add_model(raw2, "A", "m", LOCK + timedelta(days=30), 100, published=LOCK - timedelta(days=1))
-    add_model(raw2, "A", "m", LOCK + timedelta(days=30), 200, published=LOCK + timedelta(days=40))
+    dd = dict(designation_date=(LOCK - timedelta(days=2)).isoformat())   # designated before the first figure
+    add_model(raw2, "A", "m", LOCK + timedelta(days=30), 100, published=LOCK - timedelta(days=1), **dd)
+    add_model(raw2, "A", "m", LOCK + timedelta(days=30), 200, published=LOCK + timedelta(days=40), **dd)
     p2 = prep.prepare(None, raw=raw2, vintage="latest")
     o = p2["capability"][0]
     assert abs(o["ln_c"] - math.log(200)) < 1e-12 and o["eligible"] == 0   # first published before L
