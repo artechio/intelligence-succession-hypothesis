@@ -528,12 +528,16 @@ def report(res, manifest_note):
          "## Primary results", "",
          "| Question | Outcome | Estimate [95% interval] | Developers | Notes |",
          "|---|---|---|---|---|",
-         "| H1 (β ≥ 0.5) | **%s** | %s | %s | reliability of ΔZ (descriptive) %s; %s |" % (
+         "| H1 (β ≥ 0.5; positive-evidence test, cannot be contradicted) | **%s** | %s | %s | reliability of ΔZ (descriptive) %s; %s |" % (
              h1["outcome"], fmt_interval(h1), h1.get("n_units"),
              "%.3f" % h1["reliability"] if h1.get("reliability") is not None else "—",
              h1.get("reason") or "—"),
          "| Q1 (g ≥ 0.105) | **%s** | %s | %s | %s |" % (
              q1["outcome"], fmt_interval(q1), q1["n_units"], q1.get("reason") or "—"),
+         "",
+         "**H1, described two-sided (section 7.1, v0.7).** The measured association is β̂ = %s. This is a "
+         "description of the measured data only: it does not test the latent β, and H1 has no \"contradicted\" "
+         "outcome. Q1 measures acceleration within suite versions at the developers' frontier release dates." % fmt_interval(h1),
          ""]
     d = h1["dropped"]
     L += ["Windows with a computable slope: %d. Dropped: S above 0.95 at a boundary %d (share %s); "

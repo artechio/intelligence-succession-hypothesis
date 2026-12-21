@@ -54,7 +54,7 @@ COLUMNS = {
                    "basis_source_url", "notes"],
     "capability": ["record_id", "series", "developer_id", "model_id", "model_name",
                    "release_date", "announced_date", "first_evaluated_date", "suite_version",
-                   "horizon_minutes", "index_value", "ci_low_minutes", "ci_high_minutes", "published_date",
+                   "designated_frontier", "designation_source_url", "horizon_minutes", "index_value", "ci_low_minutes", "ci_high_minutes", "published_date",
                    "source_url", "notes"],
     "suite_versions": ["series", "suite_version", "order", "notes"],
     "series": ["series_id", "quantity", "developer_id", "publisher", "source_tag",
@@ -256,6 +256,8 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
             log.append(dict(file="capability.csv", record_id=rid, decision="exclude",
                             rule="3.4", reason="release date, publication date or value missing"))
             continue
+        if r["designated_frontier"] not in ("0", "1"):
+            raise SchemaError("capability.csv %s: designated_frontier must be 0 or 1 (section 3.1, v0.7)" % rid)
         r = dict(r, _ln_c=ln_c)
         key = (roots[r["developer_id"]], r["model_id"], r["suite_version"])
         groups.setdefault(key, []).append(r)
@@ -273,7 +275,14 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
                             announced=parse_date(chosen["announced_date"]),
                             evaluated=parse_date(chosen["first_evaluated_date"]),
                             first_published=parse_date(rs[0]["published_date"]),
+                            designated=chosen["designated_frontier"] == "1",
                             record_id=chosen["record_id"])
+    # the designation belongs to the model: every record of a model must agree
+    desig = {}
+    for (dev, model, v), f in figures.items():
+        if desig.setdefault((dev, model), f["designated"]) != f["designated"]:
+            raise SchemaError("capability.csv: model %s of %s has conflicting designated_frontier values"
+                              % (model, dev))
 
     # suite versions, ordered. Every version is its own segment for H1 and Q1
     # (intercept per version, section 3.1); consecutive versions are linked by an
@@ -338,7 +347,7 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         for rule, why in reasons:
             log.append(dict(file="capability.csv", record_id=f["record_id"],
                             decision="not an observation", rule=rule,
-                            reason=why + " (still counts for the frontier rule)"))
+                            reason=why))
         ch = chain_of[v]
         obs.append(dict(series=series, developer_id=dev, suite_version=v, chain=ch,
                         unit_id="%s|%s" % (dev, ch), model_id=model,
@@ -346,18 +355,10 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
                         ln_c=f["ln_c"], ln_c_chain=to_chain_scale(f["ln_c"], v),
                         eligible=int(not reasons), record_id=f["record_id"]))
 
-    # frontier rule (section 3.1), within the observation's suite version: at least
-    # as high as every figure on that version of the developer's models released
-    # earlier, and as every other same-day release (so the order of same-day
-    # releases does not matter). Figures that are not observations count too.
-    on_version = {}
-    for (dev, model, v), f in figures.items():
-        on_version.setdefault((dev, v), []).append((f["release"], f["ln_c"], model))
+    # frontier models (section 3.1, v0.7): designated from release documents,
+    # without the measured figure. v0.6's record-high rule is no longer used.
     for o in obs:
-        rel = date.fromisoformat(o["release_date"])
-        others = [y for r, y, m in on_version[(o["developer_id"], o["suite_version"])]
-                  if r <= rel and m != o["model_id"]]
-        o["frontier"] = int(all(o["ln_c"] >= y for y in others))
+        o["frontier"] = int(desig[(o["developer_id"], o["model_id"])])
     obs.sort(key=lambda o: (o["developer_id"], o["release_date"], o["model_id"]))
     return obs, linking
 

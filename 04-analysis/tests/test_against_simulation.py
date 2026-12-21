@@ -17,7 +17,7 @@ procedure". This test:
 Scenarios include suite turnover (unlinked versions with their own offsets and
 scales, including frequent versions with a wide scale range), so the
 intercept-per-version slopes, the Q1 fit with an intercept and a scale per
-version, the per-version frontier rule, the H1 interval (the wider of the
+version, the designated frontier (v0.7: every simulated release), the H1 interval (the wider of the
 classical and the developer-clustered one) and the gate of three developers
 are exercised.
 
@@ -93,6 +93,7 @@ def to_raw(sim, obs, rows, B):
             raw["capability"].append(blank(
                 "capability", record_id="c%d_%d" % (d, j), series="primary", developer_id=dev,
                 model_id="m%d_%d" % (d, j), release_date=day.isoformat(), suite_version="v%d" % sim["seg"][row, j],
+                designated_frontier="1",
                 horizon_minutes=repr(math.exp(obs["measured"][row, j])),
                 published_date=(day + timedelta(days=1)).isoformat()))
         for q, tag in (("S", "D"), ("K", "I")):

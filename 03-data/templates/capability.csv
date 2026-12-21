@@ -1,1 +1,1 @@
-record_id,series,developer_id,model_id,model_name,release_date,announced_date,first_evaluated_date,suite_version,horizon_minutes,index_value,ci_low_minutes,ci_high_minutes,published_date,source_url,notes
+record_id,series,developer_id,model_id,model_name,release_date,announced_date,first_evaluated_date,suite_version,designated_frontier,designation_source_url,horizon_minutes,index_value,ci_low_minutes,ci_high_minutes,published_date,source_url,notes

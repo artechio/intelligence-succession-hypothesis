@@ -1,12 +1,13 @@
-"""Power simulation for the ISH pre-registration (v0.6).
+"""Power simulation for the ISH pre-registration (v0.7).
 
 Question: if the model in 02-model/README.md is true, how often would the
 registered confirmatory procedure (00-preregistration/hypothesis.md, section 6)
 reach each outcome, with data that could become public after the lock?
 
 What this script implements, and what it does not. It implements the primary
-H1 and Q1 calculations of section 6 for complete simulated data: the frontier
-rule (within each capability suite version), yearly windows, slopes with an
+H1 and Q1 calculations of section 6 for complete simulated data: frontier
+models (v0.7: designated without the measured figure; in the simulation every
+release is a frontier-class model, so every release is used), yearly windows, slopes with an
 intercept per suite version, the S cap, the gates, the fixed-effects
 regression and its interval, the Q1 fit and the decision rules. It does NOT
 simulate: quarter averages (S and K are point values at the boundaries),
@@ -46,6 +47,9 @@ Scenario options (dict `sc`):
     selective reported S raised after fast capability growth
     s_mult    true S error / reported standard error
     k_sigma   measurement error on ln K
+    rho_zk    (v0.7) correlation, across developers, between the average speed
+              of AI adoption (logit slope of S) and the average growth of ln K
+              (Gaussian copula on the two uniform draws)
 
 Estimands, defined on TRUE quantities:
 
@@ -54,15 +58,16 @@ Estimands, defined on TRUE quantities:
              true dZ and dlnK, with developer fixed effects and
              industry-by-window fixed effects, over windows with true S <= 0.95
              at both ends. Computed from a large noise-free population.
-    g        Q1. The REALISED within-version g of the developers studied: the
-             mean, over the developers that qualify in a replication, of the
-             registered Q1 fit applied to their whole true ln C path over
-             (0, 5] (four-weekly grid), each point assigned to the suite
-             version current at its time. Without suite turnover this is the
-             whole-period g, which is also reported, and whose population mean
-             is used to set lam.
+    g        Q1 (v0.7). The REALISED within-version g of the developers
+             studied, at their frontier release dates: the mean, over the
+             developers that qualify in a replication, of the registered Q1 fit
+             (without its gate) applied to their TRUE ln C at the release dates
+             of the frontier models the procedure uses, each assigned to its
+             suite version. Also reported: the v0.6 target (the same fit on the
+             whole true path every four weeks) and the whole-period g, whose
+             population mean is used to set lam.
 
-Registered procedure (pre-registration v0.6, section 6):
+Registered procedure (pre-registration v0.7, section 6):
 
     H1  windows w = 1..4. Window slope r: least squares of measured ln C on
         release time over the developer's frontier models in the window, with
@@ -85,13 +90,16 @@ Registered procedure (pre-registration v0.6, section 6):
         Outcomes: supported (lower bound > 0.105), contradicted (upper bound <
         0.105), inconclusive, not identifiable.
 
-The lock grid (02-model/LOCK_GRID_v0.6.md) is run with its own seeds, once,
-with its confirmation stage.
+The lock grid (02-model/LOCK_GRID_v0.7.md) is run once, with its own seeds.
+Each row runs in chunks of 5,000 replications from one random stream until
+every tested rate has a denominator of at least 25,000 (or 400,000
+replications are reached). A tested rate passes if its count is at most the
+99.9 % quantile of Binomial(n, 0.025). Rows run in parallel processes; each
+row has its own seed, so the results do not depend on the number of processes.
 
-Run:  python 02-model/power_simulation.py           (writes 02-model/power_results_v0.6.md)
-      python 02-model/power_simulation.py out.md --smoke   (tiny run, seeds 1 and 1001, to check the code runs)
-Fixed seeds: results are reproducible. Runtime: one to three hours (the v0.5
-version took over an hour; v0.6 has more rows).
+Run:  python 02-model/power_simulation.py           (writes 02-model/power_results_v0.7.md)
+      python 02-model/power_simulation.py out.md --smoke   (tiny run, seed 1, to check the code runs)
+Fixed seeds: results are reproducible. Runtime: several hours.
 """
 
 import math
@@ -102,11 +110,14 @@ import numpy as np
 from scipy import stats
 
 SEED = 20261220                        # development seed (main and robustness tables)
-SEED_LOCK = 20261222                   # v0.6 lock grid seed (02-model/LOCK_GRID_v0.6.md);
-                                       # 20261221 was the v0.5 lock seed
-SEED_CONFIRM = 20271222                # v0.6 confirmation stage: row i uses SEED_CONFIRM + i
+SEED_LOCK = 20281222                   # v0.7 lock grid seed (02-model/LOCK_GRID_v0.7.md); row i
+                                       # uses SEED_LOCK + i. Earlier: 20261221 (v0.5),
+                                       # 20261222 + i (v0.6), 20271222 + i (v0.6 confirmation)
 REPS = 1000
-REPS_LOCK = 5000
+CHUNK_LOCK = 5000                      # replications per chunk of a lock row
+MIN_DENOM = 25000                      # every tested rate needs at least this denominator
+MAX_REPS_LOCK = 400000                 # a row stops here even if a denominator is short
+PASS_QUANTILE = 0.999                  # pass: count <= 99.9 % quantile of Binomial(n, 0.025)
 SESOI_BETA = 0.5
 SESOI_Q1 = 0.105                       # ln(1/0.9): intervals 10 % shorter a year
 MU = 0.3
@@ -205,6 +216,12 @@ def simulate(rng, n, lam, sc=None, groups=1):
         slope = rng.uniform(0.3, 0.9, n)[:, None] + rng.normal(0, 0.3, (n, YEARS))
     logit = np.log(s0 / (1 - s0))
     gk_year = rng.uniform(1.0, 1.6, n)[:, None] + rng.normal(0, 0.3, (n, YEARS))
+    rho = sc.get("rho_zk")
+    if rho:                                            # v0.7: adoption speed and compute growth correlated
+        z1 = rng.normal(0, 1, n)
+        z2 = rho * z1 + math.sqrt(1 - rho * rho) * rng.normal(0, 1, n)
+        slope = slope - slope.mean(1, keepdims=True) + (0.3 + 0.6 * stats.norm.cdf(z1))[:, None]
+        gk_year = gk_year - gk_year.mean(1, keepdims=True) + (1.0 + 0.6 * stats.norm.cdf(z2))[:, None]
     shock_r = np.zeros((n, YEARS))
     if variant == "industry shocks":
         common = rng.normal(0, 1, (groups, YEARS))
@@ -288,23 +305,17 @@ def boundary(arr, b):
 
 
 def measure(rng, sim, sigma_c, sigma_s, sc=None):
-    """Add measurement noise and apply the frontier rule (within each suite version)."""
+    """Add measurement noise. v0.7: frontier models are designated without the
+    measured figure; every simulated release is a frontier-class model, so every
+    valid release is a frontier model. (v0.6 used record-high selection within
+    each suite version; it biased Q1 down, see 02-model/dev_v07/.)"""
     sc = sc or {}
     n = sim["n"]
     seg = sim["seg"]
     off = np.take_along_axis(sim["seg_off"], seg, axis=1)
     scale = np.take_along_axis(sim["seg_scale"], seg, axis=1)
     measured = scale * sim["true_c_rel"] + off + rng.normal(0, sigma_c, sim["true_c_rel"].shape)
-    frontier = np.zeros_like(sim["valid"])
-    best = np.full((n, sim["seg_off"].shape[1]), -np.inf)
-    rows = np.arange(n)
-    for j in range(MAX_REL):
-        s = seg[:, j]
-        v = sim["valid"][:, j]
-        m = measured[:, j]
-        fr = v & (m >= best[rows, s])
-        frontier[:, j] = fr
-        best[rows, s] = np.where(v, np.maximum(best[rows, s], m), best[rows, s])
+    frontier = sim["valid"].copy()
     s_obs = np.zeros((n, YEARS + 1))
     k_obs = np.zeros((n, YEARS + 1))
     s_err = sigma_s * sc.get("s_mult", 1.0)
@@ -380,7 +391,7 @@ def fe_coef(y, X, g):
 
 def true_estimands(lam, sc=None, seed=1, pop=POP, window_fe=True):
     """True beta (population), population A, and the share of windows above the S cap."""
-    sc = {k: v for k, v in (sc or {}).items() if k in ("variant", "idio")}
+    sc = {k: v for k, v in (sc or {}).items() if k in ("variant", "idio", "rho_zk")}
     rng = np.random.default_rng(seed)
     groups = pop // 10 if sc.get("variant") == "industry shocks" else 1
     sim = simulate(rng, pop, lam, sc, groups=groups)
@@ -522,24 +533,45 @@ def q1_fit(tau, y, sg):
     return g, ""
 
 
+def target_g(tau, y, sg):
+    """g of the Q1 fit (intercept and scale per suite version, one g) without
+    its gate; used for the noise-free release-date target (v0.7 estimand)."""
+    tot = np.zeros(len(G_GRID))
+    for k in np.unique(sg):
+        m = sg == k
+        if m.sum() < 2:
+            continue
+        U = g_basis(tau[m])
+        U = U - U.mean(0)
+        yy = y[m] - y[m].mean()
+        suu = (U * U).sum(0)
+        suy = yy @ U
+        tot += yy @ yy - suy * suy / suu
+    return refine(tot)[0]
+
+
 def analyse_q1(sim, obs, rows):
     """Registered Q1 procedure: per-developer g, interval across developers.
 
-    Returns dict(outcome, estimate, lo, hi, realised, realised_whole): realised
-    is the Q1 estimand (mean g_true of the qualifying developers); realised_whole
-    the mean of their whole-period g (reported, not the estimand)."""
+    Returns dict(outcome, estimate, lo, hi, realised, realised_path,
+    realised_whole): realised is the v0.7 Q1 estimand (mean, over the qualifying
+    developers, of the Q1 fit to their true ln C at the frontier release dates
+    used); realised_path is the v0.6 target (fit to the whole true path every
+    four weeks) and realised_whole the whole-period g; both reported only."""
     rel, meas, fr = sim["rel"][rows], obs["measured"][rows], obs["frontier"][rows]
     seg = sim["seg"][rows]
     use = fr & (rel > 0)
-    acc, who = [], []
+    truec = sim["true_c_rel"][rows]
+    acc, who, tgt = [], [], []
     for d in range(len(rows)):
         u = use[d]
         g_d, _ = q1_fit(rel[d][u] - 2.5, meas[d][u], seg[d][u])
         if g_d is not None:
             acc.append(g_d)
             who.append(d)
+            tgt.append(target_g(rel[d][u] - 2.5, truec[d][u], seg[d][u]))
     out = dict(outcome="not identifiable", estimate=None, lo=None, hi=None, realised=None,
-               realised_whole=None)
+               realised_path=None, realised_whole=None)
     D = len(acc)
     if D < MIN_DEVS:
         return out
@@ -549,7 +581,8 @@ def analyse_q1(sim, obs, rows):
     lo, hi = a - tq * se, a + tq * se
     outcome = "supported" if lo > SESOI_Q1 else ("contradicted" if hi < SESOI_Q1 else "inconclusive")
     out.update(outcome=outcome, estimate=a, lo=lo, hi=hi,
-               realised=float(np.mean(sim["g_true"][rows][who])),
+               realised=float(np.mean(tgt)),
+               realised_path=float(np.mean(sim["g_true"][rows][who])),
                realised_whole=float(np.mean(sim["g_whole"][rows][who])))
     return out
 
@@ -558,18 +591,20 @@ H1_CATS = ["supported", "inconclusive", "not identifiable"]
 Q1_CATS = ["supported", "contradicted", "inconclusive", "not identifiable"]
 
 
-def run(devs, lam, noise, reps, sc=None, seed=SEED, tests=("H1", "Q1")):
+def run(devs, lam, noise, reps, sc=None, seed=SEED, tests=("H1", "Q1"), rng=None):
     """Outcome counts for H1 and Q1 under the registered procedure. `tests`
-    selects which analyses are run; the simulated data do not depend on it."""
+    selects which analyses are run; the simulated data do not depend on it.
+    If `rng` is given it is used (and advanced) instead of a new stream."""
     sc = sc or {}
     sigma_c, sigma_s = NOISE[noise]
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(seed) if rng is None else rng
     h1 = dict.fromkeys(H1_CATS, 0)
     q1 = dict.fromkeys(Q1_CATS, 0)
     cause = dict(gate=0, rank=0)
     est_h1, est_q1, realised, whole = [], [], [], []
     q1_false_sup = q1_false_con = 0
     q1_n_est = q1_miss_lo = q1_miss_hi = q1_whole_lo = q1_whole_hi = 0
+    q1_path_lo = q1_path_hi = 0
     capped = with_models = 0
     chunk = max(1, 4000 // devs)                       # replications simulated at once
     for start in range(0, reps, chunk):
@@ -605,6 +640,8 @@ def run(devs, lam, noise, reps, sc=None, seed=SEED, tests=("H1", "Q1")):
                 q1_miss_hi += q["hi"] < q["realised"]
                 q1_whole_lo += q["lo"] > q["realised_whole"]
                 q1_whole_hi += q["hi"] < q["realised_whole"]
+                q1_path_lo += q["lo"] > q["realised_path"]
+                q1_path_hi += q["hi"] < q["realised_path"]
                 if q["outcome"] == "supported" and q["realised"] < SESOI_Q1:
                     q1_false_sup += 1
                 if q["outcome"] == "contradicted" and q["realised"] >= SESOI_Q1:
@@ -614,24 +651,32 @@ def run(devs, lam, noise, reps, sc=None, seed=SEED, tests=("H1", "Q1")):
                 realised=med(realised), realised_whole=med(whole), q1_false_sup=q1_false_sup, q1_false_con=q1_false_con,
                 q1_n_est=q1_n_est, q1_miss_lo=q1_miss_lo, q1_miss_hi=q1_miss_hi,
                 q1_whole_lo=q1_whole_lo, q1_whole_hi=q1_whole_hi,
-                capped=capped / with_models if with_models else float("nan"))
+                q1_path_lo=q1_path_lo, q1_path_hi=q1_path_hi,
+                capped=capped / with_models if with_models else float("nan"),
+                raw=dict(est_h1=est_h1, est_q1=est_q1, realised=realised, whole=whole,
+                         capped=capped, with_models=with_models))
 
 
 # ---------------------------------------------------------------- lock grid
 
-def limit(n):
-    """Pass rule of the lock grid: nominal rate plus two Monte Carlo standard errors."""
-    return NOMINAL + 2 * math.sqrt(NOMINAL * (1 - NOMINAL) / n)
+def pass_count(n):
+    """v0.7 pass rule: the largest count allowed for a tested rate with
+    denominator n, the 99.9 % quantile of Binomial(n, 0.025). For n >= 25,000 a
+    true rate of 2.5 % passes with probability >= 99.9 % and a true rate of
+    3.0 % fails with probability >= 95 % (02-model/LOCK_GRID_v0.7.md)."""
+    return int(stats.binom.ppf(PASS_QUANTILE, n, NOMINAL))
 
 
-def check_rate(k, n, min_n=200):
-    """Return (rate, limit, verdict)."""
+def check_rate(k, n, min_n=MIN_DENOM):
+    """Return (rate, limit as a rate, verdict). A rate whose denominator is
+    below min_n fails: the grid could not test it with the required power."""
     if n == 0:
-        return float("nan"), float("nan"), "not tested (no runs)"
+        return float("nan"), float("nan"), "FAIL (no runs)"
     p = k / n
+    lim = pass_count(n) / n
     if n < min_n:
-        return p, float("nan"), "not tested (n = %d)" % n
-    return p, limit(n), "pass" if p <= limit(n) else "FAIL"
+        return p, lim, "FAIL (denominator %d < %d)" % (n, min_n)
+    return p, lim, "pass" if k <= pass_count(n) else "FAIL"
 
 
 SC = {
@@ -653,9 +698,14 @@ SC = {
     "developer shocks + suite turnover, scale 0.7–1.3, every 0.75–1.5 years":
         {"idio": 0.15, "turnover": "scale", "scale": (0.7, 1.3), "gap": (0.75, 1.5)},
     "selective attribution + developer shocks, λ = 0": {"selective": True, "idio": 0.15},
+    # v0.7: adoption speed correlated with compute growth, with compute error (GPT re-review of v0.6, finding 1)
+    "compute error 2× + adoption–compute correlation 0.5": {"k_sigma": 0.4, "rho_zk": 0.5},
+    "compute error 3× + adoption–compute correlation 0.5": {"k_sigma": 0.6, "rho_zk": 0.5},
+    "compute error 2× + adoption–compute correlation 0.8": {"k_sigma": 0.4, "rho_zk": 0.8},
+    "compute error 3× + adoption–compute correlation 0.8": {"k_sigma": 0.6, "rho_zk": 0.8},
 }
 
-LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.6.md; row i uses seed + i
+LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses seed + i
     ("H1-1", "H1", "main", "precise", 3),
     ("H1-2", "H1", "main", "precise", 10),
     ("H1-3", "H1", "main", "very precise", 20),
@@ -693,6 +743,13 @@ LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.6.md; row i uses 
     ("Q1-19", "Q1", "suite turnover, scale 0.85–1.15", "today", 3),
     ("Q1-20", "Q1", "developer shocks + suite turnover, scale 0.7–1.3, every 0.75–1.5 years", "precise", 20),
     ("Q1-21", "Q1", "suite turnover, scale 0.5–1.5", "precise", 10),
+    # v0.7 author rows
+    ("H1-17", "H1", "compute error 2× + adoption–compute correlation 0.5", "very precise", 20),
+    ("H1-18", "H1", "compute error 3× + adoption–compute correlation 0.5", "very precise", 20),
+    ("H1-19", "H1", "compute error 2× + adoption–compute correlation 0.8", "very precise", 20),
+    ("H1-20", "H1", "compute error 3× + adoption–compute correlation 0.8", "very precise", 20),
+    ("Q1-22", "Q1", "industry shocks + suite turnover, scale 0.85–1.15", "precise", 10),
+    ("Q1-23", "Q1", "industry shocks + suite turnover, scale 0.85–1.15", "precise", 20),
 ]
 
 
@@ -701,7 +758,7 @@ def lock_lambda(test, scen, cache):
     under the row's data-generating process; lam = 0 for row H1-12."""
     if scen.startswith("selective"):
         return 0.0
-    dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio")}
+    dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk")}
     key = (test, tuple(sorted(dgp.items())))
     if key not in cache:
         cache[key] = solve_lam(SESOI_BETA if test == "H1" else SESOI_Q1,
@@ -716,66 +773,108 @@ def row_counts(test, res, reps):
         ident = reps - res["h1"]["not identifiable"]
         return [("false supported, all runs", k, reps),
                 ("false supported, identifiable runs", k, ident)], []
-    dec = res["q1"]["supported"] + res["q1"]["contradicted"]
     n_est = res["q1_n_est"]
     tested = [("false supported, all runs", res["q1_false_sup"], reps),
               ("false contradicted, all runs", res["q1_false_con"], reps),
               ("lower bound above realised g, gate-passing runs", res["q1_miss_lo"], n_est),
               ("upper bound below realised g, gate-passing runs", res["q1_miss_hi"], n_est)]
-    reported = [("v0.5 rule: false supported, decided runs", res["q1_false_sup"], dec),
-                ("v0.5 rule: false contradicted, decided runs", res["q1_false_con"], dec),
+    reported = [("lower bound above v0.6 path target", res["q1_path_lo"], n_est),
+                ("upper bound below v0.6 path target", res["q1_path_hi"], n_est),
                 ("lower bound above whole-period g", res["q1_whole_lo"], n_est),
                 ("upper bound below whole-period g", res["q1_whole_hi"], n_est)]
     return tested, reported
 
 
-def verdict_of(tested):
-    checks = [(name, *check_rate(k, n)) for name, k, n in tested]
-    ok = all(c[3] == "pass" or c[3].startswith("not tested") for c in checks)
+def denominators(test, res):
+    """Denominators of a row's tested rates (used only to decide when to stop)."""
+    reps = res["reps"]
+    if test == "H1":
+        return [reps, reps - res["h1"]["not identifiable"]]
+    return [reps, reps, res["q1_n_est"], res["q1_n_est"]]
+
+
+def merge(a, b):
+    """Sum two run() results (counts) and join their raw lists."""
+    if a is None:
+        return b
+    out = {}
+    for k, v in a.items():
+        if k == "raw":
+            out[k] = {r: a[k][r] + b[k][r] for r in v}
+        elif isinstance(v, dict):
+            out[k] = {c: v[c] + b[k][c] for c in v}
+        elif k in ("est_h1", "est_q1", "realised", "realised_whole", "capped"):
+            continue
+        else:
+            out[k] = v + b[k]
+    raw = out["raw"]
+    med = lambda v: float(np.median(v)) if v else float("nan")
+    out.update(est_h1=med(raw["est_h1"]), est_q1=med(raw["est_q1"]), realised=med(raw["realised"]),
+               realised_whole=med(raw["whole"]),
+               capped=raw["capped"] / raw["with_models"] if raw["with_models"] else float("nan"))
+    return out
+
+
+def run_lock_row(args):
+    """One lock row: chunks of CHUNK_LOCK replications from one random stream
+    (seed), until every tested denominator reaches MIN_DENOM or MAX_REPS_LOCK
+    replications are done. The stopping rule uses only run and gate counts,
+    never error counts."""
+    i, row, test, scen, noise, devs, lam, seed, chunk, min_denom, max_reps = args
+    rng = np.random.default_rng(seed)
+    res = None
+    while True:
+        res = merge(res, run(devs, lam, noise, chunk, SC[scen], tests=(test,), rng=rng))
+        if min(denominators(test, res)) >= min_denom or res["reps"] >= max_reps:
+            return i, res
+
+
+def verdict_of(tested, min_n=MIN_DENOM):
+    checks = [(name, *check_rate(k, n, min_n)) for name, k, n in tested]
+    ok = all(c[3] == "pass" for c in checks)
     return ("pass" if ok else "FAIL"), checks
 
 
-def fmt_checks(checks):
-    return "; ".join("%s %.2f%% (limit %s) %s" % (
-        name, 100 * p, "%.2f%%" % (100 * lim) if lim == lim else "—", v) for name, p, lim, v in checks)
+def fmt_checks(checks, tested):
+    return "; ".join("%s %d / %d = %.3f%% (pass if ≤ %d) %s" % (
+        name, k, n, 100 * p, pass_count(n) if n else 0, v)
+        for (name, p, lim, v), (_, k, n) in zip(checks, tested))
 
 
-def run_lock_grid(reps, seed, seed_confirm, cache):
-    """Run every lock row once (seed + i). A row that fails is run once more with
-    seed_confirm + i; its verdict is then the check on the pooled counts
-    (02-model/LOCK_GRID_v0.6.md, "Confirmation stage")."""
-    L = []
-    all_pass = True
+def run_lock_grid(seed, cache, smoke=False):
+    """Run every lock row once (seed + i), rows in parallel processes."""
+    from concurrent.futures import ProcessPoolExecutor
+    chunk, min_denom, max_reps = (20, 40, 200) if smoke else (CHUNK_LOCK, MIN_DENOM, MAX_REPS_LOCK)
+    jobs, meta = [], []
     for i, (row, test, scen, noise, devs) in enumerate(LOCK_ROWS):
         lam = lock_lambda(test, scen, cache)
-        dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio")}
+        jobs.append((i, row, test, scen, noise, devs, lam, seed + i, chunk, min_denom, max_reps))
+        meta.append((row, test, scen, noise, devs, lam))
+    results = {}
+    with ProcessPoolExecutor(max_workers=min(14, len(jobs))) as ex:
+        for i, res in ex.map(run_lock_row, jobs):
+            results[i] = res
+            print("done", LOCK_ROWS[i][0], res["reps"], flush=True)
+    L = []
+    all_pass = True
+    for i, (row, test, scen, noise, devs, lam) in enumerate(meta):
+        res = results[i]
+        reps = res["reps"]
+        dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk")}
         b_true, g_pop, _ = true_estimands(lam, dgp)
-        res = run(devs, lam, noise, reps, SC[scen], seed=seed + i, tests=(test,))
         tested, reported = row_counts(test, res, reps)
-        verdict, checks = verdict_of(tested)
-        stage = "first run: %s" % fmt_checks(checks)
-        if verdict == "FAIL":
-            res2 = run(devs, lam, noise, reps, SC[scen], seed=seed_confirm + i, tests=(test,))
-            tested2, reported2 = row_counts(test, res2, reps)
-            pooled = [(a[0], a[1] + b[1], a[2] + b[2]) for a, b in zip(tested, tested2)]
-            reported = [(a[0], a[1] + b[1], a[2] + b[2]) for a, b in zip(reported, reported2)]
-            verdict, checks2 = verdict_of(pooled)
-            stage += " — FAILED; confirmation run (seed %d), pooled %d runs: %s" % (
-                seed_confirm + i, 2 * reps, fmt_checks(checks2))
+        verdict, checks = verdict_of(tested, min_denom)
         all_pass &= verdict == "pass"
-        rep_txt = "; ".join("%s %.2f%%%s" % (
-            name, 100 * k / n if n else float("nan"),
-            " (v0.5 verdict: %s)" % check_rate(k, n)[2] if name.startswith("v0.5") else "")
-            for name, k, n in reported) or "—"
+        rep_txt = "; ".join("%s %.2f%%" % (name, 100 * k / n if n else float("nan"))
+                            for name, k, n in reported) or "—"
         if test == "H1":
             truth = "β = %.3f" % b_true
             outc = pct(res["h1"], H1_CATS, reps)
         else:
             truth = "population g = %.3f; median realised %.3f" % (g_pop, res["realised"])
             outc = pct(res["q1"], Q1_CATS, reps)
-        L.append("| %s | %s | %s | %d | %.3f | %s | %s | %s | %s | **%s** |" % (
-            row, scen, noise, devs, lam, truth, outc, stage, rep_txt, verdict))
-        print(L[-1], flush=True)
+        L.append("| %s | %s | %s | %d | %.3f | %d | %s | %s | %s | %s | **%s** |" % (
+            row, scen, noise, devs, lam, reps, truth, outc, fmt_checks(checks, tested), rep_txt, verdict))
     return L, all_pass
 
 
@@ -787,10 +886,8 @@ def pct(d, cats, reps):
 
 def main(path, smoke=False):
     reps = 20 if smoke else REPS
-    reps_lock = 50 if smoke else REPS_LOCK
     seed_dev = 1 if smoke else SEED
     seed_lock = 1 if smoke else SEED_LOCK
-    seed_confirm = 1001 if smoke else SEED_CONFIRM
     cache = {}
     lam_b = solve_lam(SESOI_BETA, "beta")
     lam_q = solve_lam(SESOI_Q1, "q1")
@@ -801,7 +898,7 @@ def main(path, smoke=False):
     print("lam_b %.4f lam_q %.4f" % (lam_b, lam_q), truth, flush=True)
 
     L = [
-        "# Power simulation results (v0.6)",
+        "# Power simulation results (v0.7)",
         "",
         "Generated by [`power_simulation.py`](power_simulation.py). Do not edit by hand.%s" % (
             " **SMOKE RUN: tiny sample, seed 1; not a result.**" if smoke else ""),
@@ -810,7 +907,7 @@ def main(path, smoke=False):
         "effect of S the growth rate stays roughly steady while compute grows 3–5x a year (μ = %.1f). Releases every "
         "2–6 months. S starts at 10–40%%; its logit rises 0.3–0.9 a year on average, varying from year to year "
         "(sd 0.3). S and compute are measured at yearly boundaries 1–5 after lock, giving four windows. The "
-        "registered primary procedure of v0.6 is applied: frontier rule within each suite version, window slopes "
+        "registered primary procedure of v0.7 is applied: frontier models designated without their figure (every simulated release), window slopes "
         "with an intercept per suite version, S cap %.2f, gates (at least %d developers), fixed-effects regression "
         "with the wider of the classical and the developer-clustered interval, the Q1 fit with an intercept and a "
         "scale per suite version, and the decision rules (H1: supported if lower bound > 0.5, otherwise "
@@ -821,9 +918,9 @@ def main(path, smoke=False):
         + ". Error on ln K: %.1f. None of these levels is calibrated against an existing S series, because none "
         "exists; *today* is a judgement." % SIGMA_K,
         "",
-        "**True estimands** (noise-free population of %d developers, one suite version). Q1's estimand in v0.6 is "
-        "the realised within-version g of the developers studied (pre-registration §2); without suite changes it "
-        "equals the whole-period g, whose population mean is shown here." % POP,
+        "**True estimands** (noise-free population of %d developers, one suite version). Q1's estimand in v0.7 is "
+        "the realised within-version g of the developers studied at their frontier release dates (pre-registration "
+        "§2); the population mean of the whole-period g is shown here, and is used to set λ." % POP,
         "",
         "| λ | θ = λ/(1−φ) | true β (H1) | true β without window fixed effects | population g (Q1) | windows above S cap |",
         "|---|---|---|---|---|---|",
@@ -843,20 +940,21 @@ def main(path, smoke=False):
     L += [
         "## Lock grid",
         "",
-        "Rows, seeds (lock %d and confirmation %d; row i uses seed + i), error definitions and pass rule fixed in "
-        "[`LOCK_GRID_v0.6.md`](LOCK_GRID_v0.6.md) before this code was run. %d replications per row. Tested: each "
-        "rate ≤ 2.5%% + 2 Monte Carlo standard errors. H1: false \"supported\" over all runs and over identifiable "
-        "runs. Q1: false \"supported\" and false \"contradicted\" over all runs; lower bound above, and upper bound "
-        "below, the realised g over runs that pass the gate. A rate with fewer than 200 runs is reported but not "
-        "tested. A row that fails is run once more with the confirmation seed, and judged on the pooled runs. "
-        "Reported, not tested: the v0.5 rule's rates over decided runs (with the verdict that rule would give), and "
-        "misses of the whole-period g. Outcome columns: H1 %% supported / inconclusive / not identifiable; Q1 %% "
-        "supported / contradicted / inconclusive / not identifiable." % (seed_lock, seed_confirm, reps_lock),
+        "Rows, seed (%d; row i uses seed + i), error definitions and pass rule fixed in "
+        "[`LOCK_GRID_v0.7.md`](LOCK_GRID_v0.7.md) before this code was run. Each row ran in chunks of %d "
+        "replications until every tested rate had a denominator of at least %d (at most %d replications). "
+        "A tested rate passes if its count is at most the 99.9%% quantile of Binomial(n, 0.025); a denominator "
+        "below %d fails. H1: false \"supported\" over all runs and over identifiable runs. Q1: false "
+        "\"supported\" and false \"contradicted\" over all runs; lower bound above, and upper bound below, the "
+        "realised g (at the frontier release dates) over runs that pass the gate. Reported, not tested: the same "
+        "misses against the v0.6 path target and against the whole-period g. Outcome columns: H1 %% supported / "
+        "inconclusive / not identifiable; Q1 %% supported / contradicted / inconclusive / not identifiable."
+        % (seed_lock, CHUNK_LOCK, MIN_DENOM, MAX_REPS_LOCK, MIN_DENOM),
         "",
-        "| Row | Scenario | Noise | Developers | λ | Truth | Outcomes | Tested rates | Reported only | Verdict |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Row | Scenario | Noise | Developers | λ | Runs | Truth | Outcomes | Tested rates | Reported only | Verdict |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
-    rows, ok = run_lock_grid(reps_lock, seed_lock, seed_confirm, cache)
+    rows, ok = run_lock_grid(seed_lock, cache, smoke)
     L += rows
     L += ["", "**Lock condition: %s.**" % ("met (every row passes)" if ok else "NOT MET (at least one row fails)"), ""]
 
@@ -924,7 +1022,7 @@ def main(path, smoke=False):
         "",
         "What the scale-free Q1 fit costs: Q1 outcomes (%% supported / contradicted / inconclusive / not identifiable) "
         "with and without suite turnover, %d replications (development seed), main data-generating process. "
-        "\"Median realised g\" is the estimand (within-version); \"median whole-period g\" is reported for comparison." % reps,
+        "\"Median realised g\" is the estimand (within-version, at the release dates); \"median whole-period g\" is reported for comparison." % reps,
         "",
         "| Suite | Noise | Developers | λ | Q1 outcome | median realised g | median whole-period g | Q1 false supported / contradicted |",
         "|---|---|---|---|---|---|---|---|",
@@ -948,4 +1046,4 @@ def main(path, smoke=False):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    main(args[0] if args else str(Path(__file__).with_name("power_results_v0.6.md")), smoke="--smoke" in sys.argv)
+    main(args[0] if args else str(Path(__file__).with_name("power_results_v0.7.md")), smoke="--smoke" in sys.argv)

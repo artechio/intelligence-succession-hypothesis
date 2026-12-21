@@ -57,6 +57,7 @@ def add_series(raw, sid, q, dev, tag="D", values=None, se=0.01, boundaries=range
 
 
 def add_model(raw, dev, mid, day, minutes, version="1", series="primary", published=None, **kw):
+    kw.setdefault("designated_frontier", 1)
     raw["capability"].append(row(
         "capability", record_id="%s_%s_%s_%s%s" % (dev, mid, version, published or "",
                                                   "" if series == "primary" else "_" + series), series=series,
@@ -163,18 +164,18 @@ def test_measurement_cutoffs_and_vintage():
 def test_capability_cutoffs_and_frontier():
     raw = base_raw()
     t0 = LOCK - timedelta(days=100)
-    add_model(raw, "A", "pre", t0, 100)                                      # before L: frontier baseline
-    add_model(raw, "A", "low", LOCK + timedelta(days=30), 90)                # below baseline: not frontier
+    add_model(raw, "A", "pre", t0, 100)                                      # before L: not an observation
+    add_model(raw, "A", "low", LOCK + timedelta(days=30), 90, designated_frontier=0)   # not designated
     add_model(raw, "A", "ann", LOCK + timedelta(days=60), 120, announced_date=(LOCK - timedelta(days=5)).isoformat())
     add_model(raw, "A", "old_pub", LOCK + timedelta(days=90), 130,
               published=LOCK + timedelta(days=95))
-    add_model(raw, "A", "tie", LOCK + timedelta(days=120), 130)              # equal to best: frontier
+    add_model(raw, "A", "tie", LOCK + timedelta(days=120), 120)              # designated, below the record: frontier
     add_model(raw, "Z", "x", LOCK + timedelta(days=30), 100)                 # developer not listed
     p = prep.prepare(None, raw=raw)
     get = {o["model_id"]: o for o in p["capability"]}
     assert get["pre"]["eligible"] == 0 and get["pre"]["frontier"] == 1
     assert get["low"]["eligible"] == 1 and get["low"]["frontier"] == 0
-    assert get["ann"]["eligible"] == 0 and get["ann"]["frontier"] == 1      # still raises the frontier
+    assert get["ann"]["eligible"] == 0 and get["ann"]["frontier"] == 1
     assert get["old_pub"]["eligible"] == 1 and get["tie"]["frontier"] == 1
     assert "x" not in get and logged(p, "Z_x_1_", "5.2")
     # first-published figure, first publication date for rule 5.1.3
@@ -184,16 +185,33 @@ def test_capability_cutoffs_and_frontier():
     p2 = prep.prepare(None, raw=raw2, vintage="latest")
     o = p2["capability"][0]
     assert abs(o["ln_c"] - math.log(200)) < 1e-12 and o["eligible"] == 0   # first published before L
-    # same-day releases: compared with the record before that day and with each
-    # other; only the highest (and ties) are frontier, whatever the file order
+    # v0.7: frontier = designation, never the figure; same-day releases and file
+    # order do not matter; the designation must agree across a model's records
     for order in (1, -1):
         raw3 = base_raw()
         d0, d1 = LOCK + timedelta(days=30), LOCK + timedelta(days=90)
-        rows = [("a", d0, 100), ("hi", d1, 150), ("lo", d1, 140), ("tie", d1, 150)]
-        for mid, day, m in rows[::order]:
-            add_model(raw3, "A", mid, day, m)
+        rows = [("a", d0, 100, 1), ("hi", d1, 150, 0), ("lo", d1, 140, 1), ("tie", d1, 150, 1)]
+        for mid, day, m, dsg in rows[::order]:
+            add_model(raw3, "A", mid, day, m, designated_frontier=dsg)
         fr = {o["model_id"]: o["frontier"] for o in prep.prepare(None, raw=raw3)["capability"]}
-        assert fr == dict(a=1, hi=1, lo=0, tie=1), fr
+        assert fr == dict(a=1, hi=0, lo=1, tie=1), fr
+    raw5 = base_raw()
+    add_model(raw5, "A", "m", LOCK + timedelta(days=30), 100, designated_frontier="")
+    try:
+        prep.prepare(None, raw=raw5)
+        raise AssertionError("empty designation accepted")
+    except prep.SchemaError:
+        pass
+    raw6 = base_raw()
+    raw6["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i)
+                              for i, v in enumerate(("1", "2"))]
+    add_model(raw6, "A", "m", LOCK + timedelta(days=30), 100, version="1", designated_frontier=1)
+    add_model(raw6, "A", "m", LOCK + timedelta(days=30), 200, version="2", designated_frontier=0)
+    try:
+        prep.prepare(None, raw=raw6)
+        raise AssertionError("conflicting designation accepted")
+    except prep.SchemaError:
+        pass
     # exact boundary dates: a model released on L is not an observation; one
     # released on boundary 2 belongs to window 2 (w <= t < w + 1); one released
     # on boundary 5 is the last day of the study and is used by Q1 (t <= 5)
@@ -227,7 +245,7 @@ def test_linking_and_segments():
     assert {o["unit_id"] for o in a_models} == {"A|1"}
     b_models = [o for o in p["capability"] if o["developer_id"] == "B"]
     assert len(b_models) == 4 and {o["unit_id"] for o in b_models} == {"B|3"}
-    # the frontier restarts on each version: a lower figure on a new version is frontier
+    # a designated model is frontier whatever its figure (here lower, on a new version)
     raw2 = base_raw()
     add_model(raw2, "A", "old", LOCK + timedelta(days=10), 500, version="1")
     add_model(raw2, "A", "new", LOCK + timedelta(days=50), 100, version="2")

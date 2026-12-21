@@ -43,5 +43,8 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-21 | Lead observer | Approve | Purpose: "Call it monitoring (Recommended)": the design is labelled a prospective monitoring protocol; decision rates are reported next to error rates; no power requirement for the lock. | session-003 |
 | 2026-12-21 | Lead observer | Approve | Pass rule: "3.0%, grid-wide control (Recommended)": a tested rate at a true 2.5% passes with 99.9%, one at 3.0% fails with 95%; about 23,300 runs per tested rate; no confirmation stage. | session-003 |
 | 2026-12-21 | Lead observer | Approve | Held-out rows: "A separate Claude agent" writes held-out scenarios without access to development results, committed before the run. | session-003 |
+| 2026-12-21 | Lead observer | Approve | After the v0.7 development diagnostics, chose the frontier definition: "Score-free rule (Recommended)". Frontier models are those the developer presents at release as its most capable, decided from release documents without the measured figure. Applies to H1 and Q1. | session-003 |
+| 2026-12-21 | Lead observer | Approve | Chose the Q1 target: "Release-date target (Recommended)". Q1 estimates the within-version acceleration of true capability at each developer's frontier release dates. Chosen after the diagnostics, and disclosed as such. | session-003 |
+| 2026-12-21 | Lead observer | Set direction | Told that about 2.7% one-sided misses remain in two rows (roughly a 25–40% chance the grid fails on them), chose "Build and run v0.7 (Recommended)" over pausing. | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
