@@ -1,4 +1,4 @@
-"""Power simulation for the ISH pre-registration (v0.7).
+"""Power simulation for the ISH pre-registration (v0.8; v0.7 text below kept where unchanged).
 
 Question: if the model in 02-model/README.md is true, how often would the
 registered confirmatory procedure (00-preregistration/hypothesis.md, section 6)
@@ -116,7 +116,7 @@ import numpy as np
 from scipy import stats
 
 SEED = 20261220                        # development seed (main and robustness tables)
-SEED_LOCK = 20281222                   # v0.7 lock grid seed (02-model/LOCK_GRID_v0.7.md); row i
+SEED_LOCK = 20291223                   # v0.8 lock grid seed (02-model/LOCK_GRID_v0.8.md); v0.7 used 20281222; row i
                                        # uses SEED_LOCK + i. Earlier: 20261221 (v0.5),
                                        # 20261222 + i (v0.6), 20271222 + i (v0.6 confirmation)
 REPS = 1000
@@ -135,7 +135,8 @@ DT = 1 / 52
 YEARS = 5
 STEPS = int(round(YEARS / DT))
 MAX_REL = 31
-MAX_VERSIONS = 16
+MAX_REL_TIMING = 61                    # v0.8: releases per developer with release_timing (1-month floor)
+MAX_VERSIONS = 24                      # v0.8: was 16; gap >= 0.25 years allows up to 20 versions
 G_GRID = np.linspace(-3, 3, 1201)      # Q1: values of g searched (step 0.005)
 G_SAFE = np.where(np.abs(G_GRID) < 1e-9, 1e-9, G_GRID)
 SIGMA_K = 0.2
@@ -276,8 +277,10 @@ def simulate(rng, n, lam, sc=None, groups=1):
         # v0.8 (GPT-6.2 re-review of v0.7, finding 3): releases come sooner after fast
         # growth: each gap is scaled by exp(-a (r / R0 - 1)), r the growth rate at the
         # previous release, and kept within 1-12 months
-        rel = np.zeros((n, MAX_REL))
-        for j in range(1, MAX_REL):
+        # extra gaps are drawn only with this option, so other scenarios keep their draws
+        gaps = np.concatenate([gaps, rng.uniform(2, 6, (n, MAX_REL_TIMING - MAX_REL)) / 12], axis=1)
+        rel = np.zeros((n, MAX_REL_TIMING))
+        for j in range(1, MAX_REL_TIMING):
             i0 = np.minimum(np.round(rel[:, j - 1] / DT).astype(int), STEPS)
             r_prev = rate[np.arange(n), i0]
             rel[:, j] = rel[:, j - 1] + np.clip(gaps[:, j] * np.exp(-a_rt * (r_prev / R0 - 1)), 1 / 12, 1.0)
@@ -288,7 +291,7 @@ def simulate(rng, n, lam, sc=None, groups=1):
     true_c_rel = np.take_along_axis(ln_c, idx, axis=1)
 
     # suite versions: one version unless turnover; breaks shared within an industry
-    seg = np.zeros((n, MAX_REL), int)
+    seg = np.zeros(rel.shape, int)
     seg_off = np.zeros((n, MAX_VERSIONS))
     seg_scale = np.ones((n, MAX_VERSIONS))
     all_breaks = []
@@ -348,9 +351,12 @@ def measure(rng, sim, sigma_c, sigma_s, sc=None):
     if sc.get("designation_miss"):
         frontier &= rng.random(frontier.shape) >= sc["designation_miss"]
     if sc.get("designation_low"):
-        prev_max = np.maximum.accumulate(np.where(sim["valid"], measured, -np.inf), axis=1)
-        prev_max = np.concatenate([np.full((n, 1), -np.inf), prev_max[:, :-1]], axis=1)
-        low = sim["valid"] & (measured < prev_max) & (seg == np.concatenate([seg[:, :1], seg[:, :-1]], axis=1))
+        low = np.zeros(frontier.shape, dtype=bool)     # figure below the developer's earlier best
+        for k in np.unique(seg):                       # on the same suite version
+            mk = sim["valid"] & (seg == k)
+            best = np.maximum.accumulate(np.where(mk, measured, -np.inf), axis=1)
+            best = np.concatenate([np.full((n, 1), -np.inf), best[:, :-1]], axis=1)
+            low |= mk & (measured < best)
         frontier &= ~(low & (rng.random(frontier.shape) < sc["designation_low"]))
     s_obs = np.zeros((n, YEARS + 1))
     k_obs = np.zeros((n, YEARS + 1))
@@ -707,7 +713,7 @@ def run(devs, lam, noise, reps, sc=None, seed=SEED, tests=("H1", "Q1"), rng=None
                 q1_whole_hi += q["hi"] < q["realised_whole"]
                 q1_path_lo += q["lo"] > q["realised_path"]
                 q1_path_hi += q["hi"] < q["realised_path"]
-                if q["outcome"] == "supported" and q["realised"] < SESOI_Q1:
+                if q["outcome"] == "supported" and q["realised"] <= SESOI_Q1:   # v0.8: symmetric at 0.105
                     q1_false_sup += 1
                 if q["outcome"] == "contradicted" and q["realised"] >= SESOI_Q1:
                     q1_false_con += 1
@@ -785,12 +791,30 @@ SC = {
     "compute error 3× + yearly adoption–compute correlation 0.8": {"k_sigma": 0.6, "rho_zk_year": 0.8},
     # v0.7 held-out scenarios, written by a separate Claude agent without development results
     # (brief verbatim in 02-model/LOCK_GRID_v0.7.md); options exactly as proposed
-    "HO-1": {"variant": "industry shocks", "idio": 0.2, "selective": True},
-    "HO-2": {"variant": "heterogeneous", "idio": 0.15, "rho_zk_year": 0.4, "k_sigma": 0.4},
-    "HO-3": {"turnover": "scale", "scale": (0.7, 1.3), "gap": (0.5, 1.0), "rho_zk_year": 0.6, "k_sigma": 0.3},
-    "HO-4": {"variant": "smooth", "turnover": "scale", "scale": (0.7, 1.3), "gap": (0.5, 1.0)},
-    "HO-5": {"variant": "heterogeneous", "idio": 0.25, "rho_zk": 0.6},
-    "HO-6": {"variant": "industry shocks", "idio": 0.2, "rho_zk_year": 0.7, "turnover": "offset", "gap": (0.5, 1.0)},
+    "v0.7 held-out HO-1": {"variant": "industry shocks", "idio": 0.2, "selective": True},
+    "v0.7 held-out HO-2": {"variant": "heterogeneous", "idio": 0.15, "rho_zk_year": 0.4, "k_sigma": 0.4},
+    "v0.7 held-out HO-3": {"turnover": "scale", "scale": (0.7, 1.3), "gap": (0.5, 1.0), "rho_zk_year": 0.6, "k_sigma": 0.3},
+    "v0.7 held-out HO-4": {"variant": "smooth", "turnover": "scale", "scale": (0.7, 1.3), "gap": (0.5, 1.0)},
+    "v0.7 held-out HO-5": {"variant": "heterogeneous", "idio": 0.25, "rho_zk": 0.6},
+    "v0.7 held-out HO-6": {"variant": "industry shocks", "idio": 0.2, "rho_zk_year": 0.7, "turnover": "offset", "gap": (0.5, 1.0)},
+    # v0.8 author rows (GPT-6.2 re-review of v0.7, findings 3 and 7; fixed before the held-out brief was sent)
+    "S figures missing, at random 0.2 and after slow years 0.4": {"s_missing": 0.2, "s_missing_slow": 0.4},
+    "S figures missing after slow years 0.4 + developer shocks": {"s_missing_slow": 0.4, "idio": 0.15},
+    "persistent S error 0.7": {"s_ar": 0.7},
+    "persistent S error 0.7 + S error 2×": {"s_ar": 0.7, "s_mult": 2.0},
+    "release timing 1.0": {"release_timing": 1.0},
+    "release timing 1.0 + industry shocks + developer shocks": {"release_timing": 1.0, "variant": "industry shocks", "idio": 0.15},
+    "designations missed 0.2": {"designation_miss": 0.2},
+    "designations missed when low 0.3 + suite turnover, scale 0.85–1.15": {"designation_low": 0.3, "turnover": "scale"},
+    "suite turnover, scale 0.85–1.15, every 0.5–1 years (20 developers)": {"turnover": "scale", "gap": (0.5, 1)},
+    "suite turnover, scale 0.7–1.3, every 0.75–1.5 years": {"turnover": "scale", "scale": (0.7, 1.3), "gap": (0.75, 1.5)},
+    "release timing 1.0 + suite turnover, scale 0.7–1.3, every 0.75–1.5 years":
+        {"release_timing": 1.0, "turnover": "scale", "scale": (0.7, 1.3), "gap": (0.75, 1.5)},
+    # v0.8 reported rows: selective attribution is outside H1's registered assumption (observer, 2026-12-21)
+    "selective attribution ×0.02 + developer shocks 0.2": {"selective": 0.02, "idio": 0.2},
+    "selective attribution ×0.05 + developer shocks 0.2": {"selective": 0.05, "idio": 0.2},
+    "selective attribution ×0.25 + industry shocks + developer shocks 0.2":
+        {"selective": 0.25, "variant": "industry shocks", "idio": 0.2},
 }
 
 LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses seed + i
@@ -843,19 +867,45 @@ LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses 
     ("Q1-22", "Q1", "industry shocks + suite turnover, scale 0.85–1.15", "precise", 10),
     ("Q1-23", "Q1", "industry shocks + suite turnover, scale 0.85–1.15", "precise", 20),
     # v0.7 held-out rows
-    ("HO-1", "H1", "HO-1", "very precise", 20),
-    ("HO-2", "H1", "HO-2", "very precise", 5),
-    ("HO-3", "H1", "HO-3", "precise", 8),
-    ("HO-4", "Q1", "HO-4", "today", 20),
-    ("HO-5", "Q1", "HO-5", "today", 4),
-    ("HO-6", "Q1", "HO-6", "precise", 20),
+    ("HO7-1", "H1", "v0.7 held-out HO-1", "very precise", 20),
+    ("HO7-2", "H1", "v0.7 held-out HO-2", "very precise", 5),
+    ("HO7-3", "H1", "v0.7 held-out HO-3", "precise", 8),
+    ("HO7-4", "Q1", "v0.7 held-out HO-4", "today", 20),
+    ("HO7-5", "Q1", "v0.7 held-out HO-5", "today", 4),
+    ("HO7-6", "Q1", "v0.7 held-out HO-6", "precise", 20),
+    # v0.8 author rows
+    ("H1-25", "H1", "S figures missing, at random 0.2 and after slow years 0.4", "very precise", 20),
+    ("H1-26", "H1", "S figures missing after slow years 0.4 + developer shocks", "very precise", 20),
+    ("H1-27", "H1", "persistent S error 0.7", "very precise", 20),
+    ("H1-28", "H1", "persistent S error 0.7 + S error 2×", "very precise", 20),
+    ("H1-29", "H1", "release timing 1.0", "very precise", 20),
+    ("H1-30", "H1", "release timing 1.0 + industry shocks + developer shocks", "very precise", 20),
+    ("H1-31", "H1", "designations missed 0.2", "very precise", 20),
+    ("H1-32", "H1", "designations missed when low 0.3 + suite turnover, scale 0.85–1.15", "very precise", 20),
+    ("Q1-24", "Q1", "suite turnover, scale 0.85–1.15, every 0.5–1 years (20 developers)", "today", 20),
+    ("Q1-25", "Q1", "suite turnover, scale 0.7–1.3, every 0.75–1.5 years", "today", 10),
+    ("Q1-26", "Q1", "suite turnover, scale 0.7–1.3, every 0.75–1.5 years", "today", 20),
+    ("Q1-27", "Q1", "release timing 1.0", "today", 10),
+    ("Q1-28", "Q1", "release timing 1.0 + suite turnover, scale 0.7–1.3, every 0.75–1.5 years", "today", 20),
+    ("Q1-29", "Q1", "designations missed 0.2", "today", 10),
+    ("Q1-30", "Q1", "designations missed when low 0.3 + suite turnover, scale 0.85–1.15", "today", 10),
+    ("Q1-31", "Q1", "designations missed when low 0.3 + suite turnover, scale 0.85–1.15", "today", 20),
+    # v0.8 reported rows (not tested)
+    ("H1-R1", "H1", "selective attribution ×0.02 + developer shocks 0.2", "very precise", 20),
+    ("H1-R2", "H1", "selective attribution ×0.05 + developer shocks 0.2", "very precise", 20),
+    ("H1-R3", "H1", "selective attribution ×0.25 + industry shocks + developer shocks 0.2", "very precise", 20),
+    # v0.8 held-out rows (written by the critic) are added here before the grid is committed
 ]
+
+# v0.8 (observer's decision, 2026-12-21): rows with selective attribution are outside
+# H1's registered assumption; they are run and reported, not tested
+REPORTED_ROWS = {"H1-12", "HO7-1", "H1-R1", "H1-R2", "H1-R3"}
 
 
 def lock_lambda(test, scen, cache):
     """lam for a lock row: true beta = 0.5 (H1) or population g = 0.105 (Q1)
     under the row's data-generating process; lam = 0 for row H1-12."""
-    if scen.startswith("selective"):
+    if "λ = 0" in scen:                    # row H1-12 only
         return 0.0
     dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk", "rho_zk_year")}
     key = (test, tuple(sorted(dgp.items())))
@@ -967,7 +1017,10 @@ def run_lock_grid(seed, cache, smoke=False):
         b_true, g_pop, _ = true_estimands(lam, dgp)
         tested, reported = row_counts(test, res, reps)
         verdict, checks = verdict_of(tested, min_denom)
-        all_pass &= verdict == "pass"
+        if row in REPORTED_ROWS:
+            verdict = "reported, not tested"
+        else:
+            all_pass &= verdict == "pass"
         rep_txt = "; ".join("%s %.2f%%" % (name, 100 * k / n if n else float("nan"))
                             for name, k, n in reported) or "—"
         if test == "H1":
@@ -1001,7 +1054,7 @@ def main(path, smoke=False):
     print("lam_b %.4f lam_q %.4f" % (lam_b, lam_q), truth, flush=True)
 
     L = [
-        "# Power simulation results (v0.7)",
+        "# Power simulation results (v0.8)",
         "",
         "Generated by [`power_simulation.py`](power_simulation.py). Do not edit by hand.%s" % (
             " **SMOKE RUN: tiny sample, seed 1; not a result.**" if smoke else ""),
@@ -1010,10 +1063,10 @@ def main(path, smoke=False):
         "effect of S the growth rate stays roughly steady while compute grows 3–5x a year (μ = %.1f). Releases every "
         "2–6 months. S starts at 10–40%%; its logit rises 0.3–0.9 a year on average, varying from year to year "
         "(sd 0.3). S and compute are measured at yearly boundaries 1–5 after lock, giving four windows. The "
-        "registered primary procedure of v0.7 is applied: frontier models designated without their figure (every simulated release), window slopes "
+        "registered primary procedure of v0.8 is applied: frontier models designated without their figure (every simulated release unless a row says otherwise), window slopes "
         "with an intercept per suite version, S cap %.2f, gates (at least %d developers), fixed-effects regression "
         "with the wider of the classical and the developer-clustered interval, the Q1 fit with an intercept and a "
-        "scale per suite version, and the decision rules (H1: supported if lower bound > 0.5, otherwise "
+        "scale per suite version (only versions with at least 3 frontier models of the developer spanning at least 0.75 years), and the decision rules (H1: supported if lower bound > 0.5, otherwise "
         "inconclusive; Q1: supported / contradicted / inconclusive)." % (PHI, MU, S_CAP, MIN_DEVS),
         "",
         "**Noise scenarios.** Standard deviation of measurement error on ln C per model / on S in percentage points: "
@@ -1021,7 +1074,7 @@ def main(path, smoke=False):
         + ". Error on ln K: %.1f. None of these levels is calibrated against an existing S series, because none "
         "exists; *today* is a judgement." % SIGMA_K,
         "",
-        "**True estimands** (noise-free population of %d developers, one suite version). Q1's estimand in v0.7 is "
+        "**True estimands** (noise-free population of %d developers, one suite version). Q1's estimand since v0.7 is "
         "the realised within-version g of the developers studied at their frontier release dates (pre-registration "
         "§2); the population mean of the whole-period g is shown here, and is used to set λ." % POP,
         "",
@@ -1032,6 +1085,10 @@ def main(path, smoke=False):
         tag = " (β at SESOI)" if l == lam_b else (" (g at SESOI)" if l == lam_q else "")
         b_nofe = true_estimands(l, window_fe=False)[0]
         L.append("| %.3f%s | %.2f | %.3f | %.3f | %.3f | %.1f%% |" % (l, tag, l / (1 - PHI), b, b_nofe, a, 100 * cp))
+    b_seeds = [true_estimands(lam_b, seed=sd)[0] for sd in range(1, 6)]
+    L += ["", "Sampling error of the noise-free population itself (v0.8): the true β at λ = %.4f, recomputed on five "
+          "populations of %d developers (seeds 1–5): %s; standard deviation %.4f." % (
+              lam_b, POP, ", ".join("%.4f" % b for b in b_seeds), float(np.std(b_seeds, ddof=1)))]
     b_sm, _, cp_sm = true_estimands(0.3, {"variant": "smooth"})
     b_sh, _, _ = true_estimands(0.0, {"variant": "industry shocks"})
     b_sh_nofe = true_estimands(0.0, {"variant": "industry shocks"}, window_fe=False)[0]
@@ -1044,15 +1101,20 @@ def main(path, smoke=False):
         "## Lock grid",
         "",
         "Rows, seed (%d; row i uses seed + i), error definitions and pass rule fixed in "
-        "[`LOCK_GRID_v0.7.md`](LOCK_GRID_v0.7.md) before this code was run. Each row ran in chunks of %d "
+        "[`LOCK_GRID_v0.8.md`](LOCK_GRID_v0.8.md) before this code was run. Each row ran in chunks of %d "
         "replications until every tested rate had a denominator of at least %d (at most %d replications). "
-        "A tested rate passes if its count is at most the 99.9%% quantile of Binomial(n, 0.025); a denominator "
-        "below %d fails. H1: false \"supported\" over all runs and over identifiable runs. Q1: false "
+        "Pass rule (v0.8, the whole rule): every tested rate, whatever its denominator n, passes if its count is "
+        "at most the 99.9%% quantile of Binomial(n, 0.025); a rate with n below %d is marked \"tested at reduced "
+        "power\" with its power against a true 3%%; a rate with n = 0 passes (no run reached the analysis). Rows "
+        "with selective attribution are outside H1's registered assumption and are run and reported, not tested "
+        "(observer's decision): %s. "
+        "H1: false \"supported\" over all runs and over identifiable runs. Q1: false "
         "\"supported\" and false \"contradicted\" over all runs; lower bound above, and upper bound below, the "
-        "realised g (at the frontier release dates) over runs that pass the gate. Reported, not tested: the same "
+        "realised g (at the frontier release dates) over runs that pass the gate; \"supported\" is false if the "
+        "realised g is at most 0.105 and \"contradicted\" if it is at least 0.105. Reported, not tested: the same "
         "misses against the v0.6 path target and against the whole-period g. Outcome columns: H1 %% supported / "
         "inconclusive / not identifiable; Q1 %% supported / contradicted / inconclusive / not identifiable."
-        % (seed_lock, CHUNK_LOCK, MIN_DENOM, MAX_REPS_LOCK, MIN_DENOM),
+        % (seed_lock, CHUNK_LOCK, MIN_DENOM, MAX_REPS_LOCK, MIN_DENOM, ", ".join(sorted(REPORTED_ROWS))),
         "",
         "| Row | Scenario | Noise | Developers | λ | Runs | Truth | Outcomes | Tested rates | Reported only | Verdict |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
@@ -1149,4 +1211,4 @@ def main(path, smoke=False):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    main(args[0] if args else str(Path(__file__).with_name("power_results_v0.7.md")), smoke="--smoke" in sys.argv)
+    main(args[0] if args else str(Path(__file__).with_name("power_results_v0.8.md")), smoke="--smoke" in sys.argv)

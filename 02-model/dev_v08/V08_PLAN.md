@@ -16,18 +16,18 @@ Status: **working draft, not part of the pre-registration.** It lists every comm
 | # | Promise | Status |
 |---|---|---|
 | 1 | No waiver; new grid, new seeds, new scenarios; failed rows kept; diagnostics on development seeds, labelled post hoc | diagnostics in `02-model/dev_v08/` use seeds 20300101+ |
-| 2 | Option (a) as decided above | pipeline done (uncommitted); simulation and pre-reg pending |
-| 3 | Grid rows where release timing depends on recent capability growth; report release-date g, whole-period g and process statements separately; check documents for drift | pending |
-| 4 | Reduced-power rule (as decided) | pending |
+| 2 | Option (a) as decided above | done: `prepare.py`, tests, §3.2, §6.1 (conditional assumption), §9 |
+| 3 | Grid rows where release timing depends on recent capability growth; report release-date g, whole-period g and process statements separately; check documents for drift | rows H1-29, H1-30, Q1-27, Q1-28; the results file reports the three Q1 quantities separately; drift check before the write-up |
+| 4 | Reduced-power rule (as decided) | done: `check_rate`, `verdict_of`, §6.6 |
 | 6 | Operating characteristics of the stopping rule, 1 %–100 % identification | done: `diag_v08_stop` |
-| 7 | Simulated records with missing periods, persistent S errors, results-dependent disclosure, irregular release dates, inconsistent designations, run end to end through both scripts; grid rows where they change the model or measurement, parity tests where they change only files | pending |
-| 8 | Every failed row of v0.5–v0.7 kept as a regression row; held-out set from the critic | pending |
-| 9 | Reports attach "supported" to "the registered positive association"; signed β̂ with interval, source quality and missing data per developer, in one table | pending (§6.5, `confirmatory.py` output) |
-| 13 | Designation's source and date must predate the model's first published figure; logged | pending |
-| 14 | Results file states the full pass rule | pending |
-| 26 (v0.4) | Grid states the Q1 threshold case explicitly and symmetrically | pending |
+| 7 | Simulated records with missing periods, persistent S errors, results-dependent disclosure, irregular release dates, inconsistent designations, run end to end through both scripts; grid rows where they change the model or measurement, parity tests where they change only files | done: options in `simulate`/`measure`; rows H1-25 to H1-32, Q1-27 to Q1-31; parity 1,800 of 1,800 |
+| 8 | Every failed row of v0.5–v0.7 kept as a regression row; held-out set from the critic | all v0.7 rows kept (they include the failed v0.5/v0.6 rows); brief written; critic's rows pending |
+| 9 | Reports attach "supported" to "the registered positive association"; signed β̂ with interval, source quality and missing data per developer, in one table | pending (§6.5, `confirmatory.py` output); not needed for the grid |
+| 13 | Designation's source and date must predate the model's first published figure; logged | done: `prepare.py`, test, §3.1, SCHEMA |
+| 14 | Results file states the full pass rule | done in `main()` |
+| 26 (v0.4) | Grid states the Q1 threshold case explicitly and symmetrically | done in code and results text (≤ 0.105 / ≥ 0.105); grid file pending |
 | commit order | Grid committed alone, before the commit that freezes the code | freeze order |
-| boundary value | Results file states the noise-free population's own error for β at the calibrated λ (0.50013) | pending |
+| boundary value | Results file states the noise-free population's own error for β at the calibrated λ (0.50013) | done in `main()`: five populations (smoke run: sd about 0.005) |
 | next review | `git bundle` of the reviewed SHA, with SHA-256, if the observer agrees to send it | pending (observer) |
 
 ## Freeze order

@@ -1,6 +1,6 @@
 # Data schema
 
-**Status:** 🟡 Draft for pre-registration v0.7 (not yet locked)
+**Status:** 🟡 Draft for pre-registration v0.8 (not yet locked)
 
 This file defines the raw data files for the confirmatory analysis. It implements sections 3.1–3.4, 5.1 and 5.2 of the [pre-registration](../00-preregistration/hypothesis.md). [`scripts/prepare.py`](scripts/prepare.py) applies those rules mechanically; [`04-analysis/confirmatory.py`](../04-analysis/confirmatory.py) runs section 6 on its output. Any difference between this file, the scripts and the pre-registration is an error in one of them.
 
@@ -67,6 +67,7 @@ Records for an organisation not in this list are excluded and logged.
 | `suite_version` | Version of the benchmark suite. For the ECI: the method version, named by the date of its changelog entry |
 | `designated_frontier` | 1 if the developer presented the model at release as its most capable model, 0 otherwise (pre-registration §3.1, v0.7). Decided from release documents only, before and without looking at the model's measured figure; the same value on every record of the model |
 | `designation_source_url` | Release document the designation is taken from |
+| `designation_date` | Date of that release document (v0.8). Required, and the same on every record of the model. A model whose designation date is after its first published figure, on either series, is excluded (pre-registration §3.1); the same day is allowed |
 | `horizon_minutes` | Primary series: the 50% time horizon in minutes |
 | `index_value` | Secondary series: the ECI value (general index) |
 | `ci_low_minutes`, `ci_high_minutes` | Published interval, recorded but not used |
@@ -104,6 +105,8 @@ One row per series: one publisher's figures for one quantity for one developer, 
 | `check_public` | `pass` if published so that anyone can obtain the same figures | 1. Public |
 | `check_defined` | `pass` if it states what it measures; for S, follows section 3.2 or documents each difference | 2. Defined |
 | `check_scope` | `pass` if, for S, it covers AI R&D as in section 3.2 (for K and H: research and training compute, research staff) | 6. Scope |
+| `attribution_method_url` | For S (v0.8): the published method that attributes work to AI or to humans | 3.2 |
+| `attribution_method_published` | For S (v0.8): the date that method was published. A period beginning on or before it is excluded; a series without it is excluded. A change of method starts a new series. Not needed for K or H | 3.2 |
 | `deviations` | Each documented difference from section 3.2 | |
 | `ai_systems` | For S: which AI systems did the work, if reported | |
 | `author_exposure` | `yes` if the author received non-public information about the series (rule 5.1.6); the series is then excluded | |
@@ -136,13 +139,13 @@ Checks 3 (dated), 4 (aligned) and 5 (consistent) are applied by the script to th
 3. Keeps **one observation per developer and model**: its figure on the newest suite version that measured it. H1 and Q1 give each suite version its own intercept, so no conversion between versions is needed for them.
 4. **Links consecutive suite versions for generation counts only**, by an offset (the mean difference), if at least five models were measured on both; otherwise the new version starts a new **chain**. The slope of new on old values is written to `linking.csv` as a diagnostic. `ln_c_chain` is ln C converted to the newest version of its chain.
 5. Marks a model as an **observation** if it was released after L, was not announced or evaluated on or before L, and its figure was first published after L.
-6. Marks **frontier** models: those with `designated_frontier` = 1 (v0.7). It rejects a record whose designation is missing or not 0/1, and a model whose records disagree.
+6. Marks **frontier** models: those with `designated_frontier` = 1 (v0.7). Before any record is dropped, it rejects a record whose designation, designation source or designation date is missing, or whose designation is not 0/1, and a model whose records disagree. It excludes a model whose designation date is after its first published figure (v0.8).
 7. Computes **study time**: exactly k at boundary k, linear in days between boundaries.
 
 **S, K and H (sections 3.2–3.4, 5.1, 5.2)**
-1. Excludes a series if a judged check is not `pass`, its tag is missing, S has no sampling design, the author was exposed, or its developer is not listed.
+1. Excludes a series if a judged check is not `pass`, its tag is missing, S has no sampling design or no attribution method with a publication date (v0.8), the author was exposed, or its developer is not listed.
 2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest).
-3. Excludes a measurement if its period does not end on the last day of a boundary's target quarter; or, for S and K, if it does not start on that quarter's first day; or if it begins on or before L; or if it was first published on or before L; or if it has no value; or if, for S, no standard error is reported.
+3. Excludes a measurement if its period does not end on the last day of a boundary's target quarter; or, for S and K, if it does not start on that quarter's first day; or if it begins on or before L; or, for S, if it begins on or before the attribution method's publication date (v0.8); or if it was first published on or before L; or if it has no value; or if, for S, no standard error is reported.
 4. Converts ranges to their midpoint, and adds width/√12 and rounding step/√12 to the standard error (section 5.2).
 5. Excludes a series with fewer than four consecutive yearly measurements left (check 5).
 6. If several series pass for one developer and quantity, uses the highest tag ([I] > [D-A] > [D-B] > [D]); then the earliest first publication; then the series identifier. (v0.4 preferred the smaller standard error, which rewards understatement.)

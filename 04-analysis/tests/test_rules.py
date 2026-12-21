@@ -375,6 +375,25 @@ def test_h1_interval_by_hand():
     assert abs(info[1][0] - info[2][0]) < 1e-12
 
 
+def test_q1_version_rule_by_hand():
+    """v0.8, section 6.2: a suite version counts for Q1 only with at least 3 frontier
+    models of the developer whose release dates span at least 0.75 years; the
+    simulation and the analysis script must apply the same rule."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ps", ROOT / "02-model" / "power_simulation.py")
+    ps = importlib.util.module_from_spec(spec); spec.loader.exec_module(ps)
+    t = [0.10, 0.50, 0.85,      # v1: 3 models spanning exactly 0.75 -> kept
+         1.00, 1.70,            # v2: 2 models -> dropped
+         2.00, 2.30, 2.7499,    # v3: 3 models spanning 0.7499 -> dropped
+         3.00, 3.20, 3.40, 3.80]   # v4: 4 models spanning 0.80 -> kept
+    v = ["1"] * 3 + ["2"] * 2 + ["3"] * 3 + ["4"] * 4
+    want = [True] * 3 + [False] * 5 + [True] * 4
+    for f in (conf.q1_keep, ps.q1_keep):
+        assert list(f(t, v)) == want, f
+    assert conf.Q1_MIN_VERSION_MODELS == ps.Q1_MIN_VERSION_MODELS == 3
+    assert conf.Q1_MIN_VERSION_SPAN == ps.Q1_MIN_VERSION_SPAN == 0.75
+
+
 def test_rank_deficiency():
     # dZ the same for every developer within a window: collinear with the window
     # fixed effects, so H1 is not identifiable (rank), not "inconclusive"
