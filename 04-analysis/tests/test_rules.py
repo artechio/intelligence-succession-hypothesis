@@ -1,4 +1,4 @@
-"""Unit tests for the data rules (pre-registration v0.6 sections 3.1, 3.4, 4,
+"""Unit tests for the data rules (pre-registration v0.7 sections 3.1, 3.4, 4,
 5.1, 5.2) and for parts of the analysis the simulation does not exercise
 (same-day releases, exact boundary dates, rank deficiency, the Q1 gate,
 entrants, sensitivity analyses, generations), several with hand-computed values.
@@ -212,6 +212,19 @@ def test_capability_cutoffs_and_frontier():
         raise AssertionError("conflicting designation accepted")
     except prep.SchemaError:
         pass
+    # GPT-6.2 re-review of v0.7, finding 13: a conflict on a record that is later
+    # dropped (a later vintage, or a missing value) must also be caught
+    for late_kw in (dict(published=LOCK + timedelta(days=60)), dict(minutes="")):
+        raw7 = base_raw()
+        add_model(raw7, "A", "m", LOCK + timedelta(days=30), 100, designated_frontier=1)
+        minutes = late_kw.pop("minutes", 120)
+        add_model(raw7, "A", "m", LOCK + timedelta(days=30), minutes, designated_frontier=0, **late_kw)
+        for vintage in ("first", "latest"):
+            try:
+                prep.prepare(None, raw=raw7, vintage=vintage)
+                raise AssertionError("conflict on a dropped record accepted (%s, %s)" % (late_kw, vintage))
+            except prep.SchemaError:
+                pass
     # exact boundary dates: a model released on L is not an observation; one
     # released on boundary 2 belongs to window 2 (w <= t < w + 1); one released
     # on boundary 5 is the last day of the study and is used by Q1 (t <= 5)

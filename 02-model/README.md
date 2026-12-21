@@ -5,7 +5,7 @@
 - v0.3: [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md).
 - v0.4: [GPT-6.2 re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md) ("request major changes"); [Claude Fable 5.2 internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md) (same vendor, supplementary); [response to both](../05-critique/methodology-v0.4-2026-12-20-response.md).
 - v0.6: GPT-6.2 [re-review](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview.md) ("request major changes"); [response](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview-response.md).
-- v0.7: GPT-6.2 [re-review](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview.md) ("request major changes"); response pending.
+- v0.7: GPT-6.2 [re-review](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview.md) ("request major changes"); [response](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview-response.md).
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-21
 
@@ -141,7 +141,7 @@ The yearly regression omits g_H and the adjustment term d ln r/dt. The adjustmen
 - g is the mean over the developers that qualify (pre-registration, sections 2 and 6.2).
 - It includes shocks the developers shared, so it describes this period, not the long-run behaviour of the process.
 - When the suite changes, it uses curvature within versions only, so it differs somewhat from the whole-period acceleration (pre-registration, section 2).
-- In equation (1) the growth rate's own growth, d ln r/dt = (φ − 1)·r + λ·dZ/dt + μ·g_K, is not constant: it falls as r rises and moves with the adoption of AI. So g is a summary, not a parameter of the model.
+- In equation (1) the growth rate's own growth, d ln r/dt = (φ − 1)·r + λ·dZ/dt + λ·g_H + μ·g_K (equation (2); the simulation holds H constant, so g_H = 0 there), is not constant: it falls as r rises and moves with the adoption of AI. So g is a summary, not a parameter of the model.
 
 **The test is associational, not causal.** Public data cannot separate these paths:
 
@@ -327,7 +327,8 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] Critic review of v0.6: request major changes. Run by the author, not the observer, and not pinned to a commit; see the critique's provenance.
 - [x] v0.7: designated frontier, release-date Q1 target, new pass rule, 53-row grid with six held-out rows, one run (section 5): not met, 50 of 53 rows
 - [x] Critic review of v0.7 against a pinned commit: request major changes (run by the author at the observer's request)
-- [ ] Response to the v0.7 re-review
+- [x] Response to the v0.7 re-review; errata made
+- [ ] Observer decisions on v0.8 (listed in the response)
 - [ ] Extend the simulation with plateaus, missing years, quarter averages, persistent errors in S, selective disclosure and varying human input
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 

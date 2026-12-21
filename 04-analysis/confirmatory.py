@@ -1,4 +1,4 @@
-"""The registered confirmatory analysis (pre-registration v0.6, section 6).
+"""The registered confirmatory analysis (pre-registration v0.7, section 6).
 
 Reads the frozen data set made by 03-data/scripts/prepare.py, checks it and the
 code against the manifest (section 5.3), and runs:

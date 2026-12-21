@@ -509,3 +509,9 @@ New in v0.7:
 - **Designation errors.** Real developers may designate models inconsistently. The simulation treats every release as designated.
 - **Power and decision rates** are reported, not tested (observer's decision).
 - **Held-out rows by the same vendor.** The held-out agent shares the author's model; its scenarios are not an independent check of blind spots.
+
+## Erratum 1 (2026-12-21, after the GPT-6.2 re-review of v0.7)
+
+Appended after the run; nothing above is changed, and no row, seed, rule or verdict changes.
+- **Grid-wide figure.** "At most 1 − 0.999¹⁵⁸ = 14.6%" (section "Pass rule") holds only if the 158 rates are independent. Rates in one row are not: for example, H1's two rates share a numerator. The general bound is the union bound, 158 × 0.1% = 15.8% (review, findings 5 and 16).
+- **Commit order.** The status line says this grid was fixed "before the code is frozen". It was added in the same commit that froze the code for the run (`16fc553`). The procedure code was committed before the held-out rows existed (`d385802`); `16fc553` added the held-out rows, the cap rule and the lock-grid driver to it.

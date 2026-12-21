@@ -9,7 +9,7 @@
 - v0.4 was reviewed again by GPT-6.2 ([re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md), "request major changes"). It also had a supplementary same-vendor review by Claude Fable 5.2 ([internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md)), which does not count as the protocol's critic review. One [response](../05-critique/methodology-v0.4-2026-12-20-response.md) answers both.
 - v0.5 was not reviewed: its own lock grid failed (section 6.6), and v0.6 was written in answer to that.
 - v0.6 was reviewed by GPT-6.2 ([re-review](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview.md) ("request major changes"); [response](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview-response.md)). The author, not the observer, ran it, and it was not pinned to a commit. v0.7 answers it.
-- v0.7 was reviewed by GPT-6.2 against commit `39db7ce` ([re-review](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview.md), "request major changes"; response pending). The author ran it at the observer's request, a recorded deviation. Its own lock grid fails (section 6.6).
+- v0.7 was reviewed by GPT-6.2 against commit `39db7ce` ([re-review](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview.md), "request major changes"; [response](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview-response.md)). The author ran it at the observer's request, a recorded deviation. Its own lock grid fails (section 6.6).
 
 > Until this document is locked with the tag `prereg-v1`, no data will be collected to test the hypothesis. The lock date is written **L** below.
 
@@ -347,10 +347,11 @@ r_{d,w} = a_d + γ_w + β · ΔZ_{d,w} + κ · Δln K_{d,w} + e_{d,w}
   - shared boundaries give consecutive windows negatively correlated errors;
   - R = 1 − noise variance / residual variance of ΔZ.
 - It no longer decides any outcome. In v0.4 it decided whether H1 was identifiable and set the threshold for "contradicted"; that rule was invalid (section 2).
-- R understates the noise, for three reasons:
-  - reported standard errors understate true error (section 3.2);
-  - errors may persist across periods;
+- R can misstate the noise:
+  - reported standard errors understate true error (section 3.2), so R overstates reliability;
+  - errors that persist across periods can bias R either way: for errors with correlation ρ, the error in a difference has variance 2σ²(1 − ρ), so positive persistence makes ΔZ more reliable than assumed and negative correlation less (GPT-6.2 re-review of v0.7, finding 10);
   - SE(S)/(1 − S) is a poor approximation as S nears 1 (GPT-6.2 re-review, finding 7).
+- Systematic attribution bias (crediting AI after good years) is not noise, and R cannot detect it (section 7.1).
 
 **Measurement error still biases β.**
 - Classical error in S or in compute biases it, usually towards zero.
@@ -364,7 +365,7 @@ r_{d,w} = a_d + γ_w + β · ΔZ_{d,w} + κ · Δln K_{d,w} + e_{d,w}
 - adjacent ΔZ values share a measurement, so their errors are negatively correlated;
 - growth is persistent within a developer.
 
-A clustered interval alone is not reliable with three to ten developers, which is why the wider of the two is used. Neither covers shocks shared across developers within a year beyond what the window fixed effects absorb. So **the lock grid** ([`02-model/LOCK_GRID_v0.7.md`](../02-model/LOCK_GRID_v0.7.md)) tests the false-result rate of the whole procedure. It was fixed, with its rows, seeds and pass rule, before the v0.7 code was frozen and run. Section 6.6 gives the result.
+A clustered interval alone is not reliable with three to ten developers, which is why the wider of the two is used. Neither covers shocks shared across developers within a year beyond what the window fixed effects absorb. So **the lock grid** ([`02-model/LOCK_GRID_v0.7.md`](../02-model/LOCK_GRID_v0.7.md)) tests the false-result rate of the whole procedure. It was committed, with its rows, seeds and pass rule, in the same commit that froze the v0.7 code (`16fc553`), before the run; the procedure code itself was committed earlier (`d385802`), before the held-out rows existed. *(Corrected after the GPT-6.2 re-review of v0.7: an earlier version said the grid was fixed before the code was frozen.)* Section 6.6 gives the result.
 
 ### 6.2 Q1: the registered procedure
 
@@ -509,7 +510,7 @@ The primary H1 and Q1 calculations above are simulated in [`02-model/power_simul
 - **The run.** The grid ([`LOCK_GRID_v0.7.md`](../02-model/LOCK_GRID_v0.7.md)) was committed with the frozen code in `16fc553` and run once from that commit, with lock seed 20281222 + i and no confirmation stage ([results](../02-model/power_results_v0.7.md); console log [`lock_v07_run.log`](../02-model/lock_v07_run.log)). Each row ran in chunks of 5,000 replications until every tested rate had a denominator of at least 25,000, up to 400,000.
 - **The pass rule.** A tested rate passes if its count is at most the 99.9% quantile of Binomial(n, 0.025). For every n from 25,000 to 400,000, a rate whose true value is 2.5% fails with probability at most 0.1%, and one whose true value is 3.0% fails with probability at least 95.8%.
 - **Tested rates.** 157 of 158 were tested. In held-out row HO-3 the H1 analysis is possible in about 0.8% of runs, so the rate over identifiable runs had a denominator of 3,313 at the cap and, under the cap rule in the grid file, is reported but not tested (1.87%). That rule was added by the author after the feasibility check and before any error count existed; the observer has not ruled on it. It does not change the verdict: the grid fails either way.
-- **Grid-wide chance of failure.** If every tested rate were exactly 2.5%, the grid would fail by chance with probability at most 14.6% (union bound over 158 rates). Most rates are well below 2.5%, so the real figure is lower.
+- **Grid-wide chance of failure.** If every tested rate were exactly 2.5%, the grid would fail by chance with probability at most 15.8% (union bound: 158 rates × 0.1%). *(Corrected after the GPT-6.2 re-review of v0.7, findings 5 and 16: an earlier version said 14.6%, which is 1 − 0.999¹⁵⁸ and assumes independent rates; rates in one row are not independent.)* Most rates are well below 2.5%, so the real figure is lower.
 - **50 of 53 rows pass; three fail:**
 
 | Row | Seen before the run? | Scenario | Failing rate | Value | Pass limit |
@@ -707,7 +708,7 @@ The two results are reported side by side. Neither is used to explain the other.
   - The same rules apply to every developer, and sensitivity analysis 4 leaves each out in turn.
 - **The design's power is asymmetric** (Fable 5.2 review, finding 12).
   - The only decisive result against ISH (Q1 "contradicted") is much more likely than any decisive result for it.
-  - A result of "no acceleration found" would suit every frontier developer, the author's included, because it eases pressure for regulation.
+  - Developers' incentives point both ways. A result of "no acceleration found" could ease pressure for regulation; a result of acceleration could support claims made to investors, customers and governments about AI-assisted research. Neither is assumed to suit every developer, and the same applies to the author's developer (Anthropic) and the critic's (OpenAI). *(Revised after the GPT-6.2 re-review of v0.7, finding 12: an earlier version said a "no acceleration" result would suit every frontier developer.)*
   - The author records this here so that such a result is read with that in mind.
   - **Decision rates are reported next to error rates (v0.7).** The lock grid's results give, for every row, how often each outcome occurs, not only how often it is wrong. A reader can then see that "contradicted" is the outcome Q1 reaches most easily, and weigh any such result accordingly.
   - **Results by developer.** Each developer's g_d, its gate status and, for H1, its windows are reported, so that a result driven by a few developers, or by the author's or the critic's developer, can be seen.
@@ -724,7 +725,8 @@ The two results are reported side by side. Neither is used to explain the other.
 - [ ] Observer rules on the cap rule for conditional rates (grid file), added by the author after the feasibility check
 - [x] Critic review of v0.6 by a critic from another vendor: GPT-6.2, "request major changes" (see the top of this file). *Not as planned:* the author ran it, not the observer, and it was not given a named commit and file list.
 - [x] Critic review of v0.7 against a named commit and file list: GPT-6.2, "request major changes" ([re-review](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview.md)). *Not as planned:* the author ran it, at the observer's request, not the observer.
-- [ ] Response to the v0.7 re-review
+- [x] Response to the v0.7 re-review ([response](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview-response.md)): errata made; the rest is a plan for v0.8
+- [ ] Observer decisions listed at the end of that response
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)

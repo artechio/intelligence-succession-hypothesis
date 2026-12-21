@@ -48,5 +48,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-21 | Lead observer | Set direction | Told that about 2.7% one-sided misses remain in two rows (roughly a 25–40% chance the grid fails on them), chose "Build and run v0.7 (Recommended)" over pausing. | session-003 |
 | 2026-12-21 | Lead observer | Set direction | After the v0.7 lock grid failed (50 of 53 rows), chose a critic review of v0.7 as it stands over a further version first: "Review v0.7 now". | session-003 |
 | 2026-12-21 | Lead observer | Direct | Asked the author, not the observer, to run the critic: "You run it". The author had stated that this is a protocol deviation under CRITIC_BRIEF.md. The author sent the pinned prompt (commit 39db7ce) in an unpersonalized ChatGPT Temporary chat in the browser pane. | session-003 |
+| 2026-12-21 | Lead observer | Set direction | Directed the author to answer the v0.7 re-review: "Write the response". | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)

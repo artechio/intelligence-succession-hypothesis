@@ -1,6 +1,6 @@
 # Data schema
 
-**Status:** 🟡 Draft for pre-registration v0.5 (not yet locked)
+**Status:** 🟡 Draft for pre-registration v0.7 (not yet locked)
 
 This file defines the raw data files for the confirmatory analysis. It implements sections 3.1–3.4, 5.1 and 5.2 of the [pre-registration](../00-preregistration/hypothesis.md). [`scripts/prepare.py`](scripts/prepare.py) applies those rules mechanically; [`04-analysis/confirmatory.py`](../04-analysis/confirmatory.py) runs section 6 on its output. Any difference between this file, the scripts and the pre-registration is an error in one of them.
 
@@ -162,7 +162,7 @@ The list is defined by a rule (section 5.2) that refers to L. It is therefore fi
 
 ## 5. Interpretations the critic should check
 
-These points are written into the pre-registration v0.5 (sections 3.1, 4, 5.2, 6.1, 6.2 and 6.5), and the scripts implement them as follows.
+These points are written into the pre-registration (since v0.5; sections 3.1, 4, 5.2, 6.1, 6.2 and 6.5), and the scripts implement them as follows.
 - **Frontier designation (v0.7).** Whether a model is a frontier model does not depend on other models or on any measured figure, so models before L, or excluded by rules 5.1.2–5.1.3, no longer affect it.
 - **Units.** H1 and Q1 use developers as units, with an intercept per suite version inside each developer's window slopes and Q1 fit. Sensitivity analysis 10 uses developer-versions instead. **Gates count distinct developers** (at least three), in H1 and Q1.
 - **Several versions.** A model measured on several versions uses its first-published figure on the newest of them.

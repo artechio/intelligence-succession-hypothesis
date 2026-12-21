@@ -1,7 +1,7 @@
 """Prepare the confirmatory data set from the raw files.
 
 Implements sections 3.1-3.4, 4 (study time), 5.1, 5.2 and 5.3 (manifest) of
-the pre-registration v0.6 (00-preregistration/hypothesis.md). The file formats are
+the pre-registration v0.7 (00-preregistration/hypothesis.md). The file formats are
 described in 03-data/SCHEMA.md. Any difference between this script and those
 sections is an error in one of them.
 
@@ -243,6 +243,21 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         if r["series"] not in ("primary", "secondary"):
             raise SchemaError("capability.csv %s: series must be primary or secondary" % r["record_id"])
     rows = [r for r in raw["capability"] if r["series"] == series]
+    # the designation belongs to the model (section 3.1, v0.7): every record of a
+    # model must carry 0 or 1, and all must agree, checked before any record is
+    # dropped (missing values, vintage). Corrected after the GPT-6.2 re-review of
+    # v0.7, finding 13: the check used to see only the figures kept.
+    desig = {}
+    for r in rows:
+        if r["developer_id"] not in roots:
+            continue
+        if r["designated_frontier"] not in ("0", "1"):
+            raise SchemaError("capability.csv %s: designated_frontier must be 0 or 1 (section 3.1, v0.7)"
+                              % r["record_id"])
+        key = (roots[r["developer_id"]], r["model_id"])
+        if desig.setdefault(key, r["designated_frontier"]) != r["designated_frontier"]:
+            raise SchemaError("capability.csv: model %s of %s has conflicting designated_frontier values"
+                              % (r["model_id"], key[0]))
     # one figure per (developer, model, suite version): first or latest published
     groups = {}
     for r in rows:
@@ -256,8 +271,6 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
             log.append(dict(file="capability.csv", record_id=rid, decision="exclude",
                             rule="3.4", reason="release date, publication date or value missing"))
             continue
-        if r["designated_frontier"] not in ("0", "1"):
-            raise SchemaError("capability.csv %s: designated_frontier must be 0 or 1 (section 3.1, v0.7)" % rid)
         r = dict(r, _ln_c=ln_c)
         key = (roots[r["developer_id"]], r["model_id"], r["suite_version"])
         groups.setdefault(key, []).append(r)
@@ -277,12 +290,6 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
                             first_published=parse_date(rs[0]["published_date"]),
                             designated=chosen["designated_frontier"] == "1",
                             record_id=chosen["record_id"])
-    # the designation belongs to the model: every record of a model must agree
-    desig = {}
-    for (dev, model, v), f in figures.items():
-        if desig.setdefault((dev, model), f["designated"]) != f["designated"]:
-            raise SchemaError("capability.csv: model %s of %s has conflicting designated_frontier values"
-                              % (model, dev))
 
     # suite versions, ordered. Every version is its own segment for H1 and Q1
     # (intercept per version, section 3.1); consecutive versions are linked by an
