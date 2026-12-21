@@ -1,9 +1,10 @@
 # Mathematical model
 
-**Status:** 🟡 Draft v0.6, awaiting critic review. The v0.6 lock condition is not met: 36 of 37 rows pass (section 5).
+**Status:** 🟡 Draft v0.6; the critic re-review requests major changes, and v0.7 is planned. The v0.6 lock condition is not met: 36 of 37 rows pass (section 5).
 **Critic reviews:**
 - v0.3: [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md).
 - v0.4: [GPT-6.2 re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md) ("request major changes"); [Claude Fable 5.2 internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md) (same vendor, supplementary); [response to both](../05-critique/methodology-v0.4-2026-12-20-response.md).
+- v0.6: GPT-6.2 [re-review](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview.md) ("request major changes"); [response](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview-response.md).
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-20
 
@@ -322,7 +323,8 @@ The v0.5 grid failed in rows H1-5 (3.06%), Q1-9 (4.55% of decided runs) and Q1-1
 - [x] Simulate the primary H1 and Q1 calculations, including suite changes (v0.5)
 - [x] Fix a lock grid before the run, and run it once (v0.5, section 5)
 - [x] Answer the v0.5 lock-grid failure with v0.6, a new grid committed before the run, and one run (section 5): not met, 36 of 37 rows
-- [ ] Critic review of v0.6 (run by the observer)
+- [x] Critic review of v0.6: request major changes. Run by the author, not the observer, and not pinned to a commit; see the critique's provenance.
+- [ ] v0.7, and a critic review of it run by the observer against a pinned commit
 - [ ] Extend the simulation with plateaus, missing years, quarter averages, persistent errors in S, selective disclosure and varying human input
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 

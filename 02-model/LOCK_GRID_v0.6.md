@@ -178,3 +178,5 @@ The stage adds at most about four percentage points, near 2.75%. The larger weak
 In the v0.6 run the confirmation stage changed no verdict. Only Q1-18 was confirmed, and it failed both the first run and the pooled test.
 
 No row, seed, error definition or pass rule of this grid changes.
+
+**Correction to Erratum 2.** Erratum 2 says the grid's first sentence is true "only for a row that has already failed its first run". That word is wrong. Over all rows, not only failed ones, a true rate of 2.85% also fails the pooled test more often than it passes: it passes 10,000 pooled runs with probability 42.0%. The sentence is true either way; only the conclusion drawn from it ("does not let a real excess through") is wrong.

@@ -8,7 +8,7 @@
 - v0.3 was reviewed by GPT-6.2 ([critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md), "request major changes"; [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md)).
 - v0.4 was reviewed again by GPT-6.2 ([re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md), "request major changes"). It also had a supplementary same-vendor review by Claude Fable 5.2 ([internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md)), which does not count as the protocol's critic review. One [response](../05-critique/methodology-v0.4-2026-12-20-response.md) answers both.
 - v0.5 was not reviewed: its own lock grid failed (section 6.6), and v0.6 was written in answer to that.
-- v0.6 must be reviewed by a critic from another vendor before it is locked.
+- v0.6 was reviewed by GPT-6.2 ([re-review](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview.md) ("request major changes"); [response](../05-critique/methodology-v0.6-gpt-6.2-2026-12-21-rereview-response.md)). The author, not the observer, ran it, and it was not pinned to a commit. A further version (v0.7) is planned.
 
 > Until this document is locked with the tag `prereg-v1`, no data will be collected to test the hypothesis. The lock date is written **L** below.
 
@@ -684,7 +684,8 @@ The two results are reported side by side. Neither is used to explain the other.
 - [x] v0.5: fix the lock grid before running the simulation ([`LOCK_GRID.md`](../02-model/LOCK_GRID.md), commit `4ef157c`; code frozen in `cc0b0b1`). Result: not met, 19 of 22 rows (section 6.6).
 - [x] v0.6: fix a new lock grid, with new seeds and a confirmation stage, before freezing and running the v0.6 code ([`LOCK_GRID_v0.6.md`](../02-model/LOCK_GRID_v0.6.md), commit `d161411`; code frozen in `1d95e9a`; development runs in [`02-model/dev/`](../02-model/dev/), committed in `a32a788` and `3a26eb7`)
 - [ ] **The v0.6 lock grid passes every row.** Not met: 36 of 37 rows pass; Q1-18 fails after its confirmation run (section 6.6). A changed procedure needs a new grid with new seeds, committed before its run.
-- [ ] Critic review of v0.6 and the model by a critic from another vendor, run by the observer, against a named commit and file list (`05-critique/CRITIC_BRIEF.md`). The review should cover the v0.6 changes made after the v0.5 failure: the Q1 estimand, the replaced pass rule and the confirmation stage.
+- [x] Critic review of v0.6 by a critic from another vendor: GPT-6.2, "request major changes" (see the top of this file). *Not as planned:* the author ran it, not the observer, and it was not given a named commit and file list.
+- [ ] Critic review of v0.7, run by the observer, against a named commit and file list (`05-critique/CRITIC_BRIEF.md`, which now takes both)
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
