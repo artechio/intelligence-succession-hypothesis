@@ -49,7 +49,11 @@ Scenario options (dict `sc`):
     k_sigma   measurement error on ln K
     rho_zk    (v0.7) correlation, across developers, between the average speed
               of AI adoption (logit slope of S) and the average growth of ln K
-              (Gaussian copula on the two uniform draws)
+              (Gaussian copula on the two uniform draws). Developer fixed
+              effects in H1 absorb this; see rho_zk_year
+    rho_zk_year (v0.7) correlation of the year-to-year deviations (sd 0.3
+              each) of the logit slope of S and of the growth of ln K, within
+              each developer; it is not absorbed by developer fixed effects
 
 Estimands, defined on TRUE quantities:
 
@@ -222,6 +226,12 @@ def simulate(rng, n, lam, sc=None, groups=1):
         z2 = rho * z1 + math.sqrt(1 - rho * rho) * rng.normal(0, 1, n)
         slope = slope - slope.mean(1, keepdims=True) + (0.3 + 0.6 * stats.norm.cdf(z1))[:, None]
         gk_year = gk_year - gk_year.mean(1, keepdims=True) + (1.0 + 0.6 * stats.norm.cdf(z2))[:, None]
+    rho_y = sc.get("rho_zk_year")
+    if rho_y:                                          # v0.7: same, for the year-to-year deviations
+        e1 = rng.normal(0, 0.3, (n, YEARS))
+        e2 = rho_y * e1 + math.sqrt(1 - rho_y * rho_y) * rng.normal(0, 0.3, (n, YEARS))
+        slope = slope.mean(1, keepdims=True) + e1
+        gk_year = gk_year.mean(1, keepdims=True) + e2
     shock_r = np.zeros((n, YEARS))
     if variant == "industry shocks":
         common = rng.normal(0, 1, (groups, YEARS))
@@ -391,7 +401,7 @@ def fe_coef(y, X, g):
 
 def true_estimands(lam, sc=None, seed=1, pop=POP, window_fe=True):
     """True beta (population), population A, and the share of windows above the S cap."""
-    sc = {k: v for k, v in (sc or {}).items() if k in ("variant", "idio", "rho_zk")}
+    sc = {k: v for k, v in (sc or {}).items() if k in ("variant", "idio", "rho_zk", "rho_zk_year")}
     rng = np.random.default_rng(seed)
     groups = pop // 10 if sc.get("variant") == "industry shocks" else 1
     sim = simulate(rng, pop, lam, sc, groups=groups)
@@ -703,6 +713,11 @@ SC = {
     "compute error 3× + adoption–compute correlation 0.5": {"k_sigma": 0.6, "rho_zk": 0.5},
     "compute error 2× + adoption–compute correlation 0.8": {"k_sigma": 0.4, "rho_zk": 0.8},
     "compute error 3× + adoption–compute correlation 0.8": {"k_sigma": 0.6, "rho_zk": 0.8},
+    # v0.7, added after development check diag_v07_rho: developer fixed effects absorb rho_zk
+    "compute error 2× + yearly adoption–compute correlation 0.5": {"k_sigma": 0.4, "rho_zk_year": 0.5},
+    "compute error 3× + yearly adoption–compute correlation 0.5": {"k_sigma": 0.6, "rho_zk_year": 0.5},
+    "compute error 2× + yearly adoption–compute correlation 0.8": {"k_sigma": 0.4, "rho_zk_year": 0.8},
+    "compute error 3× + yearly adoption–compute correlation 0.8": {"k_sigma": 0.6, "rho_zk_year": 0.8},
 }
 
 LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses seed + i
@@ -748,6 +763,10 @@ LOCK_ROWS = [                          # 02-model/LOCK_GRID_v0.7.md; row i uses 
     ("H1-18", "H1", "compute error 3× + adoption–compute correlation 0.5", "very precise", 20),
     ("H1-19", "H1", "compute error 2× + adoption–compute correlation 0.8", "very precise", 20),
     ("H1-20", "H1", "compute error 3× + adoption–compute correlation 0.8", "very precise", 20),
+    ("H1-21", "H1", "compute error 2× + yearly adoption–compute correlation 0.5", "very precise", 20),
+    ("H1-22", "H1", "compute error 3× + yearly adoption–compute correlation 0.5", "very precise", 20),
+    ("H1-23", "H1", "compute error 2× + yearly adoption–compute correlation 0.8", "very precise", 20),
+    ("H1-24", "H1", "compute error 3× + yearly adoption–compute correlation 0.8", "very precise", 20),
     ("Q1-22", "Q1", "industry shocks + suite turnover, scale 0.85–1.15", "precise", 10),
     ("Q1-23", "Q1", "industry shocks + suite turnover, scale 0.85–1.15", "precise", 20),
 ]
@@ -758,7 +777,7 @@ def lock_lambda(test, scen, cache):
     under the row's data-generating process; lam = 0 for row H1-12."""
     if scen.startswith("selective"):
         return 0.0
-    dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk")}
+    dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk", "rho_zk_year")}
     key = (test, tuple(sorted(dgp.items())))
     if key not in cache:
         cache[key] = solve_lam(SESOI_BETA if test == "H1" else SESOI_Q1,
@@ -860,7 +879,7 @@ def run_lock_grid(seed, cache, smoke=False):
     for i, (row, test, scen, noise, devs, lam) in enumerate(meta):
         res = results[i]
         reps = res["reps"]
-        dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk")}
+        dgp = {k: v for k, v in SC[scen].items() if k in ("variant", "idio", "rho_zk", "rho_zk_year")}
         b_true, g_pop, _ = true_estimands(lam, dgp)
         tested, reported = row_counts(test, res, reps)
         verdict, checks = verdict_of(tested, min_denom)
