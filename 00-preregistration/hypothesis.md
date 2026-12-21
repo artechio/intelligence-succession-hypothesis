@@ -19,7 +19,7 @@
 > - **Q1 drops short-lived suite versions:** a version counts only with at least 3 frontier models of the developer spanning at least 0.75 years (section 6.2). Noisy figures on short versions biased Q1 down. Observer's decision. Its price: if the suite is revised about yearly or faster, Q1 will usually be "not identifiable" (section 6.7).
 > - **Frontier designations need a dated source;** a model designated after its first published figure is excluded (section 3.1).
 > - **Every lock-grid rate is tested at the denominator it reaches** ("tested at reduced power" below 25,000), replacing the v0.7 cap rule. Observer's decision.
-> - **The held-out rows are written by the critic (GPT-6.2), from a results-free brief, before the code is frozen;** the observer runs that chat. Observer's decision.
+> - **The held-out rows are written by the critic (GPT-6.2), from a results-free brief, before the code is frozen;** the observer was to run that chat. Observer's decision. *(In the event the author ran it, at the observer's direction, a recorded deviation; [`HELDOUT_ROWS_v0.8.md`](../02-model/HELDOUT_ROWS_v0.8.md).)*
 > - The full list is in section 11.
 
 ---
@@ -751,8 +751,9 @@ The two results are reported side by side. Neither is used to explain the other.
 - [x] Critic review of v0.7 against a named commit and file list: GPT-6.2, "request major changes" ([re-review](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview.md)). *Not as planned:* the author ran it, at the observer's request, not the observer.
 - [x] Response to the v0.7 re-review ([response](../05-critique/methodology-v0.7-gpt-6.2-2026-12-21-rereview-response.md)): errata made; the rest is a plan for v0.8
 - [x] Observer decisions listed at the end of that response: make v0.8; pre-fixed attribution; reduced-power rule; held-out rows from the critic; after the diagnostics, H1 kept with a conditional assumption and Q1's short-version rule (logs/human-interventions.md)
-- [ ] v0.8: held-out rows written by the critic from [`HELDOUT_BRIEF_v0.8.md`](../02-model/HELDOUT_BRIEF_v0.8.md), run by the observer, committed verbatim
-- [ ] v0.8: commit `LOCK_GRID_v0.8.md` alone, then freeze the code in a separate commit, then run once
+- [x] v0.8: held-out rows written by the critic from [`HELDOUT_BRIEF_v0.8.md`](../02-model/HELDOUT_BRIEF_v0.8.md), committed verbatim ([`HELDOUT_ROWS_v0.8.md`](../02-model/HELDOUT_ROWS_v0.8.md), `1734d62`). *Not as planned:* the author ran the chat, at the observer's direction.
+- [x] v0.8: `LOCK_GRID_v0.8.md` committed alone (`3ee3e38`)
+- [ ] v0.8: freeze the code in a separate commit, then run once
 - [ ] **The v0.8 lock grid passes every tested row**
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
@@ -776,7 +777,7 @@ v0.7's lock grid was not met (HO-1, Q1-15, HO-4), and the GPT-6.2 re-review of v
 | Designation with a source URL | **Source date required; a model designated after its first figure is excluded** (section 3.1). Author's rule, approved by the observer. | Re-review, finding 13 |
 | Cap rule for conditional rates | **Every rate tested at the denominator reached**, "tested at reduced power" below 25,000; n = 0 passes. Observer's decision (n = 0: author's rule, approved). | Re-review, findings 4 and 15 |
 | Stopping rule not checked | Checked: the chance of a false failure stays at 0.1% at every identification rate (section 6.6) | Re-review, finding 6 |
-| Held-out rows by a separate Claude agent | **Written by the critic (GPT-6.2)** from a results-free brief; the observer runs the chat. Observer's decision. | Re-review, finding 8 |
+| Held-out rows by a separate Claude agent | **Written by the critic (GPT-6.2)** from a results-free brief; the observer was to run the chat (in the event the author ran it, at the observer's direction). Observer's decision. | Re-review, finding 8 |
 | Simulated records: every release designated, every S figure published | Options for missing S (at random and after slow years), persistent S error, release timing that depends on growth, missed and figure-dependent designations; run end to end through both scripts | Re-review, findings 3 and 7 |
 | Grid committed with the frozen code | Grid committed alone, before the freeze commit | Re-review, procedural finding |
 | Q1 "supported" false if realised g < 0.105 | False if realised g ≤ 0.105 (symmetric with "contradicted") | v0.4 re-review, item 26 |

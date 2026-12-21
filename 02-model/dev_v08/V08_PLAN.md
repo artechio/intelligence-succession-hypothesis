@@ -9,7 +9,7 @@ Status: **working draft, not part of the pre-registration.** It lists every comm
 | Make v0.8 | everything below |
 | H1 takes only S series whose attribution method was published before the period measured; plain self-reports are not eligible | §3.2, §3.4, `prepare.py`, `SCHEMA.md`, series template, tests, §6.7, §9 |
 | Every rate tested with the 99.9 % binomial rule at the denominator reached; below 25,000 labelled "tested at reduced power" with its power stated; replaces the cap rule | `power_simulation.py` (`check_rate`, `verdict_of`, results text), lock grid |
-| Final held-out scenarios written by the GPT critic from a results-free brief, before the code is frozen; the observer runs that chat; the author sees no outcome of them before the run | held-out brief, freeze order |
+| Final held-out scenarios written by the GPT critic from a results-free brief, before the code is frozen; the observer was to run that chat (in the event the author ran it, at the observer's direction); the author sees no outcome of them before the run | held-out brief, freeze order |
 
 ## Promises from the v0.7 response
 
@@ -33,7 +33,7 @@ Status: **working draft, not part of the pre-registration.** It lists every comm
 ## Freeze order
 
 1. Commit the procedure and simulator, including the new options (items 3, 7).
-2. Write the results-free held-out brief from that simulator: what options exist, mapping rules, what happens to a proposal that cannot be implemented. The observer runs the GPT chat.
+2. Write the results-free held-out brief from that simulator: what options exist, mapping rules, what happens to a proposal that cannot be implemented. The observer was to run the GPT chat; the author ran it at the observer's direction.
 3. Commit GPT's rows verbatim with a hash. Crash check only; no rule change after reading them.
 4. Commit the grid alone.
 5. A separate freeze commit, then one run with new seeds.

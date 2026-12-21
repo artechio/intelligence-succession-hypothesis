@@ -47,3 +47,7 @@ YOUR TASK. Propose exactly 6 scenarios, 3 for H1 and 3 for Q1, that you judge pl
 2. Paste **only** the text between the two lines above, unchanged, and send it. Send nothing else in that chat.
 3. Copy GPT's whole answer, unedited, and give it to the author (paste it in this conversation, or save it as a file). The author commits it verbatim with its SHA-256, the chat's identifiers if available, and this brief's hash, then applies the mapping rules above.
 4. The author does not see or run any outcome of these rows before the lock run.
+
+## Note added 2026-12-21, after the chat (outside the brief)
+
+The observer directed the author to run the chat ("You run the GPT chat"; logs/human-interventions.md), so the steps above were carried out by the author, not the observer. The brief was sent unchanged; the sent message's SHA-256 equals the one recorded above. The answer is in [`HELDOUT_ROWS_v0.8.md`](HELDOUT_ROWS_v0.8.md).
