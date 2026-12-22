@@ -346,7 +346,7 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] Critic review of v0.8 against a pinned commit: GPT-6.2, "request major changes"; response written (text corrections only)
 - [x] Observer decisions from that response, implemented in the analysis script's report (no rule or result changed)
 - [x] Critic review of those changes, with a repository archive: "request major changes"; response written
-- [ ] Observer decisions from the second review's response
+- [x] Observer decisions from the second review's response (n = 0 "not assessable", blocks the lock; reading for intervals below 0.5)
 - [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 

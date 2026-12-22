@@ -84,6 +84,15 @@ The report and §6.1 now say this. GPT suggests checking how the analysis behave
    - the parity extension (S5);
    - a further review, or not.
 
+
+## Observer decisions (added 2026-12-22)
+
+The observer decided the two open points ("Decide them now"; `logs/human-interventions.md`):
+1. **Zero-denominator rates (finding 6): "Not assessable, blocks lock".** A tested rate with n = 0 is labelled "not assessable", and the lock condition is met only if no tested rate is not assessable. The v0.8 verdict is unchanged (no n = 0, confirmed by the critic's audit). The frozen simulator keeps the old rule; a later grid must implement the new one. Written into §6.6, the §11 table and an addendum to `LOCK_GRID_v0.8.md`.
+2. **Intervals below 0.5 (finding 9): "Add a reading, equal prominence".** An H1 interval wholly below 0.5 but not below 0 gets the reading "excludes the smallest effect of interest" (a reading, not a decision; the outcome stays "inconclusive"). Both readings are printed in the headline results row and the console. §7.3 requires that any H1 reading is reported as prominently as a "supported". Implemented in `h1_reading` with unit tests (21 rule tests pass; parity 1,800 of 1,800).
+
+Still open for the observer: next steps (the per-developer table, the diagnostics for findings 1 and 7, the parity extension, a further review).
+
 ---
 
 ```

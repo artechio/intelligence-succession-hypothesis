@@ -69,3 +69,4 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-22 | Lead observer | Set direction | Directed the author to answer the second v0.8 re-review: "Write the response". | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)
+| 2026-12-22 | Lead observer | Decide | "Decide them now", then two choices on the second v0.8 re-review: zero-denominator rates "Not assessable, blocks lock (Recommended)"; H1 intervals between 0 and 0.5 "Add a reading, equal prominence (Recommended)". | session-003 |

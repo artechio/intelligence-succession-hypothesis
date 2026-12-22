@@ -458,7 +458,12 @@ def test_h1_bias_analysis_by_hand():
     assert conf.h1_label("supported") == conf.H1_SUPPORTED_LABEL == "supported under H1's attribution assumption"
     assert conf.h1_label("inconclusive") == "inconclusive" and conf.h1_label(conf.NOT_ID) == conf.NOT_ID
     # the negative reading (a reading, not a decision)
-    assert conf.h1_reading(-0.01).startswith("negative association") and conf.h1_reading(0.0) == ""
+    assert conf.h1_reading(-0.01).startswith("negative association")
+    # an interval below 0.5 but not below 0 (second re-review of v0.8, finding 9)
+    assert conf.h1_reading(0.0).startswith("excludes the smallest effect of interest")
+    assert conf.h1_reading(0.4999).startswith("excludes the smallest effect of interest")
+    assert conf.h1_reading(0.5) == "" and conf.h1_reading(1.2) == ""
+    assert conf.decide_h1(0.3) == "inconclusive"
     assert conf.h1_reading(None) == "" and conf.decide_h1(-0.9) == "inconclusive"
 
 

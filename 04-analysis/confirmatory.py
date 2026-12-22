@@ -262,10 +262,19 @@ def h1_label(outcome):
 def h1_reading(hi):
     """v0.8 (observer's decision, 2026-12-22; GPT-6.2 re-review of v0.8, finding 10).
     A reading, not a decision: no error rate is claimed for it, and the outcome
-    is unchanged (section 7.1)."""
-    if hi is not None and hi < 0:
+    is unchanged (section 7.1). Since the second GPT-6.2 re-review of v0.8
+    (finding 9; observer's decision, 2026-12-22), an interval wholly below the
+    smallest effect of interest but not below 0 also gets a reading. Either
+    reading is printed in the headline row, as prominently as the outcome."""
+    if hi is None:
+        return ""
+    if hi < 0:
         return ("negative association: the whole interval is below 0; counter-evidence to the "
                 "registered association (a reading, not a decision)")
+    if hi < SESOI_BETA:
+        return ("excludes the smallest effect of interest: the whole interval is below %g; the "
+                "registered association is not found at the size H1 tests (a reading, not a decision: "
+                "error in S pulls the estimate towards 0)" % SESOI_BETA)
     return ""
 
 
@@ -679,13 +688,13 @@ def report(res, manifest_note):
          "| H1 (β ≥ 0.5; positive-evidence test, cannot be contradicted) | **%s** | %s | %s | reliability of ΔZ (descriptive, precision under the random-error model, not validity) %s; %s |" % (
              h1_label(h1["outcome"]), fmt_interval(h1), h1.get("n_units"),
              "%.3f" % h1["reliability"] if h1.get("reliability") is not None else "—",
-             h1.get("reason") or "—"),
+             "; ".join(x for x in (h1.get("reason"), ("**reading: %s**" % h1["reading"]) if h1.get("reading") else None) if x) or "—"),
          "| Q1 (g ≥ 0.105) | **%s** | %s | %s | %s |" % (
              q1["outcome"], fmt_interval(q1), q1["n_units"], q1.get("reason") or "—"),
          "",
          "**H1, described two-sided (section 7.1, v0.7).** The measured association is β̂ = %s. This is a "
          "description of the measured data only: it does not test the latent β, and H1 has no \"contradicted\" "
-         "outcome (an interval wholly below 0 gets the reading below). Q1 measures acceleration within qualifying suite versions at the developers' frontier release dates." % fmt_interval(h1),
+         "outcome (an interval wholly below 0.5 gets a reading, below and in the results row). Q1 measures acceleration within qualifying suite versions at the developers' frontier release dates." % fmt_interval(h1),
          ""]
     if h1.get("reading"):
         L += ["**H1 reading (section 7.1):** %s." % h1["reading"], ""]
@@ -779,6 +788,8 @@ def main():
     (out / "confirmatory_results.json").write_text(json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8")
     (out / "confirmatory_results.md").write_text(report(res, note), encoding="utf-8")
     print("H1:", h1_label(res["h1"]["outcome"]), "| Q1:", res["q1"]["outcome"])
+    if res["h1"].get("reading"):
+        print("H1 reading:", res["h1"]["reading"])
 
 
 if __name__ == "__main__":
