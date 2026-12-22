@@ -232,7 +232,7 @@ It computes the true β for each scenario from a noise-free population of 20,000
 
 The grid ([`LOCK_GRID_v0.8.md`](LOCK_GRID_v0.8.md)) was committed alone (`3ee3e38`), after six held-out rows written by GPT-6.2 from a results-free brief ([`HELDOUT_ROWS_v0.8.md`](HELDOUT_ROWS_v0.8.md)) and before the code was frozen (`e4044c8`). It was run once from that commit ([`power_results_v0.8.md`](power_results_v0.8.md); log [`lock_v08_run.log`](lock_v08_run.log)). Every tested rate passes if its count is at most the 99.9% quantile of Binomial(n, 0.025), at whatever denominator it reaches; below 25,000 it is "tested at reduced power".
 
-**All 73 tested rows pass, at all 220 tested rates.**
+**All 73 tested rows pass, at all 220 tested rates:** 211 at full size, 9 (in five rows) at reduced power with 1–12% power against 3%, none with no runs. Selective-attribution rows are reported, not tested. The 0.1% per-rate chance of a false failure, and the 22% grid-wide bound built on it, are approximate under the stopping rule (grid, Erratum 2).
 - **Held-out rows HO-1 to HO-6 (the critic's) pass** at 0.0–1.5%. None of them has suite versions shorter than a year or selective attribution, so they did not probe the two known weak spots.
 - **The 16 v0.8 author rows pass**, at up to 2.55% (Q1-28, release timing with scale turnover); full-size Q1 rates with suite changes sit near 2.5%.
 - **The two v0.7 Q1 failures (Q1-15, HO7-4) pass because Q1 now declines to answer:** with versions every six to twelve months it is "not identifiable" in 99.2–99.9% of runs. Their conditional rates were tested at 1% and 9% power. Q1-24, HO7-3 and HO7-6 are also at reduced power (8–12%); the grid named Q1-24 in advance but not HO7-3 or HO7-6 (erratum in the grid file).

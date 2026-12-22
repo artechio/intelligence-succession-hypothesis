@@ -58,5 +58,6 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-21 | Lead observer | Approve | Author's additions (finding 15): "Approve all four (Recommended)": late designation excludes the model (same day allowed); a rate with no runs passes; a change of attribution method starts a new S series; K series need no attribution method. | session-003 |
 | 2026-12-21 | Lead observer | Direct | Directed the author to run the held-out chat with GPT-6.2: "You run the GPT chat". A deviation from the plan that the observer runs it (`02-model/HELDOUT_BRIEF_v0.8.md`); the author sends the brief unchanged and commits the answer verbatim. | session-003 |
 | 2026-12-22 | Lead observer | Direct | Directed the author to run the GPT-6.2 methodology re-review of v0.8: "Run the GPT review of v0.8". A protocol deviation (CRITIC_BRIEF.md: the observer runs the critic), recorded here and in the critique's provenance header. | session-003 |
+| 2026-12-22 | Lead observer | Set direction | Directed the author to answer the v0.8 re-review: "Write the response". | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)

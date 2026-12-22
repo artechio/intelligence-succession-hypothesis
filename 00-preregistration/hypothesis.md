@@ -673,7 +673,7 @@ v0.6 answers those failures (section 13).
 - **v0.8 makes both less likely to be decisive.**
   - **H1** now needs an S series with an attribution method published before the period. That is rarer still, so "not identifiable" is even more likely. If H1 is "supported", it holds only under the assumption of section 6.1.
   - **Q1** drops suite versions that a developer used for less than 0.75 years or for fewer than three frontier models. In the development check, with versions replaced every six to twelve months, Q1 passed its gate in 49 of 40,000 runs with ten developers and 289 with twenty. METR's Time Horizon 1.1 was saturated within about a year (section 9). If the suite keeps changing at that pace, Q1 will most likely be "not identifiable".
-- **The v0.8 lock condition is met** (section 6.6), but the two v0.7 Q1 failures pass because Q1 is then almost always "not identifiable", and selective attribution still produces false "supported" results above the limit (reported rows).
+- **The v0.8 lock condition is met** (section 6.6), but the two v0.7 Q1 failures pass because Q1 is then almost always "not identifiable", and selective attribution still produces false "supported" results above the limit in three of the five reported rows.
 
 This is recorded **before** the data, so that:
 - an inconclusive or non-identifiable result is not read as evidence against ISH;
@@ -733,7 +733,7 @@ The two results are reported side by side. Neither is used to explain the other.
 | Human researchers (H) | Sensitivity analysis 2 (headcount, a proxy) |
 | Stable differences between developers | Developer fixed effects |
 | Reverse causation (C → S) | Not excluded; simulated (section 6.6); sensitivity analysis 8 reduces it only partly |
-| Selective attribution (more credit to AI after good years) | Not excluded. Outside H1's registered assumption (section 6.1): in the v0.8 grid, rows H1-12, HO7-1 and H1-R1 to H1-R3 are reported, not tested; at the threshold they give 2.2–6.8% false "supported", above the limit (section 6.6) |
+| Selective attribution (more credit to AI after good years) | Not excluded. Outside H1's registered assumption (section 6.1): in the v0.8 grid, rows H1-12, HO7-1 and H1-R1 to H1-R3 are reported, not tested; at the threshold they give 2.2–6.8% false "supported", above the limit in three of the four threshold rows (section 6.6) |
 | Changes of benchmark suite | H1: intercept per suite version. Q1: intercept and scale per version (v0.6). In the lock grid (rows H1-10, H1-11, H1-16, Q1-9 to Q1-21); sensitivity analyses 10 and 12 |
 | Algorithmic breakthroughs, cheaper inference, benchmark optimisation, release policy, spillovers between developers | Not modelled. Any of these could produce the predicted association. |
 | Selective disclosure | Not correctable; independent-source analyses reported separately |
@@ -788,7 +788,7 @@ The two results are reported side by side. Neither is used to explain the other.
 - [x] v0.8: held-out rows written by the critic from [`HELDOUT_BRIEF_v0.8.md`](../02-model/HELDOUT_BRIEF_v0.8.md), committed verbatim ([`HELDOUT_ROWS_v0.8.md`](../02-model/HELDOUT_ROWS_v0.8.md), `1734d62`). *Not as planned:* the author ran the chat, at the observer's direction.
 - [x] v0.8: `LOCK_GRID_v0.8.md` committed alone (`3ee3e38`)
 - [x] v0.8: freeze the code in a separate commit (`e4044c8`, comments only), then run once (results `8074bcb`)
-- [x] **The v0.8 lock grid passes every tested row:** met, 73 of 73 tested rows, 220 rates (211 at full size; 9 conditional rates, in five rows, at reduced power; none with no runs); reported selective-attribution rows above the limit (section 6.6)
+- [x] **The v0.8 lock grid passes every tested row:** met, 73 of 73 tested rows, 220 rates (211 at full size; 9 conditional rates, in five rows, at reduced power; none with no runs); three of the five reported selective-attribution rows above the limit (section 6.6)
 - [x] Critic review of v0.8 against a named commit and file list: GPT-6.2, "request major changes" ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview.md)). *Not as planned:* the author ran it, at the observer's request, not the observer. The critic again could not run the code.
 - [x] Response to the v0.8 re-review ([response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-response.md)): text corrected; no rule, result or verdict changed
 - [ ] Observer decisions listed at the end of that response: continue or stop; H1's outcome label and bias analysis (finding 1); reading of a precise negative H1 result (finding 10); report of what the Q1 version rule excludes (finding 3); "not assessable" for a rate with no runs (finding 4); the repository archive for the next critic
