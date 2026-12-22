@@ -10,6 +10,11 @@ code against the manifest (section 5.3), and runs:
          suite version (v0.8: short-lived versions dropped), interval across
          developers
     6.5  the sensitivity analyses
+    after the v0.8 re-review (observer's decisions, 2026-12-22; report only,
+         no outcome changes): H1's outcome named "supported under H1's
+         attribution assumption", the H1 bias analysis (section 6.1), the
+         reading of a negative H1 interval (section 7.1), and what the Q1
+         version rule drops (section 6.2)
     4    generations and intervals (descriptive only)
 
     python 04-analysis/confirmatory.py --data 03-data --out 04-analysis/results
@@ -48,6 +53,10 @@ Q1_MIN_VERSION_MODELS = 3              # v0.8 (section 6.2): a suite version cou
 Q1_MIN_VERSION_SPAN = 0.75             # with at least 3 frontier models spanning 0.75 years
 T_END = 5.0                     # L + 60 months in study years
 NOT_ID = "not identifiable"
+# v0.8 (observer's decision, 2026-12-22; GPT-6.2 re-review of v0.8, finding 1):
+# the outcome coded "supported" is reported under this name (section 6.3).
+H1_SUPPORTED_LABEL = "supported under H1's attribution assumption"
+BIAS_K_MAX = 100.0              # bias analysis: largest k searched (section 6.1)
 
 
 # ---------------------------------------------------------------- data
@@ -214,7 +223,7 @@ def reliability(recs, Mz):
     return float(1 - noise_var / var_z) if var_z > 0 else None
 
 
-def h1_estimate(recs, qual, window_fe=True, extra_h=False, sesoi=SESOI_BETA):
+def h1_estimate(recs, qual, window_fe=True, extra_h=False, sesoi=SESOI_BETA, bias=False):
     """Regression and decision (sections 6.1, 6.3)."""
     n = len(recs)
     extra = ("dk", "dh") if extra_h else ("dk",)
@@ -239,7 +248,79 @@ def h1_estimate(recs, qual, window_fe=True, extra_h=False, sesoi=SESOI_BETA):
                    coef_dh_hi=float(coef[2] + half[2]))
     out["outcome"] = decide_h1(out["lo"], sesoi)
     out["reason"] = ""
+    out["reading"] = h1_reading(out["hi"])
+    if bias:
+        out["bias_analysis"] = h1_bias_analysis(M, y, units, recs, sesoi)
     return out
+
+
+def h1_label(outcome):
+    """The name an H1 outcome is reported under (section 6.3)."""
+    return H1_SUPPORTED_LABEL if outcome == "supported" else outcome
+
+
+def h1_reading(hi):
+    """v0.8 (observer's decision, 2026-12-22; GPT-6.2 re-review of v0.8, finding 10).
+    A reading, not a decision: no error rate is claimed for it, and the outcome
+    is unchanged (section 7.1)."""
+    if hi is not None and hi < 0:
+        return ("negative association: the whole interval is below 0; counter-evidence to the "
+                "registered association (a reading, not a decision)")
+    return ""
+
+
+def h1_bias_analysis(M, y, units, recs, sesoi=SESOI_BETA):
+    """Registered bias analysis for selective attribution (section 6.1; v0.8,
+    observer's decision, 2026-12-22; GPT-6.2 re-review of v0.8, finding 1).
+
+    Suppose measured dZ = true dZ + k * e, where e is the residual of the H1
+    regression: the growth of each developer-window not explained by dZ, compute
+    and the fixed effects. That is an S error that follows growth. For k >= 0 the
+    regression is re-run with dZ - k * e and the same wider-of interval; the
+    tipping point k* is the smallest k at which the lower bound is at most 0.5
+    (scan of k on a geometric grid, refined by bisection). The implied error is
+    reported as its standard deviation over windows, in units of Z and in points
+    of S (k * e_w * (1 - S_w), S_w the window's mean S), next to the median
+    reported standard error of dZ. Only computed when the lower bound is above 0.5.
+    It is a description; it does not change the outcome."""
+    coef, half, _ = wider_interval(M, y, units)
+    if coef[0] - half[0] <= sesoi:
+        return dict(applies=False, reason="lower bound not above 0.5")
+    e = y - M @ coef
+    p = M.shape[1]
+
+    def lower(k):
+        M2 = M.copy()
+        M2[:, 0] = M[:, 0] - k * e
+        if np.linalg.matrix_rank(M2) < p:
+            return -np.inf
+        c, h, _ = wider_interval(M2, y, units)
+        return float(c[0] - h[0])
+
+    prev, hit = 0.0, None
+    for k in np.geomspace(1e-4, BIAS_K_MAX, 600):
+        if lower(k) <= sesoi:
+            hit = float(k)
+            break
+        prev = float(k)
+    if hit is None:
+        return dict(applies=True, k=None, reason="no tipping point for k up to %g" % BIAS_K_MAX)
+    a, b = prev, hit
+    for _ in range(60):
+        m = 0.5 * (a + b)
+        if lower(m) <= sesoi:
+            b = m
+        else:
+            a = m
+    k = b
+    s_bar = 1 - np.exp(-np.array([r["zbar"] for r in recs]))
+    err = k * e
+    se_dz = np.sqrt(np.array([r["v0"] + r["v1"] for r in recs]))
+    return dict(applies=True, k=k, sd_error_z=float(np.std(err)),
+                sd_error_s_points=float(np.std(100 * err * (1 - s_bar))),
+                median_reported_se_dz=float(np.median(se_dz)),
+                ratio_to_reported_se=float(np.std(err) / np.median(se_dz)) if np.median(se_dz) > 0 else None,
+                reason="")
 
 
 def wider_interval(M, y, clusters):
@@ -284,7 +365,8 @@ def decide_q1(lo, hi, sesoi=SESOI_Q1):
     return "inconclusive"
 
 
-def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=None, by_version=False):
+def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=None, by_version=False,
+           bias=False):
     recs, dropped, with_slope = h1_windows(cap, bnd, lagged, extra_h, exclude_dev, by_version)
     recs, qual = gate(recs)
     base = dict(dropped=dropped, windows_with_slope=with_slope,
@@ -292,8 +374,10 @@ def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=No
     if n_developers(qual) < MIN_DEVS:
         base.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_DEVS,
                     n_units=len(qual), units=qual, n_windows=len(recs), estimate=None)
+        base["outcome_label"] = h1_label(base["outcome"])
         return base, recs
-    base.update(h1_estimate(recs, qual, window_fe, extra_h))
+    base.update(h1_estimate(recs, qual, window_fe, extra_h, bias=bias))
+    base["outcome_label"] = h1_label(base["outcome"])
     return base, recs
 
 
@@ -383,21 +467,64 @@ def q1_fit(pts, equal_scale=False):
     return g, ""
 
 
+def covered_years(pts):
+    """Years of the study period covered by the release-date spans of the suite
+    versions in pts (union of [first, last] release on each version)."""
+    spans = sorted((min(p[0] for p in pts if p[2] == v), max(p[0] for p in pts if p[2] == v))
+                   for v in {p[2] for p in pts})
+    total, end = 0.0, -np.inf
+    for a, b in spans:
+        a = max(a, end)
+        if b > a:
+            total += b - a
+        end = max(end, b)
+    return total
+
+
+def q1_exclusion(pts_all, pts_kept, equal_scale=False):
+    """v0.8 (observer's decision, 2026-12-22; GPT-6.2 re-review of v0.8, finding 3):
+    what the Q1 version rule drops for one developer. Reported, not used."""
+    v_all = {p[2] for p in pts_all}
+    v_kept = {p[2] for p in pts_kept}
+    g_without, _ = q1_fit(pts_all, equal_scale) if pts_all else (None, "")
+    return dict(models_dropped_by_version_rule=len(pts_all) - len(pts_kept),
+                versions_dropped=len(v_all - v_kept),
+                years_covered_all_versions=covered_years(pts_all) if pts_all else 0.0,
+                years_covered_kept_versions=covered_years(pts_kept) if pts_kept else 0.0,
+                qualifies_without_version_rule=g_without is not None)
+
+
+def q1_exclusion_summary(per):
+    """Totals over developers for the report (section 6.2)."""
+    n_all = sum(v["n_models_before_version_rule"] for v in per.values())
+    dropped = sum(v["models_dropped_by_version_rule"] for v in per.values())
+    lost = sorted(u for u, v in per.items() if v["qualifies_without_version_rule"] and not v["qualifies"])
+    return dict(models=n_all, models_dropped=dropped,
+                share_models_dropped=dropped / n_all if n_all else None,
+                developers=len(per), developers_with_dropped_models=sum(
+                    1 for v in per.values() if v["models_dropped_by_version_rule"] > 0),
+                developers_losing_qualification=lost,
+                study_years=T_END)
+
+
 def run_q1(cap, by_version=False, equal_scale=False):
     units = models_by(cap, by_version)
     per = {}
     for u, (dev, models) in sorted(units.items()):
-        pts = [p for p in models if 0 < p[0] <= T_END]
-        n_all = len(pts)
+        pts_all = [p for p in models if 0 < p[0] <= T_END]
+        n_all = len(pts_all)
+        pts = pts_all
         if pts:
             keep = q1_keep([p[0] for p in pts], [str(p[2]) for p in pts])
             pts = [p for p, k in zip(pts, keep) if k]
         g_d, reason = q1_fit(pts, equal_scale)
         per[u] = dict(n_models_before_version_rule=n_all, n_models=len(pts), n_versions=len({p[2] for p in pts}), g=g_d,
                       qualifies=g_d is not None, reason=reason)
+        per[u].update(q1_exclusion(pts_all, pts, equal_scale))
     acc = [v["g"] for v in per.values() if v["qualifies"]]
     qual = [u for u, v in per.items() if v["qualifies"]]
-    out = dict(units=per, n_units=len(acc), estimate=None, lo=None, hi=None)
+    out = dict(units=per, n_units=len(acc), estimate=None, lo=None, hi=None,
+               exclusion=q1_exclusion_summary(per))
     if n_developers(qual) < MIN_DEVS:
         out.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_DEVS)
         return out
@@ -497,7 +624,7 @@ def per_unit(recs):
 # ---------------------------------------------------------------- driver
 
 def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
-    h1, recs = run_h1(cap, bnd)
+    h1, recs = run_h1(cap, bnd, bias=True)
     res = dict(h1=h1, h1_windows=[{k: v for k, v in r.items()} for r in recs], q1=run_q1(cap),
                generations=generations(cap))
     if not sensitivity:
@@ -549,8 +676,8 @@ def report(res, manifest_note):
          "## Primary results", "",
          "| Question | Outcome | Estimate [95% interval] | Developers | Notes |",
          "|---|---|---|---|---|",
-         "| H1 (β ≥ 0.5; positive-evidence test, cannot be contradicted) | **%s** | %s | %s | reliability of ΔZ (descriptive) %s; %s |" % (
-             h1["outcome"], fmt_interval(h1), h1.get("n_units"),
+         "| H1 (β ≥ 0.5; positive-evidence test, cannot be contradicted) | **%s** | %s | %s | reliability of ΔZ (descriptive, precision under the random-error model, not validity) %s; %s |" % (
+             h1_label(h1["outcome"]), fmt_interval(h1), h1.get("n_units"),
              "%.3f" % h1["reliability"] if h1.get("reliability") is not None else "—",
              h1.get("reason") or "—"),
          "| Q1 (g ≥ 0.105) | **%s** | %s | %s | %s |" % (
@@ -558,13 +685,39 @@ def report(res, manifest_note):
          "",
          "**H1, described two-sided (section 7.1, v0.7).** The measured association is β̂ = %s. This is a "
          "description of the measured data only: it does not test the latent β, and H1 has no \"contradicted\" "
-         "outcome. Q1 measures acceleration within suite versions at the developers' frontier release dates." % fmt_interval(h1),
+         "outcome (an interval wholly below 0 gets the reading below). Q1 measures acceleration within qualifying suite versions at the developers' frontier release dates." % fmt_interval(h1),
          ""]
+    if h1.get("reading"):
+        L += ["**H1 reading (section 7.1):** %s." % h1["reading"], ""]
+    ba = h1.get("bias_analysis")
+    if ba and ba.get("applies"):
+        if ba.get("k") is None:
+            L += ["**H1 bias analysis (section 6.1):** %s." % ba["reason"], ""]
+        else:
+            L += ["**H1 bias analysis (section 6.1).** The lower bound falls to 0.5 if measured ΔZ contains an "
+                  "error that follows each window's unexplained growth with k = %.4g: an error with a standard "
+                  "deviation of %.4f in Z, about %.2f points of S, %s times the median reported standard error "
+                  "of ΔZ (%.4f). It describes the sensitivity of this result; it is not an estimate of the error." % (
+                      ba["k"], ba["sd_error_z"], ba["sd_error_s_points"],
+                      "%.2f" % ba["ratio_to_reported_se"] if ba["ratio_to_reported_se"] is not None else "—",
+                      ba["median_reported_se_dz"]), ""]
     d = h1["dropped"]
     L += ["Windows with a computable slope: %d. Dropped: S above 0.95 at a boundary %d (share %s); "
           "S or K missing %d." % (h1["windows_with_slope"], d["s_cap"],
                                   "%.1f%%" % (100 * h1["s_cap_share"]) if h1["s_cap_share"] is not None else "—",
                                   d["missing_s_or_k"]), ""]
+    ex = q1["exclusion"]
+    L += ["**What the Q1 version rule drops (section 6.2).** %d of %d frontier models (%s) from %d of %d developers; "
+          "developers that would qualify without the rule but do not with it: %s. Over a study period of %.0f years:" % (
+              ex["models_dropped"], ex["models"],
+              "%.1f%%" % (100 * ex["share_models_dropped"]) if ex["share_models_dropped"] is not None else "—",
+              ex["developers_with_dropped_models"], ex["developers"],
+              ", ".join(ex["developers_losing_qualification"]) or "none", ex["study_years"]), ""]
+    for u, v in q1["units"].items():
+        L.append("- %s: %d of %d models dropped, %d versions dropped; years covered by its versions %.2f, by the kept versions %.2f" % (
+            u, v["models_dropped_by_version_rule"], v["n_models_before_version_rule"], v["versions_dropped"],
+            v["years_covered_all_versions"], v["years_covered_kept_versions"]))
+    L.append("")
     stalled = [u for u, v in q1["units"].items() if not v["qualifies"]]
     L += ["Developers not qualifying for Q1: %s." % (", ".join("%s (%s)" % (u, q1["units"][u]["reason"])
                                                               for u in stalled) or "none"), ""]
@@ -577,7 +730,7 @@ def report(res, manifest_note):
             note = x.get("reason") or ""
             if k == "2_with_dlnH" and x.get("coef_dh") is not None:
                 note += " Δln H coefficient %.3f [%.3f, %.3f]" % (x["coef_dh"], x["coef_dh_lo"], x["coef_dh_hi"])
-            L.append("| %s | %s | %s | %s |" % (k, x["outcome"], fmt_interval(x), note.strip() or "—"))
+            L.append("| %s | %s | %s | %s |" % (k, h1_label(x["outcome"]), fmt_interval(x), note.strip() or "—"))
         for k in ("6a_independent_only", "6b_independent_and_D-A", "7_secondary_series", "9_revised_figures",
                   "9b_revised_secondary", "10_versions_as_units", "11_with_entrants"):
             if k in s:
@@ -585,9 +738,9 @@ def report(res, manifest_note):
                 note = x.get("reason") or "—"
                 if "q1" in s[k]:
                     note += "; Q1: %s %s" % (s[k]["q1"]["outcome"], fmt_interval(s[k]["q1"]))
-                L.append("| %s | %s | %s | %s |" % (k, x["outcome"], fmt_interval(x), note))
+                L.append("| %s | %s | %s | %s |" % (k, h1_label(x["outcome"]), fmt_interval(x), note))
         for dev, x in s["4_leave_one_out"].items():
-            L.append("| 4_leave_out %s | %s | %s | %s |" % (dev, x["outcome"], fmt_interval(x), x.get("reason") or "—"))
+            L.append("| 4_leave_out %s | %s | %s | %s |" % (dev, h1_label(x["outcome"]), fmt_interval(x), x.get("reason") or "—"))
         lf = s["3_level_form"]
         L += ["", "**3. Level form:** " + (", ".join("%s %s" % (k, fmt_interval(lf[k])) for k in ("phi_minus_1", "lambda", "mu"))
                                            if "lambda" in lf else lf.get("reason", "not estimable")), ""]
@@ -619,7 +772,7 @@ def main():
     note = "Data and code checked against the frozen manifest (%d files)." % len(man)
     (out / "confirmatory_results.json").write_text(json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8")
     (out / "confirmatory_results.md").write_text(report(res, note), encoding="utf-8")
-    print("H1:", res["h1"]["outcome"], "| Q1:", res["q1"]["outcome"])
+    print("H1:", h1_label(res["h1"]["outcome"]), "| Q1:", res["q1"]["outcome"])
 
 
 if __name__ == "__main__":

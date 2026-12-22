@@ -22,13 +22,14 @@ Status: **working draft, not part of the pre-registration.** It lists every comm
 | 6 | Operating characteristics of the stopping rule, 1 %–100 % identification | done: `diag_v08_stop` |
 | 7 | Simulated records with missing periods, persistent S errors, results-dependent disclosure, irregular release dates, inconsistent designations, run end to end through both scripts; grid rows where they change the model or measurement, parity tests where they change only files | done: options in `simulate`/`measure`; rows H1-25 to H1-32, Q1-27 to Q1-31; parity 1,800 of 1,800 |
 | 8 | Every failed row of v0.5–v0.7 kept as a regression row; held-out set from the critic | all v0.7 rows kept (they include the failed v0.5/v0.6 rows); brief written; critic's rows pending |
-| 9 | Reports attach "supported" to "the registered positive association"; signed β̂ with interval, source quality and missing data per developer, in one table | pending (§6.5, `confirmatory.py` output); not needed for the grid |
+| 9 | Reports attach "supported" to "the registered positive association"; signed β̂ with interval, source quality and missing data per developer, in one table | label: done after the v0.8 re-review ("supported under H1's attribution assumption"); per-developer table still pending (§10) |
 | 13 | Designation's source and date must predate the model's first published figure; logged | done: `prepare.py`, test, §3.1, SCHEMA |
 | 14 | Results file states the full pass rule | done in `main()` |
 | 26 (v0.4) | Grid states the Q1 threshold case explicitly and symmetrically | done in code and results text (≤ 0.105 / ≥ 0.105); grid file pending |
 | commit order | Grid committed alone, before the commit that freezes the code | freeze order |
 | boundary value | Results file states the noise-free population's own error for β at the calibrated λ (0.50013) | done in `main()`: five populations (smoke run: sd about 0.005) |
-| next review | `git bundle` of the reviewed SHA, with SHA-256, if the observer agrees to send it | pending (observer) |
+| next review | `git bundle` of the reviewed SHA, with SHA-256, if the observer agrees to send it | observer agreed (2026-12-22); procedure in `CRITIC_BRIEF.md`, tested; bundle made when the review is sent |
+| 3 (drift) | Drift check across documents | not done thoroughly before the write-up: the GPT-6.2 re-review of v0.8 found the §7.3 drift (finding 11); fixed after it, with §2 and §7.1 reconciled with the negative reading |
 
 ## Freeze order
 

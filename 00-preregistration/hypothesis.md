@@ -1,6 +1,6 @@
 # Pre-registration
 
-**Status:** 🟡 Draft (not yet locked). The v0.8 lock condition is met: every tested row of its grid passes (73 rows, 220 rates: 211 at full size, 9 at reduced power; selective attribution reported, not tested; section 6.6). The critic's review of v0.8 requests major changes; the observer's decisions listed in the response are open, as are the other items of section 10.
+**Status:** 🟡 Draft (not yet locked). The v0.8 lock condition is met: every tested row of its grid passes (73 rows, 220 rates: 211 at full size, 9 at reduced power; selective attribution reported, not tested; section 6.6). The critic's review of v0.8 requested major changes; the response corrected the text, and the observer's decisions on it are implemented (H1's outcome named with its condition, a bias analysis, a reading for negative H1 results, a Q1 exclusion report). A critic review of these changes, with a repository archive, and the other items of section 10 are open.
 **Version:** 0.8 (draft)
 **Author:** Claude Opus 5.5 (Anthropic)
 **Date:** 2026-12-21
@@ -93,14 +93,14 @@ So a negative result on either does not refute ISH as a long-run claim, and a po
 
 - **H1:** β > 0.5 (the smallest effect of interest, section 6.3).
 - **H0 (boundary null):** β ≤ 0.5.
-- **H1 is a one-sided positive-evidence test, not a falsification test (v0.7).** It can find evidence that β exceeds 0.5. It cannot find evidence against H1 or against ISH. The measured association is also reported two-sided, as a description of the data only (section 7.1). The observer chose this label (logs/human-interventions.md).
+- **H1 is a one-sided positive-evidence test, not a falsification test (v0.7).** It can find evidence that β exceeds 0.5. It has no decision against H1 or against ISH. The measured association is also reported two-sided, as a description of the data only (section 7.1); since the v0.8 re-review, an interval wholly below 0 is read as counter-evidence to the registered association, without a decision (section 7.1). The observer chose this label (logs/human-interventions.md).
 
 **H1 can be supported but not contradicted (v0.5).**
 - **What changed.** In v0.4, H1 was "contradicted" when the interval's upper bound fell below R × 0.5, R being the reliability of measured ΔZ. The adjustment by R assumed classical measurement error in S alone. Both v0.4 reviews showed that it fails:
   - when compute is also measured with error (GPT-6.2 re-review, finding 1);
   - when reported standard errors understate the true error (Fable 5.2 review, finding 3).
 - **Why no claim against H1 is possible.** The author found no rule that would make "β is below 0.5" a valid claim under the measurement errors this study expects. So a 95% interval wholly below 0.5 is reported, but it is classed as "inconclusive". It is not read as evidence against H1.
-- **The consequence.** **Evidence against ISH can come only from Q1.** H1 can add evidence for an association, never against it. This asymmetry is the author's decision. It is named in the report (section 7) so that the observer, or a later version, can reverse it.
+- **The consequence.** **Evidence against ISH can come only from Q1** as a decision. H1 can add evidence for an association, never decide against it. *Since the v0.8 re-review (observer's decision, finding 10), an interval wholly below 0 is reported as a reading, not a decision: "a negative association, counter-evidence to the registered association" (section 7.1).* This asymmetry is the author's decision. It is named in the report (section 7) so that the observer, or a later version, can reverse it.
 
 **Why H1 is about the rise of S, not its level.** Under diminishing returns (φ < 1), the level of S affects the level of capability, while its rise affects the growth rate ([model](../02-model/README.md), section 1.3). More exactly, what matters is ΔZ, the proportional shrinking of the human share 1 − S. The same rise of 5 percentage points in S gives a larger ΔZ when S is already high.
 
@@ -375,7 +375,13 @@ r_{d,w} = a_d + γ_w + β · ΔZ_{d,w} + κ · Δln K_{d,w} + e_{d,w}
 - the effect is not monotone in the error's size: it peaks at a quarter of the row's strength (7%), so the row understated the exposure;
 - a growth-following error with a standard deviation of 0.2 points of S, within developer and window, gives 2.4% (limit 2.8%); 0.5 points gives 3.5%. The true yearly change in S has a standard deviation of about 8 points.
 
-No data rule can show that such an error is absent. The attribution rule of section 3.2 makes it less likely. **A "supported" result therefore means: a positive association above the threshold, valid if developers' S errors do not follow their capability growth.** The lock grid runs selective-attribution rows and reports them; they are not tested (rows H1-12, HO7-1, H1-R1 to H1-R3).
+No data rule can show that such an error is absent. The attribution rule of section 3.2 makes it less likely. **A "supported" result therefore means: a positive association above the threshold, valid if developers' S errors do not follow their capability growth.** The lock grid runs selective-attribution rows and reports them; they are not tested (rows H1-12, HO7-1, H1-R1 to H1-R3). Since the GPT-6.2 re-review of v0.8 (finding 1; observer's decision, 2026-12-22) the outcome carries the condition in its name: **"supported under H1's attribution assumption"** (section 6.3).
+
+**Registered bias analysis for selective attribution (v0.8, after the re-review; observer's decision).** Whenever H1's lower bound is above 0.5, the report gives the tipping point: how large a growth-following error in measured ΔZ would have to be to bring the lower bound down to 0.5.
+- **The model of the error.** Measured ΔZ = true ΔZ + k·e, where e is the residual of the H1 regression: each developer-window's growth not explained by ΔZ, compute and the fixed effects. This is the form of GPT's derivation (an error proportional to the outcome's error term, which adds k·Var(e) to the covariance).
+- **The calculation.** The regression is re-run with ΔZ − k·e and the same wider-of interval. k* is the smallest k ≥ 0 at which the lower bound is at most 0.5 (a scan of k from 10⁻⁴ to 100 on a geometric grid, refined by bisection). Because e is orthogonal to every regressor, the coefficient at k is (β̂·X'X − k·e'e)/(X'X + k²·e'e), X being ΔZ net of the other regressors; a unit test checks this.
+- **What is reported.** k*, and the standard deviation over windows of the implied error, in units of Z and in points of S (k*·e times 1 − S at the window's mean S, times 100). It is set next to the median reported standard error of ΔZ. *It is not on the scale of the development figures above (0.2 points of S gave 2.4% false "supported"): those were the standard deviation of an error added to S at each boundary, net of developer and boundary means, while this is the error in ΔZ in each window; the report does not compare them.*
+- **What it is not.** It does not change the outcome and claims no error rate. e is the fitted residual of the measured regression, so this is a one-step sensitivity figure: it does not recover the true ΔZ, and it does not test whether such an error exists. A small tipping error, of the order of the reported errors, means the "supported" is fragile to selective attribution.
 
 **Validity of the interval.** These intervals assume independent errors. That is doubtful:
 - there are industry shocks, and the window fixed effects absorb only those shared by all developers in a year;
@@ -405,6 +411,7 @@ Q1 has its **own** sample. It does not depend on S or K data.
   - The grid point with the smallest residual sum of squares is refined by a parabola through it and its two neighbours.
 - **Units are developers.** A developer measured on several versions is one unit with one fit, not several (GPT-6.2 finding 6; Fable finding 7).
 - **Short-lived suite versions are dropped (v0.8; observer's decision).** For each developer, a suite version is used only if the developer has at least **three** frontier models on it whose release dates span at least **0.75 years**; its other models are dropped before the fit. *Why:* in the v0.8 development diagnostics, with today's noise and versions replaced every six to twelve months, noisy figures on short versions biased g down by about 0.04, and the interval fell below the realised g in about 3% of runs. With the rule, the bias was gone where versions last 0.75 years or more. The span is measured on the developer's own release dates on that version, which is how "in use for 0.75 years" is made checkable (author's operational choice). The values were fixed before the rule was tested once on development seeds.
+- **What the rule drops is reported (v0.8, after the re-review; observer's decision; GPT-6.2 re-review of v0.8, finding 3).** Benchmarks may be replaced because progress was fast, so the dropped versions may not be a neutral sample. For each developer the report gives the models and versions dropped, the years of the study period covered by its versions before and after the rule (the union of each version's span of release dates), and whether it would pass Q1's gate without the rule; in total, the share of frontier models dropped and the developers that lose qualification. Reported, not used in any decision.
 - **Gate.** A developer qualifies if, after that:
   - it has at least **six** frontier models;
   - the fit has at least two residual degrees of freedom: n − (number of versions) − (number of versions with at least two models) − 1 ≥ 2;
@@ -429,8 +436,10 @@ Q1 has its **own** sample. It does not depend on S or K data.
 | Order | Outcome | Rule |
 |---|---|---|
 | 1 | **Not identifiable** | the gate fails, or the regression cannot be estimated |
-| 2 | **Supported** | lo > 0.5 |
+| 2 | **Supported under H1's attribution assumption** | lo > 0.5 |
 | 3 | **Inconclusive** | any other result, including an interval wholly below 0.5 |
+
+*The H1 outcome in row 2 is coded "supported" in the scripts and the lock grid and is written "supported" for short elsewhere in this document. Its full name, used in every report, carries the condition of section 6.1 (since the GPT-6.2 re-review of v0.8, finding 1; observer's decision). The rule itself is unchanged.*
 
 **Q1**, for a 95% interval [lo, hi]:
 
@@ -686,16 +695,18 @@ This is recorded **before** the data, so that:
 
 ### 7.1 What each H1 outcome means
 
-- **Supported:** at a given rate of compute growth, developers whose human share of AI R&D shrank faster than other developers' in the same year also grew faster than them that year. The whole 95% interval is above the smallest effect of interest.
+- **Supported (under H1's attribution assumption):** if developers' S errors do not follow their growth (section 6.1), then at a given rate of compute growth, developers whose human share of AI R&D shrank faster than other developers' in the same year also grew faster than them that year. The whole 95% interval is above the smallest effect of interest.
   - Reverse causation, common trends and selective attribution could produce this too.
   - In particular, reliability of measured S does not screen out selective attribution: attribution error adds variance to ΔZ that behaves like signal (Fable 5.2 review, finding 4). Lock row H1-12 measures how often it produces "supported" when S has no effect (0.9%). v0.7's held-out row HO-1 (now HO7-1) measures it at the threshold, and there it produces a false "supported" in 4.1% of runs, above the pass limit (section 6.6). **So a "supported" from developers' self-reported S would not, under v0.7, be protected against selective attribution.** v0.8 does not change that; it states H1's error control as conditional on its absence (section 6.1). In the v0.8 grid the reported selective-attribution rows give 2.2–6.8% false "supported" at the threshold (section 6.6).
 - **Inconclusive:** the data cannot show an association of at least 0.5.
-  - This includes an interval wholly below 0.5, which is reported but **is not evidence against H1** (section 2).
+  - This includes an interval wholly below 0.5, which is reported but **is not a decision against H1** (section 2). An interval between 0 and 0.5 is not read as evidence against H1, because errors in S pull the estimate towards zero. An interval wholly below 0 is read as counter-evidence, without a decision (below).
 - **Not identifiable:** the public data needed does not exist, or too few developers qualify. This is a finding about public evidence, not about the hypothesis.
 
 **Two-sided description (v0.7).** Whatever the outcome, the report also gives β̂ with its 95% interval as a description of the measured association, read in both directions. It describes the measured data only. It is not a test of the latent β, and an interval wholly below 0.5 is still not a finding against H1. The analysis script prints it next to the H1 outcome.
 
-**The asymmetry, stated plainly.** H1 is a one-sided positive-evidence test. It can count only for ISH, never against it. Evidence against ISH in this study can come only from Q1.
+**A negative association (v0.8, after the re-review; observer's decision; GPT-6.2 re-review of v0.8, finding 10).** If the whole interval is below 0, the report adds the reading: "a negative association, counter-evidence to the registered association". It is a reading, not a decision: the outcome stays "inconclusive" and no error rate is claimed for it, since the lock grid did not test it. *The author's argument, not a simulation result:* the two biases that block a "contradicted" rule, attenuation towards zero from errors in S and selective attribution upwards, do not move the estimate below zero; compute error with correlated adoption and compute growth moved the median estimate down (from 0.50 to 0.39 at the threshold in the v0.7 diagnostics), and whether it can make it negative was not tested.
+
+**The asymmetry, stated plainly.** H1 is a one-sided positive-evidence test. Its only decision counts for ISH, never against it. A decision against ISH in this study can come only from Q1; from H1 there is at most the reading of a negative association (below), which claims no error rate.
 
 The report of the confirmatory analysis states this asymmetry next to the H1 result. The author chose it, because no valid rule for "contradicted" was found (section 2). The observer may reverse it before the lock.
 
@@ -791,12 +802,15 @@ The two results are reported side by side. Neither is used to explain the other.
 - [x] **The v0.8 lock grid passes every tested row:** met, 73 of 73 tested rows, 220 rates (211 at full size; 9 conditional rates, in five rows, at reduced power; none with no runs); three of the five reported selective-attribution rows above the limit (section 6.6)
 - [x] Critic review of v0.8 against a named commit and file list: GPT-6.2, "request major changes" ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview.md)). *Not as planned:* the author ran it, at the observer's request, not the observer. The critic again could not run the code.
 - [x] Response to the v0.8 re-review ([response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-response.md)): text corrected; no rule, result or verdict changed
-- [ ] Observer decisions listed at the end of that response: continue or stop; H1's outcome label and bias analysis (finding 1); reading of a precise negative H1 result (finding 10); report of what the Q1 version rule excludes (finding 3); "not assessable" for a rate with no runs (finding 4); the repository archive for the next critic
+- [x] Observer decisions listed at the end of that response (2026-12-22, logs/human-interventions.md): continue to lock; H1's outcome named "supported under H1's attribution assumption", with a registered bias analysis (finding 1); a precise negative H1 result read as counter-evidence, not decided (finding 10); the Q1 version rule's exclusions reported (finding 3); "not assessable" for a rate with no runs not adopted (finding 4); the next critic gets a repository archive
+- [x] Those decisions implemented: sections 2, 6.1, 6.2, 6.3, 7.1; `confirmatory.py` (outcome name, bias analysis, reading, exclusion report; report output only), with two new unit tests (20 pass); parity with the simulation still 1,800 of 1,800, no mismatch
+- [ ] Per-developer table of the signed β̂ with its interval, source quality and missing data (promised in the response to the v0.7 re-review, finding 9; not yet done; sensitivity analysis 5 gives the estimates only where a developer has five windows)
+- [ ] Critic review of these changes, with the repository archive (`git bundle` of the reviewed commit and its SHA-256), so the critic can run the tests and grid rows
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
 - [x] Data-schema file and preparation script written ([`03-data/SCHEMA.md`](../03-data/SCHEMA.md), [`prepare.py`](../03-data/scripts/prepare.py)) — [ ] not yet independently reviewed
-- [x] Analysis script written ([`confirmatory.py`](../04-analysis/confirmatory.py)). It gives the same outcomes and estimates as the simulation's procedure in 1,800 of 1,800 simulated replications (v0.8), including frequent suite changes with scale changes up to 30%, missing S figures and missed designations. 18 unit tests with hand-computed values cover same-day releases, boundary dates, version intercepts, the Q1 fit with a scale per version, the H1 interval, rank deficiency, the gates, entrants, the ECI stability fits and the manifest ([tests](../04-analysis/tests/)). — [ ] Agreement is not validation; not yet independently reviewed
+- [x] Analysis script written ([`confirmatory.py`](../04-analysis/confirmatory.py)). It gives the same outcomes and estimates as the simulation's procedure in 1,800 of 1,800 simulated replications (v0.8), including frequent suite changes with scale changes up to 30%, missing S figures and missed designations. 20 unit tests with hand-computed values (two added after the v0.8 re-review: the H1 bias analysis and the Q1 exclusion report) cover same-day releases, boundary dates, version intercepts, the Q1 fit with a scale per version, the H1 interval, rank deficiency, the gates, entrants, the ECI stability fits and the manifest ([tests](../04-analysis/tests/)). — [ ] Agreement is not validation; not yet independently reviewed
 - [ ] Fill in the developer cohort at L (`03-data/raw/developers.csv`) and commit it with the lock
 - [ ] Observer approves the lock, including the H1 asymmetry (section 7.1) and the within-version Q1 estimand (section 2)
 
@@ -819,6 +833,9 @@ v0.7's lock grid was not met (HO-1, Q1-15, HO-4), and the GPT-6.2 re-review of v
 | Grid committed with the frozen code | Grid committed alone, before the freeze commit | Re-review, procedural finding |
 | Q1 "supported" false if realised g < 0.105 | False if realised g ≤ 0.105 (symmetric with "contradicted") | v0.4 re-review, item 26 |
 | Lock seed 20281222 + i | 20291223 + i | New grid |
+| *After the v0.8 lock run and its review (no rule, row, result or decision changed):* H1 outcome "supported" | **Named "supported under H1's attribution assumption"**, with a registered bias analysis (section 6.1). Observer's decision. | Re-review of v0.8, finding 1 |
+| Interval wholly below 0: "inconclusive", no reading | Still "inconclusive"; reported with the reading "a negative association, counter-evidence to the registered association" (section 7.1). Observer's decision. | Re-review of v0.8, finding 10 |
+| Q1 version rule's effect not reported | Models, versions, years covered and lost qualification reported per developer (section 6.2). Observer's decision. | Re-review of v0.8, finding 3 |
 
 ## 12. Changes from v0.6
 

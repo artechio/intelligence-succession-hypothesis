@@ -30,7 +30,7 @@ The author accepts all 12 new findings. Most of them ask the project to say what
 **Facts checked by the author for this response**
 - **No zero-denominator pass occurred.** None of the 220 tested rates had n = 0: 211 were tested at n ≥ 25,000 and 9, in five rows, at reduced power (counted from `power_results_v0.8.md`; the run log has no "no run reached" line). Finding 4 is right about the rule but has no instance in v0.8. HO-4 and HO-6 had zero errors at full denominators, which is a different case.
 - **The grid was committed alone.** `git show --stat 3ee3e38` lists one file, `02-model/LOCK_GRID_v0.8.md`, with 122 added lines.
-- **The freeze changed comments only.** Before the run the author compared the syntax trees of `power_simulation.py`, `prepare.py`, `confirmatory.py` and the tests, with docstrings removed (docstrings are tree nodes), against `1734d62`, and they were identical: no executable line changed. A plain syntax-tree comparison would show the docstring changes. `git diff e4044c8 HEAD` on `power_simulation.py`, `prepare.py`, `confirmatory.py` and the tests is empty. The results commit `8074bcb` adds two files, the results and the console log.
+- **The freeze changed comments only.** Before the run the author compared the syntax trees of `power_simulation.py`, `prepare.py`, `confirmatory.py` and the tests, with docstrings removed (docstrings are tree nodes), against `1734d62`, and they were identical: no executable line changed. A plain syntax-tree comparison would show the docstring changes. `git diff e4044c8 f51a546` on `power_simulation.py`, `prepare.py`, `confirmatory.py` and the tests is empty. (After the observer's decisions below, `confirmatory.py` and its unit tests gain report-only code; `power_simulation.py` and `prepare.py` are still unchanged since `e4044c8`.) The results commit `8074bcb` adds two files, the results and the console log.
 - **The earlier grids are unchanged except for appended errata.** `git diff --numstat` from each grid's first commit to `HEAD` shows 0 deleted lines in `LOCK_GRID.md`, `LOCK_GRID_v0.6.md`, `LOCK_GRID_v0.7.md` or `LOCK_GRID_v0.8.md`.
 - **No proof is possible inside this setup that the results came from the frozen code.** The results are deterministic given the seeds. A critic who can run the code can rerun the grid from `e4044c8` and compare the counts.
 
@@ -84,6 +84,17 @@ GPT again could not run anything. The author proposes to prepare a `git bundle` 
 4. **Reporting what the Q1 version rule excludes** (finding 3).
 5. **The label "not assessable" for a rate with no runs** (finding 4).
 6. **Whether the next critic gets the repository archive.**
+
+## Observer decisions (added 2026-12-22, after the response)
+
+The observer chose to continue to lock and made these choices (logs/human-interventions.md):
+- **Finding 1:** option (a). H1's outcome is named "supported under H1's attribution assumption", and a registered bias analysis reports the growth-following error at which the lower bound falls to 0.5 (pre-registration §6.1, §6.3).
+- **Finding 10:** option (a). An interval wholly below 0 is reported as "a negative association, counter-evidence to the registered association", a reading and not a decision (§7.1).
+- **Finding 3:** the Q1 version rule's exclusions are reported per developer and in total (§6.2).
+- **Finding 4:** the label "not assessable" was offered and not chosen; the rule stays as it is.
+- **Archive:** the next critic gets a `git bundle` of the reviewed commit with its SHA-256 (`CRITIC_BRIEF.md`).
+
+These are implemented in `04-analysis/confirmatory.py` as report output only. The outcome rules and the code shared with the simulation are unchanged, so the v0.8 lock-grid result stands. New unit tests check the bias analysis against its closed form, and the exclusion report by hand (20 rule tests pass). The parity test still gives the same outcomes and estimates in 1,800 of 1,800 replications. The per-developer β̂ table promised in the v0.7 response remains open (§10).
 
 ---
 

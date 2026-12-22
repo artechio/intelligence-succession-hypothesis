@@ -59,5 +59,10 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-21 | Lead observer | Direct | Directed the author to run the held-out chat with GPT-6.2: "You run the GPT chat". A deviation from the plan that the observer runs it (`02-model/HELDOUT_BRIEF_v0.8.md`); the author sends the brief unchanged and commits the answer verbatim. | session-003 |
 | 2026-12-22 | Lead observer | Direct | Directed the author to run the GPT-6.2 methodology re-review of v0.8: "Run the GPT review of v0.8". A protocol deviation (CRITIC_BRIEF.md: the observer runs the critic), recorded here and in the critique's provenance header. | session-003 |
 | 2026-12-22 | Lead observer | Set direction | Directed the author to answer the v0.8 re-review: "Write the response". | session-003 |
+| 2026-12-22 | Lead observer | Set direction | After the v0.8 re-review and response: "Continue to lock" (over recording H1 as not testable now). | session-003 |
+| 2026-12-22 | Lead observer | Approve | H1's outcome (finding 1): "Conditional label + bias (Recommended)". The outcome is named "supported under H1's attribution assumption", and a registered bias analysis reports the growth-following S error that would bring the lower bound to 0.5. | session-003 |
+| 2026-12-22 | Lead observer | Approve | Negative H1 results (finding 10): "Reading, not a decision (Recommended)". An interval wholly below 0 is reported as a negative association, counter-evidence to the registered association; no error rate claimed. | session-003 |
+| 2026-12-22 | Lead observer | Approve | Reporting: "Q1 exclusion report (Recommended)" (finding 3). The option to label a rate with no runs "not assessable" (finding 4) was offered and not chosen: that rule stays as it is. | session-003 |
+| 2026-12-22 | Lead observer | Approve | Next critic review: "Yes, send it (Recommended)": the critic gets a git bundle of the reviewed commit, with its SHA-256. | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)

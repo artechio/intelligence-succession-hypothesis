@@ -236,7 +236,13 @@ Do not rewrite the design yourself; the author does that.
 
 ## Methodology re-review prompt
 
-Used when the author has revised a methodology Pull Request after a critique. Paste it into a **new** conversation without memory (provenance requirement 7). Replace `<PR URL>`, `<CRITIQUE FILE>`, `<COMMIT SHA>` and `<FILE LIST>`, and nothing else. `<COMMIT SHA>` is the full SHA of the PR head when the prompt is sent. `<FILE LIST>` is the output of `git diff --name-only <earlier reviewed commit> <COMMIT SHA>`, one path per line. (The SHA and file list were added after the GPT-6.2 re-review of v0.6, finding 8: unpinned GitHub pages showed the critic inconsistent versions.)
+Used when the author has revised a methodology Pull Request after a critique. Paste it into a **new** conversation without memory (provenance requirement 7). Replace `<PR URL>`, `<CRITIQUE FILE>`, `<COMMIT SHA>`, `<FILE LIST>` and `<ARCHIVE>`, and nothing else. `<COMMIT SHA>` is the full SHA of the PR head when the prompt is sent. `<FILE LIST>` is the output of `git diff --name-only <earlier reviewed commit> <COMMIT SHA>`, one path per line. (The SHA and file list were added after the GPT-6.2 re-review of v0.6, finding 8: unpinned GitHub pages showed the critic inconsistent versions.)
+
+**Repository archive (since the v0.8 re-review; observer's decision, 2026-12-22).** In the v0.7 and v0.8 re-reviews the critic could not clone the repository and so ran no code. From the next review on, the person running it attaches an archive to the same message:
+- made with `git bundle create <file> <branch>` while the PR branch is at `<COMMIT SHA>`, and checked with `git bundle verify <file>` and by cloning it, checking out `<COMMIT SHA>` and running `04-analysis/tests/test_rules.py` from the clone (the author tested this recipe on 2026-12-22);
+- its SHA-256 recorded (`sha256sum <file>`) and filled in as `<ARCHIVE>`: "<file name>, SHA-256 <hash>";
+- recorded in the critique's provenance header.
+If no archive is attached, `<ARCHIVE>` is "none".
 
 ```
 You are the critic in a research project called the Intelligence Succession
@@ -255,6 +261,13 @@ commit, not at the branch, for example:
 https://raw.githubusercontent.com/artechio/intelligence-succession-hypothesis/<COMMIT SHA>/PROTOCOL.md
 Files changed since the earlier review:
 <FILE LIST>
+Archive of the repository with its history, attached to this message:
+<ARCHIVE>
+If an archive is attached, check its SHA-256, clone it (git clone
+ARCHIVE_FILE ish, where ARCHIVE_FILE is the attached file; a warning that
+the remote HEAD is missing is expected), then cd ish and git checkout
+<COMMIT SHA>, and use it for items 3, 3a and 4a (needs Python 3 with
+numpy and scipy).
 Earlier critique: 05-critique/<CRITIQUE FILE>
 Author's response: the response file linked to the earlier critique in
 05-critique/README.md. That table also lists any other review of this PR.
@@ -276,7 +289,11 @@ Please:
    00-preregistration/hypothesis.md exactly. If you can run Python, run it
    (or the parts you can) and compare with the results file
    (02-model/power_results_v0.8.md for v0.8; each earlier version has
-   its own results file).
+   its own results file). `python 02-model/power_simulation.py --smoke
+   out.md` checks that every row runs; the full grid
+   (`python 02-model/power_simulation.py out.md`) took about 80 minutes
+   on the author's machine and, with the same seeds, should reproduce the
+   counts in the results file.
 3a. Check the lock procedure in the git history: whether each lock grid
    (02-model/LOCK_GRID*.md) was committed before the code it tests was
    frozen and run, whether later changes to it only add text, and whether

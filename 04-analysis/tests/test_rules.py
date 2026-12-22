@@ -394,6 +394,77 @@ def test_q1_version_rule_by_hand():
     assert conf.Q1_MIN_VERSION_SPAN == ps.Q1_MIN_VERSION_SPAN == 0.75
 
 
+def test_h1_bias_analysis_by_hand():
+    """v0.8 (section 6.1; GPT-6.2 re-review of v0.8, finding 1): with dZ - k e as the
+    regressor, e the residual (orthogonal to every column), the coefficient is
+    (b X'X - k e'e) / (X'X + k^2 e'e), X the dZ residual on the other columns; the
+    tipping point k* is where the wider-of lower bound reaches 0.5."""
+    rng = np.random.default_rng(7)
+    recs, qual = [], ["A", "B", "C", "D", "E"]
+    for d in qual:
+        for w in (1, 2, 3, 4):
+            dz = rng.normal(0.4, 0.3)
+            recs.append(dict(unit=d, dev=d, w=w, dz=dz, dk=rng.normal(1.0, 0.2),
+                             r=1.0 + 0.9 * dz + 0.1 * w + rng.normal(0, 0.05),
+                             b0=w, b1=w + 1, v0=1e-4, v1=1e-4, zbar=0.5))
+    out = conf.h1_estimate(recs, qual, bias=True)
+    assert out["outcome"] == "supported" and out["reading"] == ""
+    ba = out["bias_analysis"]
+    assert ba["applies"] and ba["k"] is not None
+    Mz = conf.fe_design(recs, qual, True, ("dk",))
+    dz = np.array([r["dz"] for r in recs]); y = np.array([r["r"] for r in recs])
+    M = np.column_stack([dz, Mz])
+    coef, half, _ = conf.wider_interval(M, y, np.array([r["unit"] for r in recs]))
+    e = y - M @ coef
+    X = dz - Mz @ np.linalg.lstsq(Mz, dz, rcond=None)[0]
+    units = np.array([r["unit"] for r in recs])
+    for k in (0.3, ba["k"]):
+        M2 = M.copy(); M2[:, 0] = dz - k * e
+        c2, h2, _ = conf.wider_interval(M2, y, units)
+        want = (coef[0] * (X @ X) - k * (e @ e)) / (X @ X + k * k * (e @ e))
+        assert abs(c2[0] - want) < 1e-9
+    assert abs(c2[0] - h2[0] - 0.5) < 1e-6
+    M3 = M.copy(); M3[:, 0] = dz - 0.99 * ba["k"] * e
+    c3, h3, _ = conf.wider_interval(M3, y, units)
+    assert c3[0] - h3[0] > 0.5
+    assert abs(ba["sd_error_z"] - np.std(ba["k"] * e)) < 1e-12
+    assert abs(ba["sd_error_s_points"] - np.std(100 * ba["k"] * e * (1 - (1 - math.exp(-0.5))))) < 1e-9
+    # computed only on request (the primary result), and not applicable when the
+    # lower bound is not above 0.5
+    assert conf.h1_estimate(recs, qual, bias=False).get("bias_analysis") is None
+    flat = [dict(r, r=1.0 + 0.1 * r["w"] + 0.02 * ((i * 7) % 5)) for i, r in enumerate(recs)]
+    nb = conf.h1_estimate(flat, qual, bias=True)
+    assert nb["outcome"] == "inconclusive" and nb["bias_analysis"]["applies"] is False
+    # the reported name of the outcome (section 6.3)
+    assert conf.h1_label("supported") == conf.H1_SUPPORTED_LABEL == "supported under H1's attribution assumption"
+    assert conf.h1_label("inconclusive") == "inconclusive" and conf.h1_label(conf.NOT_ID) == conf.NOT_ID
+    # the negative reading (a reading, not a decision)
+    assert conf.h1_reading(-0.01).startswith("negative association") and conf.h1_reading(0.0) == ""
+    assert conf.h1_reading(None) == "" and conf.decide_h1(-0.9) == "inconclusive"
+
+
+def test_q1_exclusion_report_by_hand():
+    """v0.8 (section 6.2; GPT-6.2 re-review of v0.8, finding 3): what the version
+    rule drops, per developer and in total."""
+    t = [0.10, 0.50, 0.85, 1.00, 1.70, 2.00, 2.30, 2.7499, 3.00, 3.20, 3.40, 3.80]
+    v = ["1"] * 3 + ["2"] * 2 + ["3"] * 3 + ["4"] * 4
+    pts = [(ti, 0.5 * ti, vi) for ti, vi in zip(t, v)]
+    keep = conf.q1_keep(t, v)
+    kept = [p for p, k in zip(pts, keep) if k]
+    ex = conf.q1_exclusion(pts, kept)
+    assert ex["models_dropped_by_version_rule"] == 5 and ex["versions_dropped"] == 2
+    assert abs(ex["years_covered_all_versions"] - (0.75 + 0.70 + 0.7499 + 0.80)) < 1e-12
+    assert abs(ex["years_covered_kept_versions"] - (0.75 + 0.80)) < 1e-12
+    assert abs(conf.covered_years([(0.0, 0, "a"), (1.0, 0, "a"), (0.5, 0, "b"), (2.0, 0, "b")]) - 2.0) < 1e-12
+    per = {"A": dict(n_models_before_version_rule=12, models_dropped_by_version_rule=5,
+                     qualifies_without_version_rule=True, qualifies=False),
+           "B": dict(n_models_before_version_rule=8, models_dropped_by_version_rule=0,
+                     qualifies_without_version_rule=True, qualifies=True)}
+    s = conf.q1_exclusion_summary(per)
+    assert s["models"] == 20 and s["models_dropped"] == 5 and abs(s["share_models_dropped"] - 0.25) < 1e-12
+    assert s["developers_with_dropped_models"] == 1 and s["developers_losing_qualification"] == ["A"]
+
+
 def test_rank_deficiency():
     # dZ the same for every developer within a window: collinear with the window
     # fixed effects, so H1 is not identifiable (rank), not "inconclusive"
@@ -432,6 +503,8 @@ def test_analysis_gates_and_sensitivity():
     res = conf.analyse(cap, bnd, raw=raw)
     h1, s = res["h1"], res["sensitivity"]
     assert h1["n_units"] == 4 and h1["estimate"] is not None and h1["reliability"] is not None
+    assert h1["outcome_label"] == conf.h1_label(h1["outcome"])
+    assert all(x["outcome_label"] == conf.h1_label(x["outcome"]) for x in s["4_leave_one_out"].values())
     assert res["q1"]["n_units"] == 4 and res["q1"]["estimate"] is not None
     # 1: same as a direct call without window fixed effects, and a different estimate
     direct = conf.run_h1(cap, bnd, window_fe=False)[0]
