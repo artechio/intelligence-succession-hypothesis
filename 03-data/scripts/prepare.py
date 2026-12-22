@@ -248,8 +248,11 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
     # model must carry 0 or 1, and all must agree, checked before any record is
     # dropped (missing values, vintage). Corrected after the GPT-6.2 re-review of
     # v0.7, finding 13: the check used to see only the figures kept.
+    # Since the second GPT-6.2 re-review of v0.8 (finding 5) the check covers the
+    # records of both capability series, not only the series being prepared, so a
+    # model cannot be frontier on one series and not on the other.
     desig, desig_date = {}, {}
-    for r in rows:
+    for r in raw["capability"]:
         if r["developer_id"] not in roots:
             continue
         if r["designated_frontier"] not in ("0", "1"):

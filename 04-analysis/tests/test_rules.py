@@ -180,6 +180,25 @@ def test_designation_source_dated_before_first_figure():
         pass
 
 
+def test_designation_consistent_across_series():
+    """Second GPT-6.2 re-review of v0.8, finding 5: a model's designation and its
+    date must agree across the primary and the secondary series."""
+    for field, other in (("designated_frontier", 0), ("designation_date", (LOCK + timedelta(days=5)).isoformat())):
+        raw = base_raw(("A", "B", "C"))
+        raw["study"]["secondary_points_per_doubling"] = 5.0
+        day = LOCK + timedelta(days=40)
+        add_model(raw, "A", "m1", day, 30.0)
+        kw = {field: other}
+        add_model(raw, "A", "m1", day, "", series="secondary", index_value=140, **kw)
+        for series in ("primary", "secondary"):
+            try:
+                prep.prepare(None, raw=raw, series=series)
+            except prep.SchemaError as e:
+                assert "conflicting" in str(e), e
+            else:
+                raise AssertionError("conflict across series not caught: %s, %s" % (field, series))
+
+
 def test_measurement_cutoffs_and_vintage():
     raw = base_raw()
     add_series(raw, "S_A", "S", "A")

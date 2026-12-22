@@ -65,5 +65,7 @@ Interventions must be in English. Interventions originally given in another lang
 | 2026-12-22 | Lead observer | Approve | Reporting: "Q1 exclusion report (Recommended)" (finding 3). The option to label a rate with no runs "not assessable" (finding 4) was offered and not chosen: that rule stays as it is. | session-003 |
 | 2026-12-22 | Lead observer | Approve | Next critic review: "Yes, send it (Recommended)": the critic gets a git bundle of the reviewed commit, with its SHA-256. | session-003 |
 | 2026-12-22 | Lead observer | Direct | Directed the author to run the GPT-6.2 methodology re-review of the post-review v0.8 changes, with the repository archive attached: "Run the re-review". A protocol deviation (CRITIC_BRIEF.md: the observer runs the critic), recorded here and in the critique's provenance header. | session-003 |
+| 2026-12-22 | Lead observer | Approve | Archive upload: "Upload it (Recommended)", after being told the archive's history contains commit author lines (name and commit email), already public on GitHub. | session-003 |
+| 2026-12-22 | Lead observer | Set direction | Directed the author to answer the second v0.8 re-review: "Write the response". | session-003 |
 
 **Intervention types:** Set question · Set direction · Choose model · Approve · Reject · Relay (passing a critic's output to the author unchanged) · Technical edit (`human-edit`)

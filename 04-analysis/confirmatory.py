@@ -277,7 +277,7 @@ def h1_bias_analysis(M, y, units, recs, sesoi=SESOI_BETA):
     regression: the growth of each developer-window not explained by dZ, compute
     and the fixed effects. That is an S error that follows growth. For k >= 0 the
     regression is re-run with dZ - k * e and the same wider-of interval; the
-    tipping point k* is the smallest k at which the lower bound is at most 0.5
+    tipping point k* is the first k found at which the lower bound is at most 0.5
     (scan of k on a geometric grid, refined by bisection). The implied error is
     reported as its standard deviation over windows, in units of Z and in points
     of S (k * e_w * (1 - S_w), S_w the window's mean S), next to the median
@@ -694,13 +694,17 @@ def report(res, manifest_note):
         if ba.get("k") is None:
             L += ["**H1 bias analysis (section 6.1):** %s." % ba["reason"], ""]
         else:
-            L += ["**H1 bias analysis (section 6.1).** The lower bound falls to 0.5 if measured ΔZ contains an "
-                  "error that follows each window's unexplained growth with k = %.4g: an error with a standard "
-                  "deviation of %.4f in Z, about %.2f points of S, %s times the median reported standard error "
-                  "of ΔZ (%.4f). It describes the sensitivity of this result; it is not an estimate of the error." % (
-                      ba["k"], ba["sd_error_z"], ba["sd_error_s_points"],
+            L += ["**H1 bias analysis: residual-direction perturbation (section 6.1).** The first tipping point "
+                  "detected in the searched range (k from 1e-4 to %g): the lower bound falls to 0.5 if measured ΔZ "
+                  "contains an error equal to k = %.4g times each window's fitted residual growth, an error with a "
+                  "standard deviation of %.4f in Z (the primary quantity), %s times the median reported standard "
+                  "error of ΔZ (%.4f); as a first-order, window-level S-equivalent, about %.2f points of S. It perturbs "
+                  "the ΔZ column without constraining it to a feasible history of boundary S figures, and it cannot "
+                  "represent errors already aligned with measured ΔZ. It describes the sensitivity of this result; "
+                  "it is not an estimate of the error." % (BIAS_K_MAX,
+                      ba["k"], ba["sd_error_z"],
                       "%.2f" % ba["ratio_to_reported_se"] if ba["ratio_to_reported_se"] is not None else "—",
-                      ba["median_reported_se_dz"]), ""]
+                      ba["median_reported_se_dz"], ba["sd_error_s_points"]), ""]
     d = h1["dropped"]
     L += ["Windows with a computable slope: %d. Dropped: S above 0.95 at a boundary %d (share %s); "
           "S or K missing %d." % (h1["windows_with_slope"], d["s_cap"],
@@ -708,13 +712,15 @@ def report(res, manifest_note):
                                   d["missing_s_or_k"]), ""]
     ex = q1["exclusion"]
     L += ["**What the Q1 version rule drops (section 6.2).** %d of %d frontier models (%s) from %d of %d developers; "
-          "developers that would qualify without the rule but do not with it: %s. Over a study period of %.0f years:" % (
+          "developers that would qualify without the rule but do not with it: %s. Observed release-span coverage (the union "
+          "of each version's first-to-last frontier release, among the models in the prepared data; it does not show "
+          "that capability was observed throughout, or count unpublished models), over a study period of %.0f years:" % (
               ex["models_dropped"], ex["models"],
               "%.1f%%" % (100 * ex["share_models_dropped"]) if ex["share_models_dropped"] is not None else "—",
               ex["developers_with_dropped_models"], ex["developers"],
               ", ".join(ex["developers_losing_qualification"]) or "none", ex["study_years"]), ""]
     for u, v in q1["units"].items():
-        L.append("- %s: %d of %d models dropped, %d versions dropped; years covered by its versions %.2f, by the kept versions %.2f" % (
+        L.append("- %s: %d of %d models dropped, %d versions dropped; observed release-span years, all versions %.2f, kept versions %.2f" % (
             u, v["models_dropped_by_version_rule"], v["n_models_before_version_rule"], v["versions_dropped"],
             v["years_covered_all_versions"], v["years_covered_kept_versions"]))
     L.append("")
