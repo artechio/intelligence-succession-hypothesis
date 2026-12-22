@@ -124,3 +124,10 @@ No row, seed, option, error definition or rule in this file changes after it is 
 ## Erratum 1 (2026-12-21, written after the run)
 
 The section "Known before the run" named three rows whose conditional rates would be tested at reduced power (Q1-15, Q1-24, HO7-4). Two more were, and were not named: HO7-6 (offset turnover with versions every 0.5–1 years, the same cause; 3,701 gate-passing runs, power 12%) and HO7-3 (an H1 row identifiable in under 1% of runs; 3,299 identifiable runs, power 10%). Both pass. Nothing else in this file changes.
+
+## Erratum 2 (2026-12-22, after the GPT-6.2 re-review of v0.8)
+
+Text only; no row, seed, rule, count or verdict changes.
+- **"Chance of failing by chance" is approximate (finding 6).** "Fails with probability at most 0.1%" is exact for a fixed denominator. Under this grid's stopping rule the denominator is random, and the development check ([`dev_v08/diag_v08_stop.log`](dev_v08/diag_v08_stop.log)) estimated the probability at 0.085–0.104%, not proved it. So the 22% union bound is approximate; at 0.104% per rate it would be 22.9%.
+- **No rate passed with n = 0 (finding 4).** In the run, all 220 tested rates had n > 0: 211 had n ≥ 25,000, and 9, in five rows (Q1-15, Q1-24, HO7-3, HO7-4, HO7-6), were tested at reduced power. A pass with n = 0 would not have been evidence about the conditional rate.
+- **What the pass count covers (finding 5).** "Every tested row passes" is a statement about this file's rule. The five reduced-power rows have 1–12% power against 3% on their conditional rates. The five selective-attribution rows are reported, not tested, and three of them are above the limit.

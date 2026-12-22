@@ -1,6 +1,6 @@
 # Mathematical model
 
-**Status:** 🟡 Draft v0.8. The v0.8 lock condition is met: all 73 tested rows pass (section 5). v0.8 has not yet been reviewed by the critic.
+**Status:** 🟡 Draft v0.8. The v0.8 lock condition is met: all 73 tested rows pass (section 5), with 9 of 220 rates at reduced power and selective attribution reported, not tested. The critic's review of v0.8 requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-response.md)); the observer's decisions are open.
 **Critic reviews:**
 - v0.3: [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md).
 - v0.4: [GPT-6.2 re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md) ("request major changes"); [Claude Fable 5.2 internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md) (same vendor, supplementary); [response to both](../05-critique/methodology-v0.4-2026-12-20-response.md).
@@ -342,8 +342,9 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] Critic review of v0.7 against a pinned commit: request major changes (run by the author at the observer's request)
 - [x] Response to the v0.7 re-review; errata made
 - [x] Observer decisions on v0.8 (listed in the response)
-- [x] v0.8: attribution rule, Q1 version rule, designation dates, reduced-power rule, new simulator options, 78-row grid with six held-out rows by the critic, one run (section 5): met, 73 of 73 tested rows
-- [ ] Critic review of v0.8 against a pinned commit
+- [x] v0.8: attribution rule, Q1 version rule, designation dates, reduced-power rule, new simulator options, 78-row grid with six held-out rows by the critic, one run (section 5): met, 73 of 73 tested rows (211 of 220 rates at full size, 9 at reduced power; selective-attribution rows reported, not tested)
+- [x] Critic review of v0.8 against a pinned commit: GPT-6.2, "request major changes"; response written (text corrections only)
+- [ ] Observer decisions from that response
 - [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 
