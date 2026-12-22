@@ -493,9 +493,14 @@ def test_per_developer_table_by_hand():
     recs, qual = conf.gate(all_recs)
     tab = conf.per_developer_table(cap, bnd, recs, qual)
     a, b, e = tab["A"], tab["B"], tab["E"]
-    assert (a["windows_with_slope"], a["missing_s_or_k"], a["s_cap"], a["windows_used"]) == (4, 0, 1, 3)
-    assert (b["windows_with_slope"], b["missing_s_or_k"], b["s_cap"], b["windows_used"]) == (4, 2, 0, 2)
-    assert (e["windows_with_slope"], e["windows_used"]) == (2, 2)
+    assert (a["windows_with_slope"], a["missing_s_or_k"], a["s_cap"], a["windows_eligible"]) == (4, 0, 1, 3)
+    assert (b["windows_with_slope"], b["missing_s_or_k"], b["s_cap"], b["windows_eligible"]) == (4, 2, 0, 2)
+    assert (e["windows_with_slope"], e["windows_eligible"]) == (2, 2)
+    # B and E have eligible windows, but none enters the H1 regression
+    assert [tab[d]["windows_in_regression"] for d in "ABE"] == [3, 0, 0]
+    assert sum(x["windows_in_regression"] for x in tab.values()) == len(recs) == 19
+    unfitted = conf.per_developer_table(cap, bnd, recs, qual, fitted=False)
+    assert all(x["windows_in_regression"] == 0 for x in unfitted.values())
     assert qual == ["A", "C", "D", "F", "G"] and a["in_gate"] and not b["in_gate"] and not e["in_gate"]
     assert a["s_tags"] == {"I": 2, "D-A": 2}            # boundaries 1-4 used by windows 1-3
     assert b["estimate"] is None and "not in the H1 gate" in b["reason"]
@@ -516,7 +521,35 @@ def test_per_developer_table_by_hand():
     res = conf.analyse(cap, bnd, sensitivity=False)
     assert res["h1_per_developer"] == tab
     txt = conf.report(res, "")
-    assert "## H1 by developer" in txt and "| A | 4 | 0 | 1 | 3 | yes | D-A × 2, I × 2 |" in txt
+    assert "## H1 by developer" in txt and "| A | 4 | 0 | 1 | 3 | yes | 3 | D-A × 2, I × 2 |" in txt
+    assert "| B | 4 | 2 | 0 | 2 | no | 0 |" in txt and "must not be used to rank developers" in txt
+
+
+def test_tipping_point_is_reported_with_its_limits():
+    """Every report of a tipping point says that it does not detect selective
+    attribution (third GPT-6.2 re-review of v0.8, finding 1); none without one."""
+    cap, bnd = [], []
+    rng = np.random.default_rng(5)
+    for d in "ABCDEFGH":
+        z = 0.1
+        lc = 0.0
+        for b in range(1, 6):
+            bnd.append(dict(developer_id=d, boundary=b, s=1 - math.exp(-z), se_s=0.01, ln_k=0.8 * b
+                            + rng.normal(0, 0.1), ln_h="", s_tag="I"))
+            dz = rng.uniform(0.1, 0.5)
+            g = 2.0 * dz + rng.normal(0, 0.01)
+            if b < 5:
+                for j in range(3):
+                    tt = b + 0.1 + 0.3 * j
+                    cap.append(dict(developer_id=d, unit_id=d, model_id="%s%d%d" % (d, b, j), frontier=True,
+                                    eligible=True, t=tt, ln_c=lc + g * tt, ln_c_chain=lc + g * tt, suite_version="v1",
+                                    release_date=(LOCK + timedelta(days=int(365 * tt))).isoformat()))
+            z += dz
+    res = conf.analyse(cap, bnd, sensitivity=False)
+    assert res["h1"]["outcome"] == "supported" and res["h1"]["bias_analysis"]["applies"]
+    assert conf.report(res, "").count(conf.BIAS_NO_DISCRIMINATION) == 1
+    res["h1"]["bias_analysis"] = dict(applies=False)
+    assert conf.BIAS_NO_DISCRIMINATION not in conf.report(res, "")
 
 
 def test_q1_exclusion_report_by_hand():

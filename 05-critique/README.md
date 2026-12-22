@@ -13,7 +13,7 @@
 | Methodology v0.7 (PR #2, re-review) | GPT-6.2 (OpenAI) | Request major changes | [re-review](methodology-v0.7-gpt-6.2-2026-12-21-rereview.md) | [response](methodology-v0.7-gpt-6.2-2026-12-21-rereview-response.md) |
 | Methodology v0.8 (PR #2, re-review) | GPT-6.2 (OpenAI) | Request major changes | [re-review](methodology-v0.8-gpt-6.2-2026-12-22-rereview.md) | [response](methodology-v0.8-gpt-6.2-2026-12-22-rereview-response.md) |
 | Methodology v0.8 (PR #2, second re-review, with repository archive) | GPT-6.2 (OpenAI) | Request major changes | [re-review](methodology-v0.8-gpt-6.2-2026-12-22-rereview-2.md) | [response](methodology-v0.8-gpt-6.2-2026-12-22-rereview-2-response.md) |
-| Methodology v0.8 (PR #2, third re-review, with repository archive) | GPT-6.2 (OpenAI) | Request major changes | [re-review](methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md) | response pending |
+| Methodology v0.8 (PR #2, third re-review, with repository archive) | GPT-6.2 (OpenAI) | Request major changes | [re-review](methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md) | [response](methodology-v0.8-gpt-6.2-2026-12-22-rereview-3-response.md) |
 
 In this folder, critic models from a vendor other than the author's review the author's work. Exception: a review by a model from the author's own vendor, requested by the observer, is kept here as a supplementary "internal review". It does not replace or count as the cross-vendor critique.
 

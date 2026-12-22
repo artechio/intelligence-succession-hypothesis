@@ -211,7 +211,8 @@ def fe_design(recs, qual, window_fe, extra=()):
 def reliability(recs, Mz):
     """Descriptive reliability of dZ (section 6.1): 1 - expected noise variance
     from the reported standard errors / residual variance, net of the other
-    regressors. Not used in any decision (since v0.5)."""
+    regressors. The covariance (noise_cov: independent errors between boundaries)
+    is assumed, not estimated. Not used in any decision (since v0.5)."""
     n, pz = Mz.shape
     if n - pz < 1 or np.linalg.matrix_rank(Mz) < pz:
         return None
@@ -276,6 +277,17 @@ def h1_reading(hi):
                 "registered association is not found at the size H1 tests (a reading, not a decision: "
                 "error in S pulls the estimate towards 0)" % SESOI_BETA)
     return ""
+
+
+# printed next to every tipping-point result (third GPT-6.2 re-review of v0.8,
+# finding 1); figures from 02-model/dev_v08/diag_v08_bias_analysis.log
+BIAS_NO_DISCRIMINATION = (
+    "**This figure does not tell a true \"supported\" from one produced by selective attribution, and a larger one is "
+    "not evidence of sounder attribution.** In simulation (post hoc; very precise data, 20 developers; screened runs "
+    "that gave \"supported\"), the median ratio of the tipping error to the reported standard error was 0.39–0.44 at "
+    "the threshold without selective attribution, 0.39–0.46 with weak and 0.74–1.04 with strong selective attribution, "
+    "and 0.35 for a true effect of 0.7. It is not a validity threshold "
+    "(`02-model/dev_v08/diag_v08_bias_analysis.log`).")
 
 
 def h1_bias_analysis(M, y, units, recs, sesoi=SESOI_BETA):
@@ -635,7 +647,9 @@ def per_developer_slopes(recs, qual):
     with a dZ column per developer and the H1 model's other terms (dlnK, a
     fixed effect per developer and per window), so shocks common to all
     developers are removed. Classical 95% interval from the pooled residual
-    variance (a cluster-robust one is not possible for one developer). Returns
+    variance (a cluster-robust one is not possible for one developer). It assumes
+    independent errors with one variance for all developers; its coverage has not
+    been validated (third GPT-6.2 re-review of v0.8, finding 7). Returns
     {developer: (estimate, lo, hi)}, or {} if the design is not estimable."""
     if not recs or not qual:
         return {}
@@ -654,15 +668,17 @@ def per_developer_slopes(recs, qual):
                 float(coef[i] + tq * math.sqrt(cov[i, i]))) for i, u in enumerate(qual)}
 
 
-def per_developer_table(cap, bnd, recs, qual):
+def per_developer_table(cap, bnd, recs, qual, fitted=True):
     """Per-developer table (section 6.1; promised in the response to the GPT-6.2
     re-review of v0.7, finding 9; built after the second re-review of v0.8). For
     each developer with frontier models: windows with a slope, windows dropped
-    for missing S or K and for the S cap, windows used, whether it is in the H1
-    gate, the source tags of the S figures at the boundaries its used windows
-    span, and its own signed slope with its 95% interval (per_developer_slopes;
-    recs and qual are the gated windows and developers). Descriptive only; no
-    decision uses it."""
+    for missing S or K and for the S cap, eligible windows (left before the
+    developer gate), windows in the H1 regression (0 for a developer outside the
+    gate, or if H1 was not fitted: fitted=False; third re-review, finding 8),
+    whether it is in the H1 gate, the source tags of the S figures at the
+    boundaries its eligible windows span, and its own signed slope with its 95%
+    interval (per_developer_slopes; recs and qual are the gated windows and
+    developers). Descriptive only; no decision uses it."""
     slopes = per_developer_slopes(recs, qual)
     tags = {}
     for r in bnd:
@@ -676,7 +692,8 @@ def per_developer_table(cap, bnd, recs, qual):
             tg = tags.get(dev, {}).get(b) or "—"
             tag_count[tg] = tag_count.get(tg, 0) + 1
         row = dict(windows_with_slope=with_slope, missing_s_or_k=dropped["missing_s_or_k"],
-                   s_cap=dropped["s_cap"], windows_used=len(own_recs), in_gate=dev in qual,
+                   s_cap=dropped["s_cap"], windows_eligible=len(own_recs),
+                   windows_in_regression=len(own_recs) if fitted and dev in qual else 0, in_gate=dev in qual,
                    s_tags=tag_count, estimate=None, lo=None, hi=None)
         if dev in slopes:
             row["estimate"], row["lo"], row["hi"] = slopes[dev]
@@ -694,7 +711,8 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
     h1, recs = run_h1(cap, bnd, bias=True)
     res = dict(h1=h1, h1_windows=[{k: v for k, v in r.items()} for r in recs], q1=run_q1(cap),
                generations=generations(cap))
-    res["h1_per_developer"] = per_developer_table(cap, bnd, recs, sorted({r["unit"] for r in recs}))
+    res["h1_per_developer"] = per_developer_table(cap, bnd, recs, sorted({r["unit"] for r in recs}),
+                                                  fitted=h1["estimate"] is not None)
     if not sensitivity:
         return res
     sens = {}
@@ -744,7 +762,7 @@ def report(res, manifest_note):
          "## Primary results", "",
          "| Question | Outcome | Estimate [95% interval] | Developers | Notes |",
          "|---|---|---|---|---|",
-         "| H1 (β ≥ 0.5; positive-evidence test, cannot be contradicted) | **%s** | %s | %s | reliability of ΔZ (descriptive, precision under the random-error model, not validity) %s; %s |" % (
+         "| H1 (β ≥ 0.5; positive-evidence test, cannot be contradicted) | **%s** | %s | %s | reliability of ΔZ (descriptive; precision under an assumed error covariance, independent between boundaries, not validity) %s; %s |" % (
              h1_label(h1["outcome"]), fmt_interval(h1), h1.get("n_units"),
              "%.3f" % h1["reliability"] if h1.get("reliability") is not None else "—",
              "; ".join(x for x in (h1.get("reason"), ("**reading: %s**" % h1["reading"]) if h1.get("reading") else None) if x) or "—"),
@@ -773,6 +791,7 @@ def report(res, manifest_note):
                       ba["k"], ba["sd_error_z"],
                       "%.2f" % ba["ratio_to_reported_se"] if ba["ratio_to_reported_se"] is not None else "—",
                       ba["median_reported_se_dz"], ba["sd_error_s_points"]), ""]
+        L += [BIAS_NO_DISCRIMINATION, ""]
     d = h1["dropped"]
     L += ["Windows with a computable slope: %d. Dropped: S above 0.95 at a boundary %d (share %s); "
           "S or K missing %d." % (h1["windows_with_slope"], d["s_cap"],
@@ -827,17 +846,21 @@ def report(res, manifest_note):
     if pd_:
         L += ["## H1 by developer (section 6.1; descriptive only)", "",
               "Each developer's own slope of r on ΔZ, signed, from one pooled regression with a ΔZ column per "
-              "developer and the H1 model's other terms (Δln K, developer and window fixed effects), with a classical "
-              "95% interval from the pooled residual variance; and where its data come from and what is missing. "
-              "No decision uses this table.", "",
-              "| Developer | Windows with a slope | Dropped: S or K missing | Dropped: S cap | Windows used | "
-              "In the H1 gate (≥ 3 windows) | Source tags of S at the boundaries used | Own slope [95% interval] |",
-              "|---|---|---|---|---|---|---|---|"]
+              "developer and the H1 model's other terms (Δln K, developer and window fixed effects); and where its data "
+              "come from and what is missing. **The intervals are model-based classical ones, conditional on independent "
+              "errors with one variance for all developers; their coverage has not been validated, and it may be below "
+              "95%. They must not be used to rank developers or to call one more supportive of ISH than another.** "
+              "*Eligible* windows are those left before the developer gate; only developers in the gate enter the H1 "
+              "regression. No decision uses this table.", "",
+              "| Developer | Windows with a slope | Dropped: S or K missing | Dropped: S cap | Eligible windows | "
+              "In the H1 gate (≥ 3 windows) | Windows in the H1 regression | Source tags of S at the boundaries of the "
+              "eligible windows | Own slope [model-based interval, coverage unvalidated] |",
+              "|---|---|---|---|---|---|---|---|---|"]
         for dev, x in pd_.items():
             tags = ", ".join("%s × %d" % (k, v) for k, v in sorted(x["s_tags"].items())) or "—"
-            L.append("| %s | %d | %d | %d | %d | %s | %s | %s |" % (
-                dev, x["windows_with_slope"], x["missing_s_or_k"], x["s_cap"], x["windows_used"],
-                "yes" if x["in_gate"] else "no", tags,
+            L.append("| %s | %d | %d | %d | %d | %s | %d | %s | %s |" % (
+                dev, x["windows_with_slope"], x["missing_s_or_k"], x["s_cap"], x["windows_eligible"],
+                "yes" if x["in_gate"] else "no", x["windows_in_regression"], tags,
                 fmt_interval(x) if x["estimate"] is not None else (x["reason"] or "—")))
         L.append("")
     L += ["## Generations and intervals (section 4; descriptive only)", ""]
