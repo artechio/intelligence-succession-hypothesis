@@ -348,7 +348,7 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] Critic review of those changes, with a repository archive: "request major changes"; response written
 - [x] Observer decisions from the second review's response (n = 0 "not assessable", blocks the lock; reading for intervals below 0.5)
 - [x] Follow-up (post hoc diagnostics in [`dev_v08/`](dev_v08/)): the bias analysis does not detect selective attribution; threshold rows' true β 0.504–0.512, verdicts unaffected; the simulator lacks validity check 5, with no effect on any decision (three lock rows re-run with lock seeds); per-developer table added to the report
-- [ ] Critic review of these changes
+- [x] Critic review of these changes ([third re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md)): "request major changes"; response pending
 - [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 

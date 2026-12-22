@@ -821,7 +821,7 @@ The two results are reported side by side. Neither is used to explain the other.
 - [x] Observer decision on next steps (2026-12-22, "Go ahead"): the per-developer table, the diagnostics, the parity extension, then a further review
 - [x] Development diagnostics promised in that response (post hoc; section 6.1 and 6.6): the bias analysis does not detect selective attribution ([log](../02-model/dev_v08/diag_v08_bias_analysis.log)); the threshold rows' true β is 0.504–0.512 and a 0.005 shift moves the false rate by about 0.03–0.06 points ([log](../02-model/dev_v08/diag_v08_calibration.log)); exclusion counts are in the parity test, which found that the simulator lacks validity check 5, with no effect on any decision ([log](../02-model/dev_v08/diag_v08_consecutive.log))
 - [x] Per-developer table of the signed β̂ with its interval, source quality and missing data (promised in the response to the v0.7 re-review, finding 9): "H1 by developer" in the report (section 6.1, sensitivity 5)
-- [ ] Critic review of these changes
+- [x] Critic review of these changes: GPT-6.2, "request major changes" ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md)); response pending. *Not as planned:* the author ran it, at the observer's direction.
 - [ ] Critic review of these changes, with the repository archive (`git bundle` of the reviewed commit and its SHA-256), so the critic can run the tests and grid rows
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
