@@ -630,12 +630,71 @@ def per_unit(recs):
     return out
 
 
+def per_developer_slopes(recs, qual):
+    """Each gated developer's own slope of r on dZ, from one pooled regression
+    with a dZ column per developer and the H1 model's other terms (dlnK, a
+    fixed effect per developer and per window), so shocks common to all
+    developers are removed. Classical 95% interval from the pooled residual
+    variance (a cluster-robust one is not possible for one developer). Returns
+    {developer: (estimate, lo, hi)}, or {} if the design is not estimable."""
+    if not recs or not qual:
+        return {}
+    dz = np.array([r["dz"] for r in recs])
+    inter = np.column_stack([dz * np.array([r["unit"] == u for r in recs], float) for u in qual])
+    X = np.column_stack([inter, fe_design(recs, qual, True, ("dk",))])
+    n, p = X.shape
+    if n - p < 1 or np.linalg.matrix_rank(X) < p:
+        return {}
+    y = np.array([r["r"] for r in recs])
+    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    resid = y - X @ coef
+    cov = (resid @ resid / (n - p)) * np.linalg.inv(X.T @ X)
+    tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
+    return {u: (float(coef[i]), float(coef[i] - tq * math.sqrt(cov[i, i])),
+                float(coef[i] + tq * math.sqrt(cov[i, i]))) for i, u in enumerate(qual)}
+
+
+def per_developer_table(cap, bnd, recs, qual):
+    """Per-developer table (section 6.1; promised in the response to the GPT-6.2
+    re-review of v0.7, finding 9; built after the second re-review of v0.8). For
+    each developer with frontier models: windows with a slope, windows dropped
+    for missing S or K and for the S cap, windows used, whether it is in the H1
+    gate, the source tags of the S figures at the boundaries its used windows
+    span, and its own signed slope with its 95% interval (per_developer_slopes;
+    recs and qual are the gated windows and developers). Descriptive only; no
+    decision uses it."""
+    slopes = per_developer_slopes(recs, qual)
+    tags = {}
+    for r in bnd:
+        tags.setdefault(r["developer_id"], {})[int(r["boundary"])] = r.get("s_tag") or ""
+    rows = {}
+    for dev in sorted({o["developer_id"] for o in cap if o["frontier"] and o["eligible"]}):
+        own_recs, dropped, with_slope = h1_windows([o for o in cap if o["developer_id"] == dev], bnd)
+        used = sorted({b for r in own_recs for b in (r["b0"], r["b1"])})
+        tag_count = {}
+        for b in used:
+            tg = tags.get(dev, {}).get(b) or "—"
+            tag_count[tg] = tag_count.get(tg, 0) + 1
+        row = dict(windows_with_slope=with_slope, missing_s_or_k=dropped["missing_s_or_k"],
+                   s_cap=dropped["s_cap"], windows_used=len(own_recs), in_gate=dev in qual,
+                   s_tags=tag_count, estimate=None, lo=None, hi=None)
+        if dev in slopes:
+            row["estimate"], row["lo"], row["hi"] = slopes[dev]
+            row["reason"] = None
+        else:
+            row["reason"] = ("not in the H1 gate (fewer than %d windows)" % MIN_WINDOWS if dev not in qual
+                             else "not estimable (too few windows for the pooled design)")
+        rows[dev] = row
+    return rows
+
+
 # ---------------------------------------------------------------- driver
 
 def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
     h1, recs = run_h1(cap, bnd, bias=True)
     res = dict(h1=h1, h1_windows=[{k: v for k, v in r.items()} for r in recs], q1=run_q1(cap),
                generations=generations(cap))
+    res["h1_per_developer"] = per_developer_table(cap, bnd, recs, sorted({r["unit"] for r in recs}))
     if not sensitivity:
         return res
     sens = {}
@@ -763,6 +822,23 @@ def report(res, manifest_note):
         for u, x in s["5_per_developer"].items():
             L.append("- %s: %d windows; %s" % (u, x["n_windows"],
                                                 fmt_interval(x) if x["estimate"] is not None else x["reason"]))
+        L.append("")
+    pd_ = res.get("h1_per_developer")
+    if pd_:
+        L += ["## H1 by developer (section 6.1; descriptive only)", "",
+              "Each developer's own slope of r on ΔZ, signed, from one pooled regression with a ΔZ column per "
+              "developer and the H1 model's other terms (Δln K, developer and window fixed effects), with a classical "
+              "95% interval from the pooled residual variance; and where its data come from and what is missing. "
+              "No decision uses this table.", "",
+              "| Developer | Windows with a slope | Dropped: S or K missing | Dropped: S cap | Windows used | "
+              "In the H1 gate (≥ 3 windows) | Source tags of S at the boundaries used | Own slope [95% interval] |",
+              "|---|---|---|---|---|---|---|---|"]
+        for dev, x in pd_.items():
+            tags = ", ".join("%s × %d" % (k, v) for k, v in sorted(x["s_tags"].items())) or "—"
+            L.append("| %s | %d | %d | %d | %d | %s | %s | %s |" % (
+                dev, x["windows_with_slope"], x["missing_s_or_k"], x["s_cap"], x["windows_used"],
+                "yes" if x["in_gate"] else "no", tags,
+                fmt_interval(x) if x["estimate"] is not None else (x["reason"] or "—")))
         L.append("")
     L += ["## Generations and intervals (section 4; descriptive only)", ""]
     for u, g in res["generations"].items():

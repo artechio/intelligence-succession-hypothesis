@@ -131,7 +131,8 @@ def same(a, b):
 
 def main():
     B = prep.boundary_dates(LOCK)
-    totals = dict(reps=0, skipped=0, h1_mismatch=0, q1_mismatch=0)
+    totals = dict(reps=0, skipped=0, h1_mismatch=0, q1_mismatch=0, excl_mismatch=0, missing_s=0, s_cap=0,
+                  sim_only=0)
     outcomes = {}
     first_raw = None
     causes = {}
@@ -163,6 +164,43 @@ def main():
                     totals["h1_mismatch"] += 1
                     print("H1 cause mismatch", h["cause"], res["h1"].get("reason"))
             totals["reps"] += 1
+            # exclusion counts (second GPT-6.2 re-review of v0.8, simulation section 5),
+            # computed here from the simulated figures. The analysis script drops a window
+            # as "S or K missing" if an S figure at either end is unpublished or the
+            # developer's S series fails validity check 5 (fewer than 4 consecutive
+            # yearly figures, section 3.4), and as "S cap" otherwise if a figure is above
+            # 0.95. The frozen simulator counts an unpublished figure as "capped" and does
+            # not apply check 5: windows of a series that fails it stay in its sample
+            # (counted as "kept by the simulator only"; a known discrepancy, section 6.1).
+            relr, s_ = sim2["rel"][rows], obs["s_obs"][rows]
+            ok_s = np.isfinite(s_[:, 1:ps.YEARS + 1])
+            best = run_ = np.zeros(len(rows), int)
+            for b in range(ok_s.shape[1]):
+                run_ = np.where(ok_s[:, b], run_ + 1, 0)
+                best = np.maximum(best, run_)
+            fails5 = best < prep.CONSECUTIVE_MIN
+            want = dict(slope=0, missing=0, cap=0, sim_capped=0, sim_only=0)
+            for w in range(1, ps.YEARS):
+                m = obs["frontier"][rows] & (relr >= w) & (relr < w + 1)
+                has = ~np.isnan(ps.seg_slopes(relr, obs["measured"][rows], m, sim["seg"][rows]))
+                nan_ = np.isnan(s_[:, w]) | np.isnan(s_[:, w + 1])
+                with np.errstate(invalid="ignore"):
+                    over = (s_[:, w] > ps.S_CAP) | (s_[:, w + 1] > ps.S_CAP)
+                miss = nan_ | fails5
+                want["slope"] += int(has.sum())
+                want["missing"] += int((has & miss).sum())
+                want["cap"] += int((has & ~miss & over).sum())
+                want["sim_capped"] += int((has & (nan_ | over)).sum())
+                want["sim_only"] += int((has & fails5 & ~nan_ & ~over).sum())
+            d = res["h1"]["dropped"]
+            totals["missing_s"] += d["missing_s_or_k"]
+            totals["s_cap"] += d["s_cap"]
+            totals["sim_only"] += want["sim_only"]
+            if (res["h1"]["windows_with_slope"] != want["slope"] or h["with_models"] != want["slope"]
+                    or d["missing_s_or_k"] != want["missing"] or d["s_cap"] != want["cap"]
+                    or h["capped"] != want["sim_capped"] or d["no_lag"] or d["missing_h"]):
+                totals["excl_mismatch"] += 1
+                print("exclusion-count mismatch", noise, devs, lam, sc, k, d, want, h["capped"], h["with_models"])
             if got_h1 != ref_h1 or not same(res["h1"]["estimate"], ref_b):
                 totals["h1_mismatch"] += 1
                 print("H1 mismatch", noise, devs, lam, sc, k, got_h1, ref_h1,
@@ -177,10 +215,14 @@ def main():
           totals["skipped"], "| H1 mismatches:", totals["h1_mismatch"],
           "| Q1 mismatches:", totals["q1_mismatch"])
     print("outcomes covered:", dict(sorted(outcomes.items())), "| H1 not-identifiable causes:", causes)
+    print("H1 exclusion counts: mismatches:", totals["excl_mismatch"], "| windows dropped for missing S or K:",
+          totals["missing_s"], "| for the S cap:", totals["s_cap"],
+          "| windows kept by the simulator only (validity check 5 not simulated):", totals["sim_only"])
     for need in (("H1", "supported"), ("H1", "inconclusive"), ("H1", conf.NOT_ID), ("Q1", "supported"),
                  ("Q1", "contradicted"), ("Q1", "inconclusive")):   # Q1 gate failure: test_rules.py
         assert outcomes.get(need), "outcome not covered: %s" % (need,)
     assert totals["h1_mismatch"] == 0 and totals["q1_mismatch"] == 0 and totals["skipped"] == 0
+    assert totals["excl_mismatch"] == 0 and totals["missing_s"] > 0 and totals["s_cap"] > 0
 
     # file-based route: CSV files, freeze, manifest check, command line
     tmp = Path(tempfile.mkdtemp(prefix="ish-test-"))

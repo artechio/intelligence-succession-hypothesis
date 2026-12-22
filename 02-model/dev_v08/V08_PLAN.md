@@ -22,7 +22,7 @@ Status: **working draft, not part of the pre-registration.** It lists every comm
 | 6 | Operating characteristics of the stopping rule, 1 %–100 % identification | done: `diag_v08_stop` |
 | 7 | Simulated records with missing periods, persistent S errors, results-dependent disclosure, irregular release dates, inconsistent designations, run end to end through both scripts; grid rows where they change the model or measurement, parity tests where they change only files | done: options in `simulate`/`measure`; rows H1-25 to H1-32, Q1-27 to Q1-31; parity 1,800 of 1,800 |
 | 8 | Every failed row of v0.5–v0.7 kept as a regression row; held-out set from the critic | all v0.7 rows kept (they include the failed v0.5/v0.6 rows); brief written; critic's rows pending |
-| 9 | Reports attach "supported" to "the registered positive association"; signed β̂ with interval, source quality and missing data per developer, in one table | label: done after the v0.8 re-review ("supported under H1's attribution assumption"); per-developer table still pending (§10) |
+| 9 | Reports attach "supported" to "the registered positive association"; signed β̂ with interval, source quality and missing data per developer, in one table | label: done after the v0.8 re-review ("supported under H1's attribution assumption"); per-developer table done after the second v0.8 re-review ("H1 by developer", §6.1) |
 | 13 | Designation's source and date must predate the model's first published figure; logged | done: `prepare.py`, test, §3.1, SCHEMA |
 | 14 | Results file states the full pass rule | done in `main()` |
 | 26 (v0.4) | Grid states the Q1 threshold case explicitly and symmetrically | done in code and results text (≤ 0.105 / ≥ 0.105); grid file pending |

@@ -467,6 +467,58 @@ def test_h1_bias_analysis_by_hand():
     assert conf.h1_reading(None) == "" and conf.decide_h1(-0.9) == "inconclusive"
 
 
+def test_per_developer_table_by_hand():
+    """Per-developer table (section 6.1; v0.7 re-review response, finding 9):
+    counts of windows and drops per developer, source tags at the boundaries
+    used, and each slope equal to a pooled interaction fit computed by hand."""
+    cap, bnd = [], []
+    rng = np.random.default_rng(3)
+    devs = {"A": 5, "B": 5, "C": 5, "D": 5, "E": 3, "F": 5, "G": 5}
+    for d, last in devs.items():
+        for w in range(1, 5):
+            if d == "E" and w > 2:
+                continue
+            g = rng.normal(0.6, 0.15)
+            for j in range(3):
+                tt = w + 0.1 + 0.3 * j
+                lc = g * tt + rng.normal(0, 0.02)
+                cap.append(dict(developer_id=d, unit_id=d, model_id="%s%d%d" % (d, w, j), frontier=True,
+                                eligible=True, t=tt, ln_c=lc, ln_c_chain=lc, suite_version="v1",
+                                release_date=(LOCK + timedelta(days=int(365 * tt))).isoformat()))
+        for b in range(1, last + 1):
+            s = 0.97 if (d == "A" and b == 5) else min(0.9, 0.1 + 0.12 * b * rng.random() + 0.05 * b)
+            bnd.append(dict(developer_id=d, boundary=b, s="" if (d == "B" and b == 4) else s, se_s=0.01,
+                            ln_k=0.8 * b + rng.normal(0, 0.1), ln_h="", s_tag="I" if b % 2 else "D-A"))
+    all_recs = conf.h1_windows(cap, bnd)[0]
+    recs, qual = conf.gate(all_recs)
+    tab = conf.per_developer_table(cap, bnd, recs, qual)
+    a, b, e = tab["A"], tab["B"], tab["E"]
+    assert (a["windows_with_slope"], a["missing_s_or_k"], a["s_cap"], a["windows_used"]) == (4, 0, 1, 3)
+    assert (b["windows_with_slope"], b["missing_s_or_k"], b["s_cap"], b["windows_used"]) == (4, 2, 0, 2)
+    assert (e["windows_with_slope"], e["windows_used"]) == (2, 2)
+    assert qual == ["A", "C", "D", "F", "G"] and a["in_gate"] and not b["in_gate"] and not e["in_gate"]
+    assert a["s_tags"] == {"I": 2, "D-A": 2}            # boundaries 1-4 used by windows 1-3
+    assert b["estimate"] is None and "not in the H1 gate" in b["reason"]
+    # by hand: one dZ column per gated developer, dlnK, developer and window dummies
+    dz = np.array([r["dz"] for r in recs]); y = np.array([r["r"] for r in recs])
+    cols = [dz * np.array([r["unit"] == u for r in recs], float) for u in qual]
+    cols.append(np.array([r["dk"] for r in recs]))
+    cols += [np.array([r["unit"] == u for r in recs], float) for u in qual]
+    cols += [np.array([r["w"] == w for r in recs], float) for w in sorted({r["w"] for r in recs})[1:]]
+    X = np.column_stack(cols)
+    assert X.shape == (19, 14) and np.linalg.matrix_rank(X) == 14
+    coef = np.linalg.lstsq(X, y, rcond=None)[0]
+    rs = y - X @ coef
+    se0 = math.sqrt(rs @ rs / 5 * np.linalg.inv(X.T @ X)[0, 0])
+    assert abs(tab["A"]["hi"] - tab["A"]["estimate"] - stats.t.ppf(0.975, 5) * se0) < 1e-9
+    for i, u in enumerate(qual):
+        assert abs(tab[u]["estimate"] - coef[i]) < 1e-9 and tab[u]["lo"] < tab[u]["estimate"] < tab[u]["hi"]
+    res = conf.analyse(cap, bnd, sensitivity=False)
+    assert res["h1_per_developer"] == tab
+    txt = conf.report(res, "")
+    assert "## H1 by developer" in txt and "| A | 4 | 0 | 1 | 3 | yes | D-A × 2, I × 2 |" in txt
+
+
 def test_q1_exclusion_report_by_hand():
     """v0.8 (section 6.2; GPT-6.2 re-review of v0.8, finding 3): what the version
     rule drops, per developer and in total."""

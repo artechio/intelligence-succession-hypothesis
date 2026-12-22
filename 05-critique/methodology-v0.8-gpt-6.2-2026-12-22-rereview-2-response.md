@@ -93,6 +93,19 @@ The observer decided the two open points ("Decide them now"; `logs/human-interve
 
 Still open for the observer: next steps (the per-developer table, the diagnostics for findings 1 and 7, the parity extension, a further review).
 
+
+## Follow-up work (added 2026-12-22, after the observer's "Go ahead")
+
+The observer approved the next steps. Done, with no rule, row, seed, result or verdict changed and `power_simulation.py` untouched:
+
+- **Per-developer table (finding 10; the v0.7 response's finding 9).** The report now has "H1 by developer": windows with a slope, windows dropped for missing S or K and for the S cap, windows used, gate membership, source tags of S, and each developer's own signed slope with a 95% interval, from one pooled regression with a ΔZ column per gated developer and the H1 model's other terms (§6.1, sensitivity 5). New unit test against a hand-computed fit (22 rule tests pass).
+- **Bias analysis on selective-attribution rows (finding 1; post hoc, development seeds; [`diag_v08_bias_analysis`](../02-model/dev_v08/diag_v08_bias_analysis.log)).** It confirms GPT's point more strongly than the response assumed. In "supported" runs the tipping error is as small without selective attribution as with it (median ratio to the reported standard error 0.39–0.44 without, 0.39–0.46 with the weak forms, 0.35–0.47 with a true effect), and the strong forms give larger ratios (0.74, 1.04). So the figure does not detect selective attribution and does not separate a false "supported" from a true one. §6.1 says so. It stays registered, as the observer decided; whether to keep it is the observer's call.
+- **Boundary calibration (finding 7; post hoc; [`diag_v08_calibration`](../02-model/dev_v08/diag_v08_calibration.log)).** Over 20 populations the true β at the grid's λ is 0.504 (main model) and 0.512 (row H1-13's model). A 0.005 shift in true β moves the false-"supported" rate by about 0.03–0.06 percentage points (1.04–1.17% and 1.51–1.69% between β = 0.49 and 0.51; limit 2.78%). The published rates slightly overstate the error at exactly 0.5; no verdict depends on the calibration (§6.6).
+- **Exclusion counts in the parity test (simulation section 5).** The test now computes the expected counts of both scripts from the simulated figures and checks them in every replication: 0 mismatches over 1,800, outcomes unchanged. Doing so exposed **a second simulator discrepancy**: the simulator does not apply validity check 5 of §3.4 (at least four consecutive yearly S figures). A series that fails it leaves at most two windows, below the gate of three, so no decision can differ. Re-running the three lock rows with unpublished S figures (H1-25, H1-26, HO-3) with the lock seeds and the check applied reproduces the published counts exactly ([`diag_v08_consecutive`](../02-model/dev_v08/diag_v08_consecutive.log)). Recorded in §6.1.
+- **Release-date rounding (recorded in §6.1).** The simulator uses continuous release times; the files use whole days. In a development check 8 of 198 simulated "supported" runs became "inconclusive" once dates were rounded, because a release moved across a window boundary. The grid's rates are for continuous times; parity holds given the same rounded dates.
+
+Still open: the observer's view on keeping the bias analysis; the secondary-series calibration and other lock-date items (§10); a critic review of these changes.
+
 ---
 
 ```

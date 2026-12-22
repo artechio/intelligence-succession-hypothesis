@@ -1,0 +1,8 @@
+Lock rows with unpublished S figures, lock seeds, as frozen and with validity check 5 applied
+row | procedure | replications | not identifiable | tested rates | verdict
+H1-25 | as frozen | 30000 | 2193 | false supported, all runs 387 / 30000 = 1.290% (pass if ≤ 835) pass; false supported, identifiable runs 387 / 27807 = 1.392% (pass if ≤ 777) pass | pass
+H1-25 | check 5 applied | 30000 | 2193 | false supported, all runs 387 / 30000 = 1.290% (pass if ≤ 835) pass; false supported, identifiable runs 387 / 27807 = 1.392% (pass if ≤ 777) pass | pass
+H1-26 | as frozen | 25000 | 0 | false supported, all runs 297 / 25000 = 1.188% (pass if ≤ 703) pass; false supported, identifiable runs 297 / 25000 = 1.188% (pass if ≤ 703) pass | pass
+H1-26 | check 5 applied | 25000 | 0 | false supported, all runs 297 / 25000 = 1.188% (pass if ≤ 703) pass; false supported, identifiable runs 297 / 25000 = 1.188% (pass if ≤ 703) pass | pass
+HO-3 | as frozen | 25000 | 0 | false supported, all runs 266 / 25000 = 1.064% (pass if ≤ 703) pass; false supported, identifiable runs 266 / 25000 = 1.064% (pass if ≤ 703) pass | pass
+HO-3 | check 5 applied | 25000 | 0 | false supported, all runs 266 / 25000 = 1.064% (pass if ≤ 703) pass; false supported, identifiable runs 266 / 25000 = 1.064% (pass if ≤ 703) pass | pass
