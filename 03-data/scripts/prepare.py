@@ -612,7 +612,12 @@ def measurement_value(m, q):
     if m["rounding_step"]:
         var += uncertainty(m["rounding_step"], "rounding_step " + rid) ** 2 / 12
     if m["se_reported"]:
-        var += uncertainty(m["se_reported"], "se_reported " + rid) ** 2
+        se = uncertainty(m["se_reported"], "se_reported " + rid)
+        # observer's decision, 2026-12-23 (section 3.4, check 7): for S, 0 means that
+        # no uncertainty was reported, whatever a range or rounding step adds
+        if q == "S" and se == 0:
+            raise SchemaError("validity check 'uncertainty': a standard error of 0 counts as none reported")
+        var += se ** 2
     elif q == "S":
         raise SchemaError("validity check 'uncertainty': no standard error reported")
     if q == "S" and not 0 < v < 1:

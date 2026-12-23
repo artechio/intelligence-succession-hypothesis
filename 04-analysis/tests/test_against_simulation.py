@@ -245,6 +245,9 @@ def main():
         assert got["q1"]["outcome"] == want["q1"]["outcome"]
         assert same(got["h1"].get("estimate"), want["h1"]["estimate"])
         assert same(got["q1"].get("estimate"), want["q1"]["estimate"])
+        if "condition_number" in want["h1"]:
+            text = (tmp / "out" / "confirmatory_results.md").read_text(encoding="utf-8")
+            assert "scaled condition number %.3g; above 1e+08" % want["h1"]["condition_number"] in text
         assert "sensitivity" in got and "9_revised_figures" in got["sensitivity"]
         # the manifest must catch a changed data file
         original = (rawdir / "capability.csv").read_bytes()

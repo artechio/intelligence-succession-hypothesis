@@ -92,6 +92,21 @@ The scripts solve H1 with inv(X′X), which squares the condition number of the 
 2. **A reported standard error of 0 (finding 1):** accept it as reported, or treat it as "no uncertainty reported", which excludes the figure. The author recommends excluding it: a survey or usage estimate of S with no error at all is not credible, and check 7 exists to require an uncertainty.
 3. **The narrower objective (finding 13):** to be accepted explicitly at the lock, not now.
 
+## Observer decisions (added 2026-12-23)
+
+The observer approved the first two recommendations ("Approve both"; `logs/human-interventions.md`). The sections above describe the state before that.
+
+1. **H1 solver:** adopted. The regression is solved by a singular value decomposition with scaled columns, and H1 is "not identifiable" when the scaled condition number exceeds 10⁸ (§6.1).
+   - **This changes the registered H1 procedure after the lock grid, and the grid was not rerun.** The evidence that its results carry over is the development check below and the parity test.
+   - **No decision differs on simulated data.** In 14,789 new designs from the 41 H1 lock rows, no design reaches the limit and no decision differs ([`diag_v08_solver`](../02-model/dev_v08/diag_v08_solver.log)). The parity test still matches in all 1,800 replications.
+   - **On the almost collinear designs above:** those up to a scaled condition number of 9.5 × 10⁷ are within 1% of the exact bound, and all beyond 10⁸ are "not identifiable".
+   - The report gives the condition number and names the cause when H1 is not identifiable.
+   - The old rank check is no longer used for this, because it depends on the units of the columns. The new limit implies full rank in any units.
+   - The bias analysis, the per-developer slopes and sensitivity analyses 3 and 5 use the same solver and limit.
+2. **A standard error of 0 for S:** counts as none reported, and the figure is excluded and logged (§5.2). *Author's reading:* this also holds when the figure has a range or a rounding step.
+
+There are now 29 rule tests, one new for each decision. The frozen simulator, the lock grid and its verdict are unchanged. These changes have not been reviewed by the critic.
+
 ---
 
 ```

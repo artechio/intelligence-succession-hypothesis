@@ -56,6 +56,7 @@ NOT_ID = "not identifiable"
 # v0.8 (observer's decision, 2026-12-22; GPT-6.2 re-review of v0.8, finding 1):
 # the outcome coded "supported" is reported under this name (section 6.3).
 H1_SUPPORTED_LABEL = "supported under H1's attribution assumption"
+COND_MAX = 1e8                  # largest condition number of a design with scaled columns (section 6.1)
 BIAS_K_MAX = 100.0              # bias analysis: largest k searched (section 6.1)
 
 
@@ -234,8 +235,14 @@ def h1_estimate(recs, qual, window_fe=True, extra_h=False, sesoi=SESOI_BETA, bia
     dz = np.array([r["dz"] for r in recs])
     M = np.column_stack([dz, Mz])
     p = M.shape[1]
-    if n - p < 2 or np.linalg.matrix_rank(M) < p:
-        out["reason"] = "regression not estimable (rank or degrees of freedom)"
+    out["condition_number"] = condition(M)            # None: a zero column or a value not finite
+    if n - p < 2:
+        out["reason"] = "regression not estimable (degrees of freedom: %d windows, %d coefficients)" % (n, p)
+        return out
+    if not estimable(M):
+        c = out["condition_number"]
+        out["reason"] = ("regression not estimable (design rank-deficient or almost so: scaled condition number %s, "
+                         "limit %.0e)" % ("infinite" if c is None else "%.1e" % c, COND_MAX))
         return out
     y = np.array([r["r"] for r in recs])
     units = np.array([r["unit"] for r in recs])
@@ -308,12 +315,11 @@ def h1_bias_analysis(M, y, units, recs, sesoi=SESOI_BETA):
     if coef[0] - half[0] <= sesoi:
         return dict(applies=False, reason="lower bound not above 0.5")
     e = y - M @ coef
-    p = M.shape[1]
 
     def lower(k):
         M2 = M.copy()
         M2[:, 0] = M[:, 0] - k * e
-        if np.linalg.matrix_rank(M2) < p:
+        if not estimable(M2):
             return -np.inf
         c, h, _ = wider_interval(M2, y, units)
         return float(c[0] - h[0])
@@ -344,6 +350,40 @@ def h1_bias_analysis(M, y, units, recs, sesoi=SESOI_BETA):
                 reason="")
 
 
+def scaled(X):
+    """X with every column divided by its length, and the lengths."""
+    length = np.sqrt((X * X).sum(0))
+    return X / length, length
+
+
+def condition(X):
+    """Condition number of X with scaled columns; None if there is none (a zero
+    column, a value that is not finite) or it is infinite."""
+    if not np.all(np.isfinite(X)) or not np.all((X * X).sum(0) > 0):
+        return None
+    c = float(np.linalg.cond(scaled(X)[0]))
+    return c if math.isfinite(c) else None
+
+
+def estimable(X):
+    """Section 6.1: a condition number of at most COND_MAX after scaling the
+    columns, which implies full rank in any units (observer's decision,
+    2026-12-23; fourth GPT-6.2 re-review of v0.8, finding 4). Beyond that,
+    rounding error can make an interval wrong in either direction."""
+    c = condition(X) if X.shape[0] >= X.shape[1] else None
+    return c is not None and c <= COND_MAX
+
+
+def ols(X, y):
+    """Least-squares coefficients and (X'X)^-1, from a singular value decomposition
+    of X with scaled columns. It avoids forming X'X, which squares the condition
+    number. Call only if estimable(X)."""
+    Xs, length = scaled(X)
+    U, s, Vt = np.linalg.svd(Xs, full_matrices=False)
+    R = (Vt.T / s) / length[:, None]
+    return R @ (U.T @ y), R @ R.T
+
+
 def wider_interval(M, y, clusters):
     """Least-squares coefficients and, for each, the half-width of the wider of
     two 95 % intervals (section 6.1):
@@ -353,8 +393,7 @@ def wider_interval(M, y, clusters):
     Returns (coef, half-widths, (which was wider for the first coefficient,
     classical SEs, clustered SEs, G))."""
     n, p = M.shape
-    XtXi = np.linalg.inv(M.T @ M)
-    coef = XtXi @ (M.T @ y)
+    coef, XtXi = ols(M, y)
     e = y - M @ coef
     se_cl = np.sqrt((e @ e / (n - p)) * np.diag(XtXi))
     groups = sorted(set(clusters.tolist()))
@@ -609,12 +648,12 @@ def level_form(recs_all):
     X = np.column_stack([np.array([[r["cbar"], r["zbar"], r["kbar"]] for r in recs]),
                          fe_design(recs, qual, False)])
     p = X.shape[1]
-    if n - p < 2 or np.linalg.matrix_rank(X) < p:
-        return dict(outcome="not estimable", reason="rank or degrees of freedom", n_windows=n)
+    if n - p < 2 or not estimable(X):
+        return dict(outcome="not estimable", reason="rank, conditioning or degrees of freedom", n_windows=n)
     y = np.log([r["r"] for r in recs])
-    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    coef, XtXi = ols(X, y)
     resid = y - X @ coef
-    cov = (resid @ resid / (n - p)) * np.linalg.inv(X.T @ X)
+    cov = (resid @ resid / (n - p)) * XtXi
     tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
     out = dict(n_windows=n, n_units=len(qual), df=n - p)
     for i, name in enumerate(("phi_minus_1", "lambda", "mu")):
@@ -632,14 +671,15 @@ def per_unit(recs):
         X = np.column_stack([np.ones(len(rs)), [r["dz"] for r in rs], [r["dk"] for r in rs]])
         n, p = X.shape
         row = dict(n_windows=n, windows=[dict(w=r["w"], r=r["r"], dz=r["dz"], dk=r["dk"]) for r in rs])
-        if n - p < 2 or np.linalg.matrix_rank(X) < p:
+        if n - p < 2 or not estimable(X):
             row["estimate"] = None
-            row["reason"] = "not estimable: needs at least %d windows" % (p + 2)
+            row["reason"] = ("not estimable: needs at least %d windows" % (p + 2) if n - p < 2
+                             else "not estimable: rank or conditioning")
         else:
             y = np.array([r["r"] for r in rs])
-            coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+            coef, XtXi = ols(X, y)
             resid = y - X @ coef
-            se = math.sqrt((resid @ resid / (n - p)) * np.linalg.inv(X.T @ X)[1, 1])
+            se = math.sqrt((resid @ resid / (n - p)) * XtXi[1, 1])
             tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
             row.update(estimate=float(coef[1]), lo=float(coef[1] - tq * se), hi=float(coef[1] + tq * se))
         out[u] = row
@@ -661,12 +701,12 @@ def per_developer_slopes(recs, qual):
     inter = np.column_stack([dz * np.array([r["unit"] == u for r in recs], float) for u in qual])
     X = np.column_stack([inter, fe_design(recs, qual, True, ("dk",))])
     n, p = X.shape
-    if n - p < 1 or np.linalg.matrix_rank(X) < p:
+    if n - p < 1 or not estimable(X):
         return {}
     y = np.array([r["r"] for r in recs])
-    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    coef, XtXi = ols(X, y)
     resid = y - X @ coef
-    cov = (resid @ resid / (n - p)) * np.linalg.inv(X.T @ X)
+    cov = (resid @ resid / (n - p)) * XtXi
     tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
     return {u: (float(coef[i]), float(coef[i] - tq * math.sqrt(cov[i, i])),
                 float(coef[i] + tq * math.sqrt(cov[i, i]))) for i, u in enumerate(qual)}
@@ -779,6 +819,10 @@ def report(res, manifest_note):
          ""]
     if h1.get("reading"):
         L += ["**H1 reading (section 7.1):** %s." % h1["reading"], ""]
+    if "condition_number" in h1:
+        c = h1["condition_number"]
+        L += ["**H1 design (section 6.1):** scaled condition number %s; above %.0e H1 is not identifiable."
+              % ("infinite" if c is None else "%.3g" % c, COND_MAX), ""]
     ba = h1.get("bias_analysis")
     if ba and ba.get("applies"):
         if ba.get("k") is None:

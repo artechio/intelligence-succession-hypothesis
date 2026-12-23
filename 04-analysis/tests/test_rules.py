@@ -742,6 +742,60 @@ def test_invalid_uncertainties_rejected():
     assert get[1]["s"] == "" and get[2]["s"] == 0.4 and get[2]["se_s"] == 0.01
 
 
+def test_zero_standard_error_of_s_is_none_reported():
+    """Observer's decision, 2026-12-23."""
+    for kw in (dict(value="0.5"), dict(value="0.5", rounding_step="0.05"), dict(range_low="0.4", range_high="0.5")):
+        for zero in ("0", "0.0", "-0.0"):
+            try:
+                prep.measurement_value(row("measurements", se_reported=zero, **kw), "S")
+                raise AssertionError("accepted a zero standard error for S")
+            except prep.SchemaError as e:
+                assert "none reported" in str(e)
+    for q in ("K", "H"):                                       # not required there, so 0 adds nothing
+        assert prep.measurement_value(row("measurements", value="5", se_reported="0"), q) == (5.0, 0.0)
+    raw = base_raw()
+    add_series(raw, "S_A", "S", "A")
+    raw["measurements"][0]["se_reported"] = "0"
+    p = prep.prepare(None, raw=raw)
+    get = {r["boundary"]: r for r in p["boundaries"]}
+    assert logged(p, "S_A_1", "3.4") and get[1]["s"] == "" and get[2]["s"] == 0.4
+
+
+def test_h1_conditioning_rule():
+    """Observer's decision, 2026-12-23 (section 6.1): stable solver, and a nearly
+    collinear design is not identifiable although its rank is full."""
+    rng = np.random.default_rng(3)
+    devs = ["D%d" % i for i in range(10)]
+
+    def recs(eps):
+        out = []
+        for i, d in enumerate(devs):
+            for w in range(1, 5):
+                dz = 0.3 + 0.1 * rng.normal()
+                out.append(dict(unit=d, dev=d, w=w, r=1 + 0.5 * dz + 0.05 * rng.normal(), dz=dz,
+                                dk=3 * dz + eps * rng.normal(), b0=w, b1=w + 1, v0=1e-4, v1=1e-4))
+        return out
+
+    ok, bad = recs(1e-6), recs(1e-9)
+    a = conf.h1_estimate(ok, devs)
+    assert a["outcome"] == "inconclusive"
+    b = conf.h1_estimate(bad, devs)
+    M = np.column_stack([[r["dz"] for r in bad], conf.fe_design(bad, devs, True, ("dk",))])
+    assert np.linalg.matrix_rank(M) == M.shape[1]              # the rank check alone lets it through
+    assert b["outcome"] == conf.NOT_ID and "scaled condition number" in b["reason"] and b["lo"] is None
+    assert b["condition_number"] > conf.COND_MAX > a["condition_number"]
+    # too few windows is named as its own cause
+    assert "degrees of freedom" in conf.h1_estimate(ok[:9], devs[:3])["reason"]
+    # the solver: a well-conditioned design against the normal equations, and a scale-free limit
+    X = np.column_stack([rng.normal(size=20), np.ones(20), 1e6 * rng.normal(size=20)])
+    y = rng.normal(size=20)
+    c, V = conf.ols(X, y)
+    assert np.allclose(c, np.linalg.lstsq(X, y, rcond=None)[0], rtol=1e-9)
+    assert np.allclose(V @ (X.T @ X), np.eye(3), atol=1e-6)
+    assert conf.estimable(X * np.array([1e-9, 1.0, 1e9])) == conf.estimable(X) == True
+    assert not conf.estimable(np.column_stack([X, np.zeros(20)]))
+
+
 def test_cutoff_applies_to_the_model():
     """Fourth GPT-6.2 re-review of v0.8, finding 2: a fact on any record of the
     model, on either series or an older suite version, excludes the model."""

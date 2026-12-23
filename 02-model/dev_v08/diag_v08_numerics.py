@@ -17,6 +17,8 @@ C. Q1 scale check (finding 5). The procedure requires every fitted version scale
    rows, REPS_Q1 replications each).
 
 Lambda is the grid's, to the three decimals published in the results file.
+The column "analysis script" of the log describes confirmatory.py at commit
+eb02b1f, before the solver was changed (diag_v08_solver); a rerun gives other values.
 
     python 02-model/dev_v08/diag_v08_numerics.py
 """

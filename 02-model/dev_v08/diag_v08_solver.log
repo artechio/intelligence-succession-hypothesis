@@ -1,0 +1,17 @@
+A. H1 designs reaching the regression: 14789 (41 rows x 400 replications)
+refused by the conditioning rule: 0; largest scaled condition number 145
+largest difference in the estimate 3.3e-12, in the lower bound 4.5e-11
+supported by the simulator: 200; decisions that differ: 0
+
+B. Nearly collinear designs (as in diag_v08_numerics): lower bound
+eps | scaled condition number | exact | analysis script
+1e-02 | 2.9e+02 | -1.62008 | -1.62008
+1e-04 | 2.9e+04 | -197.912 | -197.912
+1e-06 | 2.9e+06 | -19828 | -19827.5
+1e-07 | 2.9e+07 | -198283 | -197072
+3e-08 | 9.5e+07 | -660944 | -666366
+1e-08 | 2.9e+08 | -1.98283e+06 | not identifiable
+1e-09 | 2.9e+09 | -1.98283e+07 | not identifiable
+1e-10 | 2.9e+10 | -1.98284e+08 | not identifiable
+1e-12 | 2.9e+12 | -1.98318e+10 | not identifiable
+1e-14 | 2.8e+14 | -2.0074e+12 | not identifiable
