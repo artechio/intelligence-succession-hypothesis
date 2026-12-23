@@ -238,7 +238,7 @@ Do not rewrite the design yourself; the author does that.
 
 Used when the author has revised a methodology Pull Request after a critique. Paste it into a **new** conversation without memory (provenance requirement 7). Replace `<PR URL>`, `<CRITIQUE FILE>`, `<COMMIT SHA>`, `<FILE LIST>` and `<ARCHIVE>`, and nothing else. `<COMMIT SHA>` is the full SHA of the PR head when the prompt is sent. `<FILE LIST>` is the output of `git diff --name-only <earlier reviewed commit> <COMMIT SHA>`, one path per line. (The SHA and file list were added after the GPT-6.2 re-review of v0.6, finding 8: unpinned GitHub pages showed the critic inconsistent versions.)
 
-**Item 4b (added 2026-12-23, before the fourth v0.8 re-review; author's change, approved by the observer as the scope of that review)** asks for a full audit of the two scripts, which section 10 of the pre-registration still lists as not independently reviewed.
+**Item 4b (added 2026-12-23, before the fourth v0.8 re-review; author's change, approved by the observer as the scope of that review)** asks for a full audit of the two scripts, which section 10 of the pre-registration still lists as not independently reviewed. Reworded before the fifth v0.8 re-review (same date; author's change): the fourth review read both files, but called its audit not exhaustive.
 
 **Repository archive (since the v0.8 re-review; observer's decision, 2026-12-22).** In the v0.7 and v0.8 re-reviews the critic could not clone the repository and so ran no code. From the next review on, the person running it attaches an archive to the same message:
 - made with `git bundle create <file> <branch>` while the PR branch is at `<COMMIT SHA>`, and checked with `git bundle verify <file>` and by cloning it, checking out `<COMMIT SHA>` and running `04-analysis/tests/test_rules.py` from the clone (the author tested this recipe on 2026-12-22);
@@ -306,9 +306,11 @@ Please:
    3 and 5 of the pre-registration, and 04-analysis/confirmatory.py against
    section 6, including the interpretations listed in 03-data/SCHEMA.md
    (section 5). If you can run Python, run the tests in 04-analysis/tests/.
-4b. No critic has yet audited prepare.py and confirmatory.py in full. Read
-   both files from start to end, compare each rule with the
-   pre-registration and SCHEMA.md, and try inputs the tests do not cover.
+4b. The previous critic read prepare.py and confirmatory.py but called its
+   audit not exhaustive, and both have changed since. Read both files from
+   start to end, compare each rule with the pre-registration and
+   SCHEMA.md, and try inputs the tests do not cover, starting with the
+   changed code and the functions the previous critic did not test.
    List which functions you read, which you tested and which you did not.
 5. Report any new problems the revision introduced, including in the
    decision rules, the reliability rule and the lock conditions.
