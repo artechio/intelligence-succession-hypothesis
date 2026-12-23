@@ -351,6 +351,7 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] Critic review of these changes ([third re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md)): "request major changes"; [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3-response.md) written
 - [x] Post-hoc diagnostics for that response: calendar dates change 1.4% of "supported" H1 runs, with almost equal gains, and no verdict ([log](dev_v08/diag_v08_dates.log)); with λ recalibrated on 20 populations all 36 tested H1 threshold rows pass ([log](dev_v08/diag_v08_recalibration.log))
 - [x] Critic review of the changes in that response ([fourth re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-23-rereview-4.md)): "request major changes"; [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-23-rereview-4-response.md) written, with a check of the H1 numerics and the Q1 scale rule ([log](dev_v08/diag_v08_numerics.log)); the observer then approved a stable H1 solver with a conditioning limit, which changes no simulated decision ([log](dev_v08/diag_v08_solver.log))
+- [x] Critic review of those changes ([fifth re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-23-rereview-5.md)): "request major changes"; response pending
 - [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 
