@@ -244,7 +244,7 @@ H1's solver changed and a conditioning limit was added after the v0.8 grid, so t
 
 - **All 36 tested rows pass**, at 72 rates, all at full size (4,870,000 replications). The highest is 1.90% (HO7-2). HO7-3, at reduced power in the v0.8 grid, gives 1.67% in 28,818 identifiable runs.
 - **Selective attribution still breaks H1:** the reported rows H1-R2 (3.4%), H1-R3 (6.6%) and HO7-1 (4.6% of identifiable runs) are above the limit.
-- **No new held-out rows,** and the author expected a pass from earlier runs on other seeds. Q1's rows keep their v0.8 results.
+- **No new held-out rows,** and the author expected a pass from earlier runs on other seeds. Q1's rows keep their v0.8 results; the two grids together are the lock condition (approved by the observer after the run).
 
 ### Lock grid (v0.7): not met
 

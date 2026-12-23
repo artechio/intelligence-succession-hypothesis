@@ -108,3 +108,5 @@ As in the v0.8 grid, with the n = 0 rule the observer changed on 2026-12-22, now
 ## Not changed after this commit
 
 No row, seed, number of runs, λ or rule changes after this commit. Corrections are added below as dated errata.
+
+**Note, 2026-12-23, after the run.** The observer approved the five choices listed under "Choices made by the author", including the composite lock condition and the rule for changes after a pass ("Approve all five"). The approval came after the results were known. Nothing above this note has changed.
