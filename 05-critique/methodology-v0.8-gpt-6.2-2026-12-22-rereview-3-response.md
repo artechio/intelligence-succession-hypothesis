@@ -97,6 +97,15 @@ The same against the nearest day:
 2. **Reliability (finding 12):** register a covariance sensitivity analysis, or leave the figure descriptive with its assumption stated. The author recommends leaving it, because no decision uses it.
 3. **Release dates (finding 6):** accept the check above, or ask for a separate calendar-based validation run. The author recommends accepting it.
 
+## Observer decisions (added 2026-12-23)
+
+The observer approved all three recommendations ("Approve all three"; `logs/human-interventions.md`):
+1. **Bias analysis:** kept, with its failed diagnostic printed beside every tipping point.
+2. **Reliability:** stays descriptive, with its assumption stated. No covariance sensitivity analysis is registered, so finding 12 remains a limitation.
+3. **Release dates:** the check above is accepted. There is no separate calendar-based validation run for v0.8, although GPT asked for one if the effect is material; the author and the observer judge that it is not.
+
+No rule, code, result or verdict changes.
+
 ---
 
 ```
