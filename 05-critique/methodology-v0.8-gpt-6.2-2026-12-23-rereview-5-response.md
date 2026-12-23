@@ -55,7 +55,12 @@ No decision rule, lock-grid row, seed or published result changes. `power_simula
 **What it does not show.**
 - It uses the grid's seeds, so it is evidence that the two procedures agree, not new evidence of the error rates.
 - It does not run `prepare.py`; the parity test covers that link, in 1,800 replications.
-- The grid's own rule says that a changed procedure needs a new grid with new seeds. This check does not satisfy that rule, and the critic does not insist on a new grid.
+- It is not a new grid. The v0.6 and v0.7 grid files say, after their pass rules, that any further change needs a new grid file and new seeds, and each failed grid was followed by one. The v0.8 file does not repeat that rule and does not say what happens when a procedure changes after a grid has passed. The critic does not insist on a new grid.
+- It does not validate the conditioning limit, because no design came near it.
+
+**Two corrections to the rule file,** which is left as committed before the run:
+- It calls "a changed procedure needs a new grid" the grid's own rule. That is the rule of the earlier grids, not a sentence in the v0.8 file. No criterion depends on it.
+- It says that `confirmatory.h1_estimate` is compared on the first 200 replications of every row. The comparison is skipped where the gate fails, so it covered 7,375 of those 8,200 replications: only 3 in HO7-3 and 61 in H1-1. All agree.
 
 `diag_v08_solver.log` was made before the scaling was changed for finding 5. The bridging check uses the changed version.
 
@@ -80,7 +85,7 @@ No decision rule, lock-grid row, seed or published result changes. `power_simula
 
 ## Observer decision needed
 
-**Accept the bridging check instead of a new H1 grid?** The author recommends accepting it. The solver gives identical outcomes and the limit is never reached, so a new H1 grid would test the same decisions on new random draws. The reason to run one anyway is the project's own rule, which has no exception for a change like this. If the observer accepts, that is a recorded deviation from the rule.
+**Accept the bridging check instead of a new H1 grid?** The author recommends accepting it. The solver gives identical outcomes and the limit is never reached, so a new H1 grid would test the same decisions on new random draws. The reason to run one anyway is the project's practice so far: every earlier change of procedure got a new grid with new seeds, and only a new grid gives fresh evidence of the error rates. It would need a new simulator version with the current H1 code, a new grid file and new seeds. If the observer accepts the check, that is recorded as an exception to that practice.
 
 ---
 
