@@ -240,6 +240,8 @@ Used when the author has revised a methodology Pull Request after a critique. Pa
 
 **Item 4b (added 2026-12-23, before the fourth v0.8 re-review; author's change, approved by the observer as the scope of that review)** asks for a full audit of the two scripts, which section 10 of the pre-registration still lists as not independently reviewed. Reworded before the fifth v0.8 re-review (same date; author's change): the fourth review read both files, but called its audit not exhaustive.
 
+**Item 3b (added 2026-12-23, before the sixth v0.8 re-review; author's change)** points the critic to the separate H1 lock grid, v0.8.1, which item 3 does not cover.
+
 **Repository archive (since the v0.8 re-review; observer's decision, 2026-12-22).** In the v0.7 and v0.8 re-reviews the critic could not clone the repository and so ran no code. From the next review on, the person running it attaches an archive to the same message:
 - made with `git bundle create <file> <branch>` while the PR branch is at `<COMMIT SHA>`, and checked with `git bundle verify <file>` and by cloning it, checking out `<COMMIT SHA>` and running `04-analysis/tests/test_rules.py` from the clone (the author tested this recipe on 2026-12-22);
 - its SHA-256 recorded (`sha256sum <file>`) and filled in as `<ARCHIVE>`: "<file name>, SHA-256 <hash>";
@@ -300,6 +302,14 @@ Please:
    (02-model/LOCK_GRID*.md) was committed before the code it tests was
    frozen and run, whether later changes to it only add text, and whether
    any change to the pass rule since the earlier critique is justified.
+3b. H1 has a later lock grid of its own, v0.8.1: 02-model/
+   LOCK_GRID_H1_v0.8.1.md (plan), lock_h1_v081.py (code) and
+   lock_h1_v081_results.md, _counts.json and _run.log (output). Check that
+   the code does what the plan says, that the verdict follows from the
+   counts, and whether the plan's choices, including which grid counts for
+   H1 and which for Q1, are justified. If you can run Python, run
+   04-analysis/tests/test_lock_h1.py and rerun at least one row of the grid
+   with its seeds.
 4. Check that every number quoted in the model page, the pre-registration
    and the response appears in, or follows from, the results file.
 4a. If the PR adds them, check 03-data/scripts/prepare.py against sections
