@@ -17,7 +17,7 @@ code against the manifest (section 5.3), and runs:
          version rule drops (section 6.2)
     4    generations and intervals (descriptive only)
 
-    python 04-analysis/confirmatory.py --data 03-data --out 04-analysis/results
+    python 04-analysis/confirmatory.py --approved-manifest SHA256 --data 03-data --out 04-analysis/results
 
 This script must not be run on real data before the freeze. Any difference
 between it and section 6 is an error in one of them. Its primary H1 and Q1
@@ -275,7 +275,7 @@ def h1_reading(hi):
     if hi < SESOI_BETA:
         return ("excludes the smallest effect of interest: the whole interval is below %g; the "
                 "registered association is not found at the size H1 tests (a reading, not a decision: "
-                "error in S pulls the estimate towards 0)" % SESOI_BETA)
+                "errors in S or compute can move the estimate in either direction)" % SESOI_BETA)
     return ""
 
 
@@ -444,6 +444,10 @@ def q1_fit(pts, equal_scale=False):
     tau = t - 2.5, an intercept a_v and a scale s_v for each suite version v,
     one g; least squares, g profiled over [-3, 3].
     equal_scale=True (sensitivity 12): one scale shared by all versions.
+    A version whose models share one release date gets an intercept and no scale:
+    its models count, but say nothing about g (fourth GPT-6.2 re-review of v0.8,
+    finding 6: it used to turn the residual sum into NaN). Only the Q1 exclusion
+    report can meet one; the version rule keeps them out of every other fit.
     Returns (g or None, reason)."""
     n = len(pts)
     if n < MIN_MODELS_Q1:
@@ -452,7 +456,7 @@ def q1_fit(pts, equal_scale=False):
     y = np.array([p[1] for p in pts])
     sv = np.array([str(p[2]) for p in pts])
     vers = [sv == v for v in sorted(set(sv.tolist()))]
-    n_scale = 1 if equal_scale else sum(int(m.sum() >= 2) for m in vers)
+    n_scale = 1 if equal_scale else sum(int(len(np.unique(tau[m])) >= 2) for m in vers)
     if n - len(vers) - n_scale - 1 < 2:
         return None, "fewer than 2 residual degrees of freedom"
     if not any(len(np.unique(tau[m])) >= 3 for m in vers) and not equal_scale:
@@ -463,7 +467,7 @@ def q1_fit(pts, equal_scale=False):
     tot = np.zeros(len(G_GRID))
     scales = []
     for m in vers:
-        if m.sum() < 2:
+        if len(np.unique(tau[m])) < 2:
             continue
         U = g_basis(tau[m])
         U = U - U.mean(0)
@@ -877,13 +881,22 @@ def main():
     root = Path(__file__).resolve().parents[1]
     ap.add_argument("--data", default=str(root / "03-data"))
     ap.add_argument("--out", default=str(root / "04-analysis" / "results"))
+    ap.add_argument("--approved-manifest", required=True, metavar="SHA256",
+                    help="SHA-256 of MANIFEST.json recorded in the critic review of the freeze and in the "
+                         "tag data-freeze-v1 (section 5.3)")
     a = ap.parse_args()
     man = prep.check_manifest(a.data)
+    digest = prep.manifest_digest(a.data)
+    if digest != a.approved_manifest.strip().lower():
+        raise SystemExit("MANIFEST.json is not the approved one: its SHA-256 is %s" % digest)
     cap, bnd = load_processed(a.data)
     res = analyse(cap, bnd, data_dir=a.data)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    note = "Data and code checked against the frozen manifest (%d files)." % len(man)
+    res["manifest_sha256"] = digest
+    note = ("Data and code checked against the frozen manifest (%d files). SHA-256 of the manifest: `%s`. It equals "
+            "the value given on the command line; compare it with the critic review of the freeze and the tag "
+            "`data-freeze-v1`." % (len(man), digest))
     (out / "confirmatory_results.json").write_text(json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8")
     (out / "confirmatory_results.md").write_text(report(res, note), encoding="utf-8")
     print("H1:", h1_label(res["h1"]["outcome"]), "| Q1:", res["q1"]["outcome"])

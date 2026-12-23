@@ -235,7 +235,8 @@ def main():
         py = [sys.executable, "-I", "-B"]
         subprocess.run(py + [str(ROOT / "03-data/scripts/prepare.py"), "--data", str(tmp / "data"),
                              "--freeze"], check=True, capture_output=True)
-        subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--data", str(tmp / "data"),
+        approved = prep.manifest_digest(tmp / "data")
+        subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--approved-manifest", approved, "--data", str(tmp / "data"),
                              "--out", str(tmp / "out")], check=True, capture_output=True)
         got = json.loads((tmp / "out" / "confirmatory_results.json").read_text(encoding="utf-8"))
         mem = prep.prepare(None, raw=first_raw)
@@ -248,22 +249,27 @@ def main():
         # the manifest must catch a changed data file
         original = (rawdir / "capability.csv").read_bytes()
         (rawdir / "capability.csv").write_bytes(original + b"\n")
-        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--data", str(tmp / "data"),
+        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--approved-manifest", approved, "--data", str(tmp / "data"),
                                  "--out", str(tmp / "out2")], capture_output=True, text=True)
         assert r.returncode != 0 and "frozen manifest" in r.stderr + r.stdout
         # ... and a changed code file (section 5.3: the manifest binds the code)
         (rawdir / "capability.csv").write_bytes(original)
-        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--data", str(tmp / "data"),
+        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--approved-manifest", approved, "--data", str(tmp / "data"),
                                  "--out", str(tmp / "out3")], capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
         man = json.loads((tmp / "data" / "processed" / "MANIFEST.json").read_text(encoding="utf-8"))
         assert "code/04-analysis/confirmatory.py" in man["files"] and "git_commit" in man["info"]
+        # ... and a manifest that is consistent but not the approved one (fourth GPT-6.2
+        # re-review of v0.8, finding 12)
+        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--approved-manifest", "0" * 64,
+                                 "--data", str(tmp / "data"), "--out", str(tmp / "out5")], capture_output=True, text=True)
+        assert r.returncode != 0 and "not the approved one" in r.stderr + r.stdout and not (tmp / "out5").exists()
         man["files"]["code/04-analysis/confirmatory.py"] = "0" * 64     # as if the code had changed
         (tmp / "data" / "processed" / "MANIFEST.json").write_text(json.dumps(man), encoding="utf-8")
-        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--data", str(tmp / "data"),
+        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--approved-manifest", approved, "--data", str(tmp / "data"),
                                  "--out", str(tmp / "out4")], capture_output=True, text=True)
         assert r.returncode != 0 and "confirmatory.py" in r.stderr + r.stdout
-        print("file-based route: matches; manifest check rejects changed data and changed code")
+        print("file-based route: matches; manifest check rejects changed data, changed code and an unapproved manifest")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("PASS")

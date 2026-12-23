@@ -296,7 +296,7 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 
 1. **With today's measurement, H1 cannot detect even a large effect.** The median estimate stays near zero at β = 0.72: S errors of 7 points swamp the yearly rise in Z. With three developers, 75–77% of runs are "not identifiable".
 2. **Even with very precise data, H1 rarely reaches "supported":** 4.2% of runs with twenty developers at β = 0.72 (v0.6: 4.3%; v0.5, before the wider interval: 8.1%).
-3. **Error in S biases the estimate towards zero.** At β = 0.5, the median estimate is 0.48 with very precise data and 0.34–0.35 with precise data.
+3. **In these simulations, error in S moves the estimate towards zero** (not a general result; pre-registration, section 6.1). At β = 0.5, the median estimate is 0.48 with very precise data and 0.34–0.35 with precise data.
 4. **The gate of three developers is often binding.** With three developers and precise data, about 58–61% of runs fail it and about 9–10% fail the degrees-of-freedom check.
 5. **Q1 works with today's capability data while the suite stays the same.**
    - If growth did not speed up, Q1 says "contradicted" in 99% of runs with ten developers.
@@ -350,7 +350,7 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] Follow-up (post hoc diagnostics in [`dev_v08/`](dev_v08/)): the bias analysis does not detect selective attribution; estimated mean β at the grid's λ 0.504 and 0.512 for the two threshold processes examined (0.491–0.514 over all 15, checked later); the simulator lacks validity check 5, with no effect on any decision (three lock rows re-run with lock seeds); per-developer table added to the report
 - [x] Critic review of these changes ([third re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md)): "request major changes"; [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3-response.md) written
 - [x] Post-hoc diagnostics for that response: calendar dates change 1.4% of "supported" H1 runs, with almost equal gains, and no verdict ([log](dev_v08/diag_v08_dates.log)); with λ recalibrated on 20 populations all 36 tested H1 threshold rows pass ([log](dev_v08/diag_v08_recalibration.log))
-- [x] Critic review of the changes in that response ([fourth re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-23-rereview-4.md)): "request major changes"; response pending
+- [x] Critic review of the changes in that response ([fourth re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-23-rereview-4.md)): "request major changes"; [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-23-rereview-4-response.md) written, with a check of the H1 numerics and the Q1 scale rule ([log](dev_v08/diag_v08_numerics.log))
 - [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 

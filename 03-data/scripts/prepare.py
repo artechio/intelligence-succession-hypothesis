@@ -238,6 +238,37 @@ def capability_ln(r, series, study):
     return v * math.log(2) / float(k) if k else v
 
 
+def model_cutoff(rows, roots, lock, first_fig):
+    """Rule 5.1.2 belongs to the model, not to a record: {(developer, model): reasons}
+    for models announced, evaluated or with a published figure on or before L
+    according to ANY of their records, on either capability series and any suite
+    version, including records dropped for other reasons. (Until the fourth
+    GPT-6.2 re-review of v0.8, finding 2, only the record finally used was read.)
+    A model whose records give different release dates is an error in the raw data."""
+    first, release = {}, {}
+    for r in rows:
+        if r["developer_id"] not in roots:
+            continue
+        key = (roots[r["developer_id"]], r["model_id"])
+        for col, what in (("announced_date", "announced"), ("first_evaluated_date", "evaluated")):
+            d = parse_date(r[col])
+            if d is not None:
+                k = (key, what)
+                first[k] = min(d, first.get(k, d))
+        d = parse_date(r["release_date"])
+        if d is not None and release.setdefault(key, d) != d:
+            raise SchemaError("capability.csv: model %s of %s has conflicting release dates"
+                              % (r["model_id"], key[0]))
+    out = {}
+    for (key, what), d in sorted(first.items()):
+        if not d > lock:
+            out.setdefault(key, []).append("%s on or before L" % what)
+    for key, d in first_fig.items():
+        if not d > lock:
+            out.setdefault(key, []).append("a figure for the model was published on or before L")
+    return out
+
+
 def prepare_capability(raw, lock, B, roots, series, vintage, log):
     check_unique(raw["capability"], "record_id", "capability.csv")
     for r in raw["capability"]:
@@ -251,7 +282,7 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
     # Since the second GPT-6.2 re-review of v0.8 (finding 5) the check covers the
     # records of both capability series, not only the series being prepared, so a
     # model cannot be frontier on one series and not on the other.
-    desig, desig_date = {}, {}
+    desig, desig_date, desig_url = {}, {}, {}
     for r in raw["capability"]:
         if r["developer_id"] not in roots:
             continue
@@ -263,7 +294,10 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
             raise SchemaError("capability.csv: model %s of %s has conflicting designated_frontier values"
                               % (r["model_id"], key[0]))
         # v0.8 (GPT-6.2 re-review of v0.7, finding 13): the designation's source and
-        # the date of that source are required, the same on every record of the model
+        # the date of that source are required on every record; the date must be the
+        # same on all of them. The URLs may differ (several documents can carry the
+        # same designation); a difference is written to the inclusion log for the
+        # critic (fourth GPT-6.2 re-review of v0.8, finding 3)
         d = parse_date(r["designation_date"])
         if not r["designation_source_url"] or d is None:
             raise SchemaError("capability.csv %s: designation source URL and date are required (section 3.1, v0.8)"
@@ -271,6 +305,9 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         if desig_date.setdefault(key, d) != d:
             raise SchemaError("capability.csv: model %s of %s has conflicting designation dates"
                               % (r["model_id"], key[0]))
+        if desig_url.setdefault(key, r["designation_source_url"]) != r["designation_source_url"]:
+            log.append(dict(file="capability.csv", record_id=r["record_id"], decision="note", rule="3.1",
+                            reason="designation source URL differs from the model's first record"))
     # a designation whose source is dated after the model's first published figure
     # (on either capability series) could have been made with the figure in view:
     # the model's records are excluded (section 3.1, v0.8)
@@ -281,6 +318,7 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
             key = (roots[r["developer_id"]], r["model_id"])
             first_fig[key] = min(pub, first_fig.get(key, pub))
     late = {key for key, d in desig_date.items() if key in first_fig and d > first_fig[key]}
+    before_lock = model_cutoff(raw["capability"], roots, lock, first_fig)
     # one figure per (developer, model, suite version): first or latest published
     groups = {}
     for r in rows:
@@ -312,8 +350,6 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
                                 reason="not the %s-published figure" % vintage))
         figures[key] = dict(ln_c=chosen["_ln_c"],
                             release=parse_date(chosen["release_date"]),
-                            announced=parse_date(chosen["announced_date"]),
-                            evaluated=parse_date(chosen["first_evaluated_date"]),
                             first_published=parse_date(rs[0]["published_date"]),
                             designated=chosen["designated_frontier"] == "1",
                             record_id=chosen["record_id"])
@@ -373,9 +409,7 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         reasons = []
         if not f["release"] > lock:
             reasons.append(("5.1.1", "released on or before L"))
-        for d, what in ((f["announced"], "announced"), (f["evaluated"], "evaluated")):
-            if d is not None and not d > lock:
-                reasons.append(("5.1.2", "%s on or before L" % what))
+        reasons += [("5.1.2", why) for why in before_lock.get((dev, model), ())]
         if not f["first_published"] > lock:
             reasons.append(("5.1.3", "figure first published on or before L"))
         for rule, why in reasons:
@@ -551,6 +585,16 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
     return bnd
 
 
+def uncertainty(s, what):
+    """A standard error or rounding step: finite and not negative (fourth GPT-6.2
+    re-review of v0.8, finding 1: squaring used to hide a negative one, and NaN
+    or infinity passed through)."""
+    v = num(s, what)
+    if not 0 <= v < math.inf:
+        raise SchemaError("validity check 'uncertainty': %s must be finite and not negative" % what.split()[0])
+    return v
+
+
 def measurement_value(m, q):
     """Value and total standard error (section 5.2: ranges and rounded values)."""
     rid = m["record_id"]
@@ -566,9 +610,9 @@ def measurement_value(m, q):
     else:
         raise SchemaError("validity check: no value or range")
     if m["rounding_step"]:
-        var += num(m["rounding_step"], "rounding_step " + rid) ** 2 / 12
+        var += uncertainty(m["rounding_step"], "rounding_step " + rid) ** 2 / 12
     if m["se_reported"]:
-        var += num(m["se_reported"], "se_reported " + rid) ** 2
+        var += uncertainty(m["se_reported"], "se_reported " + rid) ** 2
     elif q == "S":
         raise SchemaError("validity check 'uncertainty': no standard error reported")
     if q == "S" and not 0 < v < 1:
@@ -703,6 +747,12 @@ def check_manifest(data_dir):
     return man
 
 
+def manifest_digest(data_dir):
+    """SHA-256 of MANIFEST.json itself: with the git commit, it identifies the
+    approved freeze (section 5.3)."""
+    return hash_text_lf(Path(data_dir) / "processed" / "MANIFEST.json")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", default=str(Path(__file__).resolve().parents[1]))
@@ -716,6 +766,8 @@ def main():
     if a.freeze:
         man = write_manifest(a.data)
         print("frozen: %d files hashed in processed/MANIFEST.json" % len(man))
+        print("SHA-256 of the manifest (section 5.3; for the critic review and the tag data-freeze-v1):",
+              manifest_digest(a.data))
 
 
 if __name__ == "__main__":

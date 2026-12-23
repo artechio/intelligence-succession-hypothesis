@@ -721,6 +721,94 @@ def test_calibrate_secondary():
 
 
 
+def test_invalid_uncertainties_rejected():
+    """Fourth GPT-6.2 re-review of v0.8, finding 1."""
+    for col in ("se_reported", "rounding_step"):
+        for bad in ("-0.1", "nan", "inf", "-inf"):
+            kw = dict(value="0.5", se_reported="0.01")
+            kw[col] = bad
+            try:
+                prep.measurement_value(row("measurements", **kw), "S")
+                raise AssertionError("accepted %s = %s" % (col, bad))
+            except prep.SchemaError as e:
+                assert "uncertainty" in str(e)
+    # through the whole preparation: the figure is excluded, with its reason
+    raw = base_raw()
+    add_series(raw, "S_A", "S", "A")
+    raw["measurements"][0]["se_reported"] = "nan"
+    p = prep.prepare(None, raw=raw)
+    assert logged(p, "S_A_1", "3.4")
+    get = {r["boundary"]: r for r in p["boundaries"]}
+    assert get[1]["s"] == "" and get[2]["s"] == 0.4 and get[2]["se_s"] == 0.01
+
+
+def test_cutoff_applies_to_the_model():
+    """Fourth GPT-6.2 re-review of v0.8, finding 2: a fact on any record of the
+    model, on either series or an older suite version, excludes the model."""
+    day, before = LOCK + timedelta(days=30), LOCK - timedelta(days=1)
+
+    def build(old_series="primary", other=False, **old):
+        raw = base_raw()
+        raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=v) for v in ("1", "2")]
+        pub = old.pop("published", None)
+        kw = dict(designation_date=before.isoformat())
+        add_model(raw, "A", "M", day, 10, "1", series=old_series, published=pub, **kw, **old)
+        add_model(raw, "A", "M", day, 12, "2", **kw)
+        o = [o for o in prep.prepare(None, raw=raw)["capability"] if o["model_id"] == "M"]
+        assert len(o) == 1 and o[0]["suite_version"] == "2"
+        return o[0]["eligible"]
+
+    b = before.isoformat()
+    assert build() == 1
+    assert build(announced_date=(LOCK + timedelta(days=1)).isoformat()) == 1
+    assert build(announced_date=b) == 0 and build(first_evaluated_date=b) == 0
+    assert build(announced_date=LOCK.isoformat()) == 0                        # on L
+    assert build(published=before) == 0                                       # a figure before L
+    assert build(old_series="secondary", index_value=100, announced_date=b) == 0
+    raw = base_raw()                                  # a record without a value still counts
+    add_model(raw, "A", "M", day, "", "1", announced_date=b)
+    add_model(raw, "A", "M", day, 12, "2")
+    p = prep.prepare(None, raw=raw)
+    assert p["capability"][0]["eligible"] == 0 and logged(p, "A_M_2_", "5.1.2")
+    raw = base_raw()                                  # conflicting release dates: an error
+    add_model(raw, "A", "M", day, 10, "1")
+    add_model(raw, "A", "M", day + timedelta(days=1), 12, "2", designation_date=day.isoformat())
+    try:
+        prep.prepare(None, raw=raw)
+        raise AssertionError("accepted conflicting release dates")
+    except prep.SchemaError as e:
+        assert "release dates" in str(e)
+
+
+def test_designation_url_difference_is_logged():
+    raw = base_raw()
+    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=v) for v in ("1", "2")]
+    for v, u in (("1", "https://example.org/a"), ("2", "https://example.org/b")):
+        add_model(raw, "A", "M", LOCK + timedelta(days=30), 10, v, designation_source_url=u)
+    p = prep.prepare(None, raw=raw)
+    assert p["capability"][0]["eligible"] == 1
+    assert [e["record_id"] for e in p["log"] if e["decision"] == "note"] == ["A_M_2_"]
+
+
+def test_q1_exclusion_with_same_day_version():
+    """Fourth GPT-6.2 re-review of v0.8, finding 6: a version whose models were all
+    released on one day must not hide that the developer qualifies."""
+    pts = [(x, 0.5 * x + 0.1 * x * x + 0.001 * ((i * 7) % 5), "1") for i, x in enumerate((.1, .5, .9, 1.3, 1.7, 2.1, 2.5, 2.9))]
+    both = pts + [(3.3, 2.0, "2"), (3.3, 2.1, "2")]
+    assert conf.q1_fit(pts)[0] is not None
+    ex = conf.q1_exclusion(both, pts)
+    assert ex["qualifies_without_version_rule"] and ex["models_dropped_by_version_rule"] == 2
+    assert conf.q1_fit(both)[0] is not None and abs(conf.q1_fit(both)[0] - conf.q1_fit(pts)[0]) < 1e-9
+    # its models count towards the six: 5 dated models and 2 on one day qualify
+    seven = pts[:5] + both[-2:]
+    assert conf.q1_fit(pts[:5])[1].startswith("fewer than 6")
+    assert conf.q1_exclusion(seven, [])["qualifies_without_version_rule"]
+    assert not conf.q1_exclusion(both[-2:], [])["qualifies_without_version_rule"]
+    cap = [dict(developer_id="A", suite_version=v, t=x, ln_c=y, frontier=1, eligible=1) for x, y, v in both]
+    a = conf.run_q1(cap)["units"]["A"]
+    assert a["qualifies"] and a["g"] == conf.q1_fit(pts)[0]                     # the primary fit is unchanged
+
+
 def test_uncalibrated_eci_versions_not_linked():
     raw = base_raw()
     raw["suite_versions"] = [row("suite_versions", series="secondary", suite_version=v, order=i)
