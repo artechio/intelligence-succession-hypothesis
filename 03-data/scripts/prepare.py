@@ -588,10 +588,13 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
 def uncertainty(s, what):
     """A standard error or rounding step: finite and not negative (fourth GPT-6.2
     re-review of v0.8, finding 1: squaring used to hide a negative one, and NaN
-    or infinity passed through)."""
+    or infinity passed through). A value whose square cannot be represented (it
+    overflows, or becomes 0) is rejected too (fifth re-review, finding 2)."""
     v = num(s, what)
     if not 0 <= v < math.inf:
         raise SchemaError("validity check 'uncertainty': %s must be finite and not negative" % what.split()[0])
+    if v > 0 and not 0 < v * v < math.inf:
+        raise SchemaError("validity check 'uncertainty': %s is too large or too small to compute with" % what.split()[0])
     return v
 
 
@@ -606,7 +609,7 @@ def measurement_value(m, q):
         if hi < lo:
             raise SchemaError("range_high below range_low")
         v = (lo + hi) / 2
-        var += (hi - lo) ** 2 / 12
+        var += (hi - lo) * (hi - lo) / 12
     else:
         raise SchemaError("validity check: no value or range")
     if m["rounding_step"]:
@@ -626,6 +629,8 @@ def measurement_value(m, q):
         raise SchemaError("value must be finite")
     if q in ("K", "H") and v <= 0:
         raise SchemaError("%s must be positive" % q)
+    if not math.isfinite(var):
+        raise SchemaError("validity check 'uncertainty': the total standard error is not finite")
     return v, math.sqrt(var)
 
 
@@ -730,9 +735,7 @@ def write_manifest(data_dir):
                                 text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         commit = "unknown"
-    import scipy
-    info = dict(git_commit=commit, python=platform.python_version(), numpy=np.__version__,
-                scipy=scipy.__version__)
+    info = dict(git_commit=commit, **environment())
     man = dict(files=current_hashes(d), info=info)
     write_text(d / "processed" / "MANIFEST.json", json.dumps(man, indent=2) + "\n")
     return man["files"]
@@ -750,6 +753,19 @@ def check_manifest(data_dir):
         changed = sorted({c[0] for c in set(now.items()) ^ set(man.items())})
         raise SystemExit("Data or code differs from the frozen manifest: %s" % changed)
     return man
+
+
+def environment():
+    """The versions recorded in the manifest at the freeze."""
+    import scipy
+    return dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__)
+
+
+def environment_changes(data_dir):
+    """{name: (at the freeze, now)} for every recorded version that differs from the
+    running one (fifth GPT-6.2 re-review of v0.8, finding 6). Reported, not an error."""
+    info = json.loads((Path(data_dir) / "processed" / "MANIFEST.json").read_text(encoding="utf-8"))["info"]
+    return {k: (info.get(k, "not recorded"), v) for k, v in environment().items() if info.get(k) != v}
 
 
 def manifest_digest(data_dir):

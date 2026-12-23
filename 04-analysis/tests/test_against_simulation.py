@@ -28,12 +28,14 @@ command-line analysis) and checks it matches the in-memory route.
 """
 
 import json
+import os
 import math
 import shutil
 import subprocess
 import sys
 import tempfile
 from datetime import date, timedelta
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -129,14 +131,15 @@ def same(a, b):
     return abs(a - b) <= 1e-8 * max(1.0, abs(b))
 
 
-def main():
+def run_scenario(scenario):
+    """One scenario; its random stream does not depend on the other scenarios."""
     B = prep.boundary_dates(LOCK)
     totals = dict(reps=0, skipped=0, h1_mismatch=0, q1_mismatch=0, excl_mismatch=0, missing_s=0, s_cap=0,
                   sim_only=0)
     outcomes = {}
     first_raw = None
     causes = {}
-    for noise, devs, lam, sc, reps in SCENARIOS:
+    for noise, devs, lam, sc, reps in (scenario,):
         sigma_c, sigma_s = ps.NOISE[noise]
         rng = np.random.default_rng(ps.SEED + 99)
         sim = ps.simulate(rng, reps * devs, lam, sc, groups=reps)
@@ -211,6 +214,17 @@ def main():
                       res["q1"]["estimate"], ref_a)
             for q, o in (("H1", ref_h1), ("Q1", ref_q1)):
                 outcomes[(q, o)] = outcomes.get((q, o), 0) + 1
+    return totals, outcomes, causes, first_raw
+
+
+def main():
+    totals, outcomes, causes, first_raw = {}, {}, {}, None
+    with ProcessPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) // 2))) as ex:
+        for part in ex.map(run_scenario, SCENARIOS):           # in the order of SCENARIOS
+            for total, new in zip((totals, outcomes, causes), part):
+                for k, v in new.items():
+                    total[k] = total.get(k, 0) + v
+            first_raw = first_raw or part[3]
     print("replications:", totals["reps"], "| skipped (non-finite simulated values):",
           totals["skipped"], "| H1 mismatches:", totals["h1_mismatch"],
           "| Q1 mismatches:", totals["q1_mismatch"])
@@ -262,6 +276,19 @@ def main():
         assert r.returncode == 0, r.stderr
         man = json.loads((tmp / "data" / "processed" / "MANIFEST.json").read_text(encoding="utf-8"))
         assert "code/04-analysis/confirmatory.py" in man["files"] and "git_commit" in man["info"]
+        # versions that differ from the freeze are reported, not refused (fifth GPT-6.2
+        # re-review of v0.8, finding 6)
+        assert got["environment_changes"] == {} and got["environment"] == prep.environment()
+        mp = tmp / "data" / "processed" / "MANIFEST.json"
+        other = json.loads(mp.read_text(encoding="utf-8"))
+        original_man, other["info"]["numpy"] = mp.read_bytes(), "0.0"
+        mp.write_text(json.dumps(other), encoding="utf-8")
+        r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--approved-manifest",
+                                 prep.manifest_digest(tmp / "data"), "--data", str(tmp / "data"),
+                                 "--out", str(tmp / "out6")], capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        assert "numpy was 0.0" in (tmp / "out6" / "confirmatory_results.md").read_text(encoding="utf-8")
+        mp.write_bytes(original_man)
         # ... and a manifest that is consistent but not the approved one (fourth GPT-6.2
         # re-review of v0.8, finding 12)
         r = subprocess.run(py + [str(ROOT / "04-analysis/confirmatory.py"), "--approved-manifest", "0" * 64,

@@ -724,7 +724,7 @@ def test_calibrate_secondary():
 def test_invalid_uncertainties_rejected():
     """Fourth GPT-6.2 re-review of v0.8, finding 1."""
     for col in ("se_reported", "rounding_step"):
-        for bad in ("-0.1", "nan", "inf", "-inf"):
+        for bad in ("-0.1", "nan", "inf", "-inf", "1e200", "1e-200"):
             kw = dict(value="0.5", se_reported="0.01")
             kw[col] = bad
             try:
@@ -732,6 +732,11 @@ def test_invalid_uncertainties_rejected():
                 raise AssertionError("accepted %s = %s" % (col, bad))
             except prep.SchemaError as e:
                 assert "uncertainty" in str(e)
+    try:                                                       # the total overflows, not one input
+        prep.measurement_value(row("measurements", range_low="1", range_high="1e200"), "K")
+        raise AssertionError("accepted an infinite total")
+    except prep.SchemaError as e:
+        assert "uncertainty" in str(e)
     # through the whole preparation: the figure is excluded, with its reason
     raw = base_raw()
     add_series(raw, "S_A", "S", "A")
@@ -794,6 +799,16 @@ def test_h1_conditioning_rule():
     assert np.allclose(V @ (X.T @ X), np.eye(3), atol=1e-6)
     assert conf.estimable(X * np.array([1e-9, 1.0, 1e9])) == conf.estimable(X) == True
     assert not conf.estimable(np.column_stack([X, np.zeros(20)]))
+    with np.errstate(all="raise"):
+        for f in (1e160, 1e-170):                               # squaring would overflow or give 0
+            assert abs(conf.condition(X * np.array([f, 1.0, 1.0])) / conf.condition(X) - 1) < 1e-9
+    # no reliability for a design H1 refuses; otherwise as defined in section 6.1
+    assert b["reliability"] is None and a["reliability"] is not None
+    dz = np.array([r["dz"] for r in ok])
+    wide = [dict(r, dk=rng.normal()) for r in ok]
+    Mw = conf.fe_design(wide, devs, True, ("dk",))
+    P = np.eye(40) - Mw @ np.linalg.pinv(Mw)
+    assert abs(conf.reliability(wide, Mw) - (1 - np.trace(P @ conf.noise_cov(wide)) / (dz @ P @ dz))) < 1e-9
 
 
 def test_cutoff_applies_to_the_model():

@@ -215,12 +215,15 @@ def reliability(recs, Mz):
     regressors. The covariance (noise_cov: independent errors between boundaries)
     is assumed, not estimated. Not used in any decision (since v0.5)."""
     n, pz = Mz.shape
-    if n - pz < 1 or np.linalg.matrix_rank(Mz) < pz:
-        return None
     dz = np.array([r["dz"] for r in recs])
-    res_z = dz - Mz @ np.linalg.lstsq(Mz, dz, rcond=None)[0]
+    # the same rule as H1: no reliability for a design H1 would refuse (fifth
+    # GPT-6.2 re-review of v0.8, finding 3)
+    if n - pz < 1 or not estimable(np.column_stack([dz, Mz])):
+        return None
+    U = np.linalg.svd(scaled(Mz)[0], full_matrices=False)[0]
+    annih = np.eye(n) - U @ U.T
+    res_z = annih @ dz
     var_z = res_z @ res_z / (n - pz)
-    annih = np.eye(n) - Mz @ np.linalg.pinv(Mz)
     noise_var = np.trace(annih @ noise_cov(recs)) / (n - pz)
     return float(1 - noise_var / var_z) if var_z > 0 else None
 
@@ -351,15 +354,19 @@ def h1_bias_analysis(M, y, units, recs, sesoi=SESOI_BETA):
 
 
 def scaled(X):
-    """X with every column divided by its length, and the lengths."""
-    length = np.sqrt((X * X).sum(0))
-    return X / length, length
+    """X with every column divided by its length, and the lengths. The largest
+    absolute value is taken out first, so that squaring neither overflows nor
+    becomes 0 (fifth GPT-6.2 re-review of v0.8, finding 5)."""
+    top = np.abs(X).max(0)
+    Y = X / top
+    unit = np.sqrt((Y * Y).sum(0))
+    return Y / unit, top * unit
 
 
 def condition(X):
     """Condition number of X with scaled columns; None if there is none (a zero
     column, a value that is not finite) or it is infinite."""
-    if not np.all(np.isfinite(X)) or not np.all((X * X).sum(0) > 0):
+    if not np.all(np.isfinite(X)) or not np.all(np.abs(X).max(0) > 0):
         return None
     c = float(np.linalg.cond(scaled(X)[0]))
     return c if math.isfinite(c) else None
@@ -367,7 +374,7 @@ def condition(X):
 
 def estimable(X):
     """Section 6.1: a condition number of at most COND_MAX after scaling the
-    columns, which implies full rank in any units (observer's decision,
+    columns, which implies full rank, whatever the units of the columns (observer's decision,
     2026-12-23; fourth GPT-6.2 re-review of v0.8, finding 4). Beyond that,
     rounding error can make an interval wrong in either direction."""
     c = condition(X) if X.shape[0] >= X.shape[1] else None
@@ -941,6 +948,12 @@ def main():
     note = ("Data and code checked against the frozen manifest (%d files). SHA-256 of the manifest: `%s`. It equals "
             "the value given on the command line; compare it with the critic review of the freeze and the tag "
             "`data-freeze-v1`." % (len(man), digest))
+    res["environment"] = prep.environment()
+    res["environment_changes"] = prep.environment_changes(a.data)
+    note += " Software: %s; %s." % (
+        ", ".join("%s %s" % kv for kv in res["environment"].items()),
+        "**differs from the freeze: %s**" % ", ".join("%s was %s" % (k, v[0]) for k, v in res["environment_changes"].items())
+        if res["environment_changes"] else "the same versions as at the freeze")
     (out / "confirmatory_results.json").write_text(json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8")
     (out / "confirmatory_results.md").write_text(report(res, note), encoding="utf-8")
     print("H1:", h1_label(res["h1"]["outcome"]), "| Q1:", res["q1"]["outcome"])
