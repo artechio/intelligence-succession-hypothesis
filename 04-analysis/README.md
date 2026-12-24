@@ -1,14 +1,16 @@
 # Analysis
 
-**Status:** 🟡 Confirmatory script drafted and tested on simulated data (pre-registration v0.8); not run on real data
+**Status:** 🟡 Confirmatory script drafted and tested on simulated data (pre-registration v0.9 draft); not run on real data
 
-- [`confirmatory.py`](confirmatory.py): the registered analysis (pre-registration, section 6): H1 (with the wider of the classical and the developer-clustered interval), Q1 (with an intercept and a scale per suite version), the sensitivity analyses (1–12; 12 is Q1 with equal scale), and the descriptive generation counts (section 4). It checks the data, the code and the pre-registration against the frozen manifest first and refuses to run if anything changed. It must be given the SHA-256 of the approved manifest (`--approved-manifest`), copied from the critic review of the freeze.
-- [`tests/test_against_simulation.py`](tests/test_against_simulation.py): generates data with the power simulation, writes it in the raw-data schema, runs the whole pipeline, and checks that every replication gets the same outcome and estimate as the simulation's own procedure, including scenarios with frequent suite changes and scale changes up to 30%. Agreement between the two shows they implement the same rules; it does not show the rules are statistically valid.
+- [`confirmatory.py`](confirmatory.py): the registered analysis (pre-registration, section 6): H1 (with the wider of the classical and the developer-clustered interval), Q1 (with an intercept and a scale per suite version, on figures divided by the industry's average speed on the version), the sensitivity analyses (1–12; 12 is Q1 with equal scale), and the descriptive generation counts (section 4). It checks the data, the code and the pre-registration against the frozen manifest first and refuses to run if anything changed. It must be given the SHA-256 of the approved manifest (`--approved-manifest`), copied from the critic review of the freeze.
+- [`tests/test_against_simulation.py`](tests/test_against_simulation.py): generates data with the power simulation, writes it in the raw-data schema, runs the whole pipeline, and checks that every replication gets the same outcome and estimate as the simulation's own procedure (for Q1 with several suite versions, since v0.9, as `q1_reference.py`), including scenarios with frequent suite changes and scale changes up to 30%. Agreement between the two shows they implement the same rules; it does not show the rules are statistically valid.
 - [`tests/test_rules.py`](tests/test_rules.py): unit tests for the data rules (cutoffs, exact quarters, vintages, ranges, source hierarchy, same-day releases, suite versions, entrants) and the analysis (version intercepts, the Q1 fit with a scale per version, the H1 interval, rank deficiency, gates), several with values computed by hand.
 - [`tests/test_lock_h1.py`](tests/test_lock_h1.py): checks that the H1 lock grid (the program of v0.8.1, also used for v0.8.3) gives the same outcomes as the full pipeline, in at least 15 replications of every row that reach the regression.
-- [`tests/test_lock_q1.py`](tests/test_lock_q1.py): the same for the v0.8.2 Q1 lock grid, also against the frozen simulator's Q1 on the same dates, including the realised g.
-- [`tests/test_lock_heldout.py`](tests/test_lock_heldout.py): the same for the held-out grid v0.8.4; it prints only whether the results agree.
-- [`tests/check_outcome_path.py`](tests/check_outcome_path.py): shows that the code that decides H1 and Q1 is the code the lock grids tested.
+- [`tests/test_lock_q1.py`](tests/test_lock_q1.py): the same for the v0.8.2 Q1 lock grid, also against the frozen simulator's Q1 on the same dates, including the realised g. Since v0.9 only its 13 rows with one suite version: with several, that grid's Q1 is the old one.
+- [`tests/q1_reference.py`](tests/q1_reference.py): a second implementation of the v0.9 Q1 and its target, written from the text of the pre-registration alone by a separate Claude agent that did not see the code (same vendor as the author).
+- [`tests/test_lock_q1_v09.py`](tests/test_lock_q1_v09.py): checks `confirmatory.py` and the v0.9 Q1 lock grid against `q1_reference.py`, the full pipeline and, with one suite version, the frozen simulator. It prints only whether the results agree.
+- [`tests/test_lock_heldout.py`](tests/test_lock_heldout.py): the same for the held-out grid v0.8.4 (since v0.9 without CH-6 and CH-8, whose Q1 was the old one); it prints only whether the results agree.
+- [`tests/check_outcome_path.py`](tests/check_outcome_path.py): shows that the code that decides H1 is the code its lock grid tested.
 
 Run the tests (Python 3.10+, numpy, scipy):
 
@@ -17,6 +19,7 @@ python 04-analysis/tests/test_against_simulation.py
 python 04-analysis/tests/test_rules.py
 python 04-analysis/tests/test_lock_h1.py
 python 04-analysis/tests/test_lock_q1.py
+python 04-analysis/tests/test_lock_q1_v09.py
 python 04-analysis/tests/test_lock_heldout.py
 python 04-analysis/tests/check_outcome_path.py
 ```

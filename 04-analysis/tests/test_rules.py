@@ -561,7 +561,7 @@ def test_q1_exclusion_report_by_hand():
     pts = [(ti, 0.5 * ti, vi) for ti, vi in zip(t, v)]
     keep = conf.q1_keep(t, v)
     kept = [p for p, k in zip(pts, keep) if k]
-    ex = conf.q1_exclusion(pts, kept)
+    ex = conf.q1_exclusion(pts, kept, None)
     assert ex["models_dropped_by_version_rule"] == 5 and ex["versions_dropped"] == 2
     assert abs(ex["years_covered_all_versions"] - (0.75 + 0.70 + 0.7499 + 0.80)) < 1e-12
     assert abs(ex["years_covered_kept_versions"] - (0.75 + 0.80)) < 1e-12
@@ -917,17 +917,17 @@ def test_q1_exclusion_with_same_day_version():
     pts = [(x, 0.5 * x + 0.1 * x * x + 0.001 * ((i * 7) % 5), "1") for i, x in enumerate((.1, .5, .9, 1.3, 1.7, 2.1, 2.5, 2.9))]
     both = pts + [(3.3, 2.0, "2"), (3.3, 2.1, "2")]
     assert conf.q1_fit(pts)[0] is not None
-    ex = conf.q1_exclusion(both, pts)
+    without = lambda pts: conf.q1_without_rule({"A": pts})["A"][0]  # noqa: E731
+    ex = conf.q1_exclusion(both, pts, without(both))
     assert ex["qualifies_without_version_rule"] and ex["models_dropped_by_version_rule"] == 2
     assert conf.q1_fit(both)[0] is not None and abs(conf.q1_fit(both)[0] - conf.q1_fit(pts)[0]) < 1e-9
     # its models count towards the six: 5 dated models and 2 on one day qualify
     seven = pts[:5] + both[-2:]
     assert conf.q1_fit(pts[:5])[1].startswith("fewer than 6")
-    assert conf.q1_exclusion(seven, [])["qualifies_without_version_rule"]
-    assert not conf.q1_exclusion(both[-2:], [])["qualifies_without_version_rule"]
+    assert without(seven) is not None and without(both[-2:]) is None
     cap = [dict(developer_id="A", suite_version=v, t=x, ln_c=y, frontier=1, eligible=1) for x, y, v in both]
     a = conf.run_q1(cap)["units"]["A"]
-    assert a["qualifies"] and a["g"] == conf.q1_fit(pts)[0]                     # the primary fit is unchanged
+    assert a["qualifies"] and abs(a["g"] - conf.q1_fit(pts)[0]) < 1e-9                     # the primary fit is unchanged
 
 
 def test_uncalibrated_eci_versions_not_linked():

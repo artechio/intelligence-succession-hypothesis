@@ -8,7 +8,8 @@ procedure". This test:
 2. writes it as raw records in the 03-data schema (dates, horizons in minutes,
    S as a fraction with its standard error, K as a positive rate);
 3. runs 03-data/scripts/prepare.py and 04-analysis/confirmatory.py on them;
-4. runs the simulation's own analyse_h1 and analyse_q1 on the same data, with
+4. runs the simulation's own analyse_h1 and analyse_q1 on the same data (for Q1
+   with several suite versions, since v0.9: the independent q1_reference.py), with
    release times replaced by the study times the pipeline computes from the
    dates (so both see identical inputs);
 5. requires the same outcome in every replication, and the same estimate to
@@ -41,12 +42,14 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "02-model"))
 sys.path.insert(0, str(ROOT / "03-data" / "scripts"))
 sys.path.insert(0, str(ROOT / "04-analysis"))
 sys.dont_write_bytecode = True
 
 import power_simulation as ps  # noqa: E402
+import q1_reference as REF  # noqa: E402
 import prepare as prep  # noqa: E402
 import confirmatory as conf  # noqa: E402
 
@@ -157,7 +160,13 @@ def run_scenario(scenario):
             sim2 = dict(sim)
             sim2["rel"] = sim["rel"].copy()
             sim2["rel"][rows] = rel
-            h, q = ps.analyse_h1(sim2, obs, rows), ps.analyse_q1(sim2, obs, rows)
+            h = ps.analyse_h1(sim2, obs, rows)
+            if sc.get("turnover"):          # v0.9: the frozen simulator has the old Q1, equal only for one suite version
+                fr = obs["frontier"][rows] & sim["valid"][rows]
+                q = REF.run({"d%02d" % d: [(float(rel[d, j]), float(obs["measured"][r, j]), "v%d" % sim["seg"][r, j])
+                                           for j in np.nonzero(fr[d])[0]] for d, r in enumerate(rows)})
+            else:
+                q = ps.analyse_q1(sim2, obs, rows)
             ref_h1, ref_b, ref_q1, ref_a = h["outcome"], h["estimate"], q["outcome"], q["estimate"]
             got_h1, got_q1 = res["h1"]["outcome"], res["q1"]["outcome"]
             if h["cause"]:

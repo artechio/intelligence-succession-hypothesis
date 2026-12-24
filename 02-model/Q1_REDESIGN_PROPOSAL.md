@@ -1,6 +1,6 @@
 # Proposal: a redesigned Q1
 
-**Status:** proposed by the author on 2026-12-24; **not yet approved by the observer.** The registered analysis is unchanged. The lock stays stopped.
+**Status:** proposed by the author on 2026-12-24; **approved by the observer the same day:** the new design (point 1), the interval at 95% as the published rule chose, not 96% (point 2), and points 3 to 5. The text below is as it was put to the observer. The lock stays stopped until the new grid passes.
 
 **Why.** Q1 failed held-out row CH-8. Its fit gives a benchmark version more weight when the version's figures are more spread out, but the target it is judged against does not ([result](LOCK_GRID_HELDOUT_v0.8.4.md)).
 

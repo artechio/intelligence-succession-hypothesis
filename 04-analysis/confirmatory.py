@@ -454,6 +454,7 @@ def run_h1(cap, bnd, window_fe=True, lagged=False, extra_h=False, exclude_dev=No
 
 # ---------------------------------------------------------------- Q1
 
+NO_SPEED = "the average speed on a suite version is not positive"
 G_GRID = np.linspace(-3, 3, 1201)      # Q1: values of g searched (step 0.005)
 G_SAFE = np.where(np.abs(G_GRID) < 1e-9, 1e-9, G_GRID)
 
@@ -489,39 +490,63 @@ def q1_keep(t, sv):
     return keep
 
 
-def q1_fit(pts, equal_scale=False):
-    """Section 6.2, for one developer: ln C_i = a_v + s_v (exp(g tau_i) - 1) / g,
-    tau = t - 2.5, an intercept a_v and a scale s_v for each suite version v,
-    one g; least squares, g profiled over [-3, 3].
-    equal_scale=True (sensitivity 12): one scale shared by all versions.
-    A version whose models share one release date gets an intercept and no scale:
-    its models count, but say nothing about g (fourth GPT-6.2 re-review of v0.8,
-    finding 6: it used to turn the residual sum into NaN). Only the Q1 exclusion
-    report can meet one; the version rule keeps them out of every other fit.
-    Returns (g or None, reason)."""
+def q1_versions(pts):
+    """tau = t - 2.5, figures, and one mask per suite version (in the order of the
+    version names)."""
+    sv = np.array([str(p[2]) for p in pts])
+    return (np.array([p[0] for p in pts]) - 2.5, np.array([p[1] for p in pts]),
+            {v: sv == v for v in sorted(set(sv.tolist()))})
+
+
+def q1_count_reason(pts, equal_scale=False):
+    """Why a developer cannot qualify whatever its figures are; "" if it can."""
     n = len(pts)
     if n < MIN_MODELS_Q1:
-        return None, "fewer than 6 frontier models"
-    tau = np.array([p[0] for p in pts]) - 2.5
-    y = np.array([p[1] for p in pts])
-    sv = np.array([str(p[2]) for p in pts])
-    vers = [sv == v for v in sorted(set(sv.tolist()))]
-    n_scale = 1 if equal_scale else sum(int(len(np.unique(tau[m])) >= 2) for m in vers)
+        return "fewer than 6 frontier models"
+    tau, _, vers = q1_versions(pts)
+    dates = [len(np.unique(tau[m])) for m in vers.values()]
+    n_scale = 1 if equal_scale else sum(int(k >= 2) for k in dates)
     if n - len(vers) - n_scale - 1 < 2:
-        return None, "fewer than 2 residual degrees of freedom"
-    if not any(len(np.unique(tau[m])) >= 3 for m in vers) and not equal_scale:
-        return None, "no suite version with 3 release dates"
-    syy = np.zeros(len(G_GRID))
-    suy_all = np.zeros(len(G_GRID))
-    suu_all = np.zeros(len(G_GRID))
-    tot = np.zeros(len(G_GRID))
+        return "fewer than 2 residual degrees of freedom"
+    if max(dates) < 3 and not equal_scale:
+        return "no suite version with 3 release dates"
+    return ""
+
+
+def q1_speeds(developers):
+    """v0.9 (observer's decision, 2026-12-24): the industry's average speed on each
+    suite version. Over the developers that pass q1_count_reason: the sum of
+    (t - mean t)(ln C - mean ln C) over the sum of (t - mean t)^2, means per
+    developer and version. A version on which no developer has two release dates
+    has no speed; it has no scale either, so none is needed."""
+    sxx, sxy = {}, {}
+    for pts in developers:
+        tau, y, vers = q1_versions(pts)
+        for v, m in vers.items():
+            if len(np.unique(tau[m])) >= 2:
+                x = tau[m] - tau[m].mean()
+                sxx[v] = sxx.get(v, 0.0) + float(x @ x)
+                sxy[v] = sxy.get(v, 0.0) + float(x @ (y[m] - y[m].mean()))
+    return {v: sxy[v] / sxx[v] for v in sorted(sxx)}
+
+
+def q1_curve(pts, speeds=None, equal_scale=False):
+    """The Q1 criterion for one developer at every g in G_GRID, and the fitted
+    scales: the residual sum of squares of ln C / b_v on an intercept and a scale
+    per suite version, b_v = speeds[v]. speeds=None: ln C as it is, which gives the
+    same g when there is one version. equal_scale=True (sensitivity 12): one scale
+    shared by all versions, ln C as it is."""
+    tau, y, vers = q1_versions(pts)
+    syy, suy_all, suu_all, tot = (np.zeros(len(G_GRID)) for _ in range(4))
     scales = []
-    for m in vers:
+    for v, m in vers.items():
         if len(np.unique(tau[m])) < 2:
             continue
         U = g_basis(tau[m])
         U = U - U.mean(0)
         yy = y[m] - y[m].mean()
+        if speeds is not None and not equal_scale:
+            yy = yy / speeds[v]
         suu = (U * U).sum(0)
         suy = yy @ U
         syy += yy @ yy
@@ -529,17 +554,46 @@ def q1_fit(pts, equal_scale=False):
         suu_all += suu
         tot += yy @ yy - suy * suy / suu
         scales.append(suy / suu)
-    if equal_scale:
-        if not np.all(suu_all > 0):
-            return None, "rank deficient"
+    if equal_scale and np.all(suu_all > 0):
         tot = syy - suy_all * suy_all / suu_all
         scales = [suy_all / suu_all]
+    return tot, scales
+
+
+def q1_fit(pts, equal_scale=False, speeds=None):
+    """Section 6.2, for one developer: ln C_i / b_v = a_v + s_v (exp(g tau_i) - 1) / g,
+    tau = t - 2.5, an intercept a_v and a scale s_v for each suite version v, one g;
+    least squares, g profiled over [-3, 3]. b_v (speeds) is the industry's average
+    speed on the version, so that multiplying a version's figures by a constant
+    changes nothing (v0.9; see q1_speeds and q1_curve).
+    A version whose models share one release date gets an intercept and no scale:
+    its models count, but say nothing about g (fourth GPT-6.2 re-review of v0.8,
+    finding 6: it used to turn the residual sum into NaN). Only the Q1 exclusion
+    report can meet one; the version rule keeps them out of every other fit.
+    Returns (g or None, reason)."""
+    reason = q1_count_reason(pts, equal_scale)
+    if reason:
+        return None, reason
+    tot, scales = q1_curve(pts, speeds, equal_scale)
+    if not scales:
+        return None, "rank deficient"
     g, i = refine(tot)
     if i in (0, len(G_GRID) - 1):
         return None, "g at the edge of the search range"
     if np.any(np.array(scales)[:, i] <= 0):
         return None, "a fitted version scale not positive"
     return g, ""
+
+
+def q1_fits(units, equal_scale=False, use_speeds=True):
+    """({unit: (g or None, reason)}, speeds). units: {unit: points}. If a version's
+    average speed is not positive, no developer has a fit."""
+    if equal_scale or not use_speeds:
+        return {u: q1_fit(p, equal_scale) for u, p in units.items()}, None
+    speeds = q1_speeds([p for p in units.values() if not q1_count_reason(p)])
+    if any(not b > 0 for b in speeds.values()):
+        return {u: (None, q1_count_reason(p) or NO_SPEED) for u, p in units.items()}, speeds
+    return {u: q1_fit(p, speeds=speeds) for u, p in units.items()}, speeds
 
 
 def covered_years(pts):
@@ -556,12 +610,12 @@ def covered_years(pts):
     return total
 
 
-def q1_exclusion(pts_all, pts_kept, equal_scale=False):
+def q1_exclusion(pts_all, pts_kept, g_without):
     """v0.8 (observer's decision, 2026-12-22; GPT-6.2 re-review of v0.8, finding 3):
-    what the Q1 version rule drops for one developer. Reported, not used."""
+    what the Q1 version rule drops for one developer. Reported, not used.
+    g_without: the developer's g when nobody's short versions are dropped, or None."""
     v_all = {p[2] for p in pts_all}
     v_kept = {p[2] for p in pts_kept}
-    g_without, _ = q1_fit(pts_all, equal_scale) if pts_all else (None, "")
     return dict(models_dropped_by_version_rule=len(pts_all) - len(pts_kept),
                 versions_dropped=len(v_all - v_kept),
                 years_covered_all_versions=covered_years(pts_all) if pts_all else 0.0,
@@ -582,24 +636,33 @@ def q1_exclusion_summary(per):
                 study_years=T_END)
 
 
+def q1_without_rule(every, equal_scale=False, use_speeds=True):
+    """Every developer's fit when no version is dropped (for the exclusion report)."""
+    return q1_fits(every, equal_scale, use_speeds)[0]
+
+
 def run_q1(cap, by_version=False, equal_scale=False):
-    units = models_by(cap, by_version)
-    per = {}
-    for u, (dev, models) in sorted(units.items()):
-        pts_all = [p for p in models if 0 < p[0] <= T_END]
-        n_all = len(pts_all)
-        pts = pts_all
-        if pts:
-            keep = q1_keep([p[0] for p in pts], [str(p[2]) for p in pts])
-            pts = [p for p, k in zip(pts, keep) if k]
-        g_d, reason = q1_fit(pts, equal_scale)
-        per[u] = dict(n_models_before_version_rule=n_all, n_models=len(pts), n_versions=len({p[2] for p in pts}), g=g_d,
-                      qualifies=g_d is not None, reason=reason)
-        per[u].update(q1_exclusion(pts_all, pts, equal_scale))
+    """Section 6.2. by_version (sensitivity 10): a unit has one version, so the
+    speeds would change nothing and are not used."""
+    per, every, kept = {}, {}, {}
+    for u, (dev, models) in sorted(models_by(cap, by_version).items()):
+        every[u] = [p for p in models if 0 < p[0] <= T_END]
+        keep = q1_keep([p[0] for p in every[u]], [str(p[2]) for p in every[u]]) if every[u] else []
+        kept[u] = [p for p, k in zip(every[u], keep) if k]
+    fits, speeds = q1_fits(kept, equal_scale, not by_version)
+    without = q1_without_rule(every, equal_scale, not by_version)
+    for u, (g_d, reason) in fits.items():
+        pts = kept[u]
+        per[u] = dict(n_models_before_version_rule=len(every[u]), n_models=len(pts), n_versions=len({p[2] for p in pts}),
+                      g=g_d, qualifies=g_d is not None, reason=reason)
+        per[u].update(q1_exclusion(every[u], pts, without[u][0]))
     acc = [v["g"] for v in per.values() if v["qualifies"]]
     qual = [u for u, v in per.items() if v["qualifies"]]
-    out = dict(units=per, n_units=len(acc), estimate=None, lo=None, hi=None,
+    out = dict(units=per, n_units=len(acc), estimate=None, lo=None, hi=None, version_speeds=speeds,
                exclusion=q1_exclusion_summary(per))
+    if speeds and any(not b > 0 for b in speeds.values()):
+        out.update(outcome=NOT_ID, reason=NO_SPEED)
+        return out
     if n_developers(qual) < MIN_DEVS:
         out.update(outcome=NOT_ID, reason="gate: fewer than %d qualifying developers" % MIN_DEVS)
         return out
@@ -880,6 +943,9 @@ def report(res, manifest_note):
             v["years_covered_all_versions"], v["years_covered_kept_versions"],
             "yes" if v["qualifies_without_version_rule"] else "no", "yes" if v["qualifies"] else "no"))
     L.append("")
+    if q1["version_speeds"]:
+        L += ["Average speed on each suite version, by which its figures are divided in the Q1 fit (ln C per year, "
+              "section 6.2): %s." % ", ".join("%s: %.3f" % x for x in q1["version_speeds"].items()), ""]
     stalled = [u for u, v in q1["units"].items() if not v["qualifies"]]
     L += ["Developers not qualifying for Q1: %s." % (", ".join("%s (%s)" % (u, q1["units"][u]["reason"])
                                                               for u in stalled) or "none"), ""]

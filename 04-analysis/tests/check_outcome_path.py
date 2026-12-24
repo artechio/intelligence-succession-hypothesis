@@ -1,7 +1,8 @@
-"""Has the code that decides H1 or Q1 changed since the lock grids ran?
+"""Has the code that decides H1 changed since its lock grid ran? (Q1: until 172fdf1
+its code was that of the v0.8.2 grid; it was redesigned in v0.9 and has a new one.)
 
 Compares, between a grid's freeze commit and the working copy, every function and
-constant of 04-analysis/confirmatory.py that run_h1 or run_q1 can reach, and the
+constant of 04-analysis/confirmatory.py that run_h1 can reach, and the
 calendar functions of 03-data/scripts/prepare.py that the lock programs use.
 Comments and docstrings are ignored. Run: python 04-analysis/tests/check_outcome_path.py
 """
@@ -12,8 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONF, PREP = "04-analysis/confirmatory.py", "03-data/scripts/prepare.py"
-CASES = (("21e3650", CONF, ("run_h1", "run_q1")),          # H1 grid v0.8.3 (and Q1's code as it was then)
-         ("ed9e46c", CONF, ("run_q1",)),                    # Q1 grid v0.8.2
+CASES = (("21e3650", CONF, ("run_h1",)),                    # H1 grid v0.8.3; Q1 was redesigned in v0.9
          ("21e3650", PREP, ("target_quarter", "boundary_dates", "study_time")))
 
 

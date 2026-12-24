@@ -85,7 +85,10 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             f()
             print("ok", name)
-    rows = [r for r in G.ROWS if r[1] in G.LAMBDA]
+    # since v0.9 (Q1 redesigned) without CH-6 and CH-8, whose suite versions change
+    # scale: the grid's Q1 there is the old one (checked until 172fdf1)
+    rows = [r for r in G.ROWS if r[1] in G.LAMBDA and not (r[2] == "Q1" and r[3].get("turnover"))]
+    assert len(rows) == 8
     with ProcessPoolExecutor(max_workers=max(1, min(10, (os.cpu_count() or 2) - 4))) as ex:
         out = list(ex.map(one_row, rows))
     for name, ok, n, reached in out:

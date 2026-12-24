@@ -1,4 +1,7 @@
-"""Checks 02-model/lock_q1_v082.py, the v0.8.2 lock-grid simulator for Q1:
+"""Checks 02-model/lock_q1_v082.py, the v0.8.2 lock-grid simulator for Q1.
+Since v0.9 only in its rows with ONE suite version: Q1 was redesigned, and with
+several versions the current confirmatory.py differs from that grid's on purpose
+(all 37 rows were checked until 172fdf1; the new Q1: test_lock_q1_v09.py):
 
 1. on calendar-day dates it gives the same outcome, estimate, bounds and realised
    g as the frozen simulator's own Q1 (power_simulation.analyse_q1) given the
@@ -96,12 +99,12 @@ if __name__ == "__main__":
             print("ok", name)
     total, low, pipes = {}, [], 0
     with ProcessPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) // 2))) as ex:
-        for row, passed, piped, seen in ex.map(one_row, sorted(L.ROWS, key=lambda r: r[1] not in ("Q1-15", "Q1-24", "HO7-4", "HO7-6"))):
+        for row, passed, piped, seen in ex.map(one_row, [r for r in L.ROWS if not ps.SC[r[2]].get("turnover")]):
             low.append((passed, row))
             pipes += piped
             for k, v in seen.items():
                 total[k] = total.get(k, 0) + v
-    assert set(total) == set(L.OUTCOMES), total
+    assert len(low) == 13 and set(total) >= set(L.OUTCOMES) - {conf.NOT_ID}, total
     assert min(low)[0] >= WANT, sorted(low)[:3]
-    print("PASS: %d replications of the 37 Q1 rows equal the frozen simulator's Q1 on calendar dates: %s; at least %d in "
+    print("PASS: %d replications of the 13 Q1 rows with one suite version equal the frozen simulator's Q1 on calendar dates: %s; at least %d in "
           "every row pass the gate; %d also equal the full pipeline" % (sum(total.values()), dict(sorted(total.items())), min(low)[0], pipes))
