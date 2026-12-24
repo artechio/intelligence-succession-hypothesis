@@ -197,7 +197,29 @@ Added after the chat, 2026-12-24. The answer, with the critic's reasons, is in [
 
 ## λ and numbers of replications used
 
-*Added before the freeze.*
+Added before the freeze, 2026-12-24. Targets: β = 0.5 for H1 rows, g = 0.105 for Q1 rows. No row was dropped and none reaches a cap. The pilot (seed 20841224) printed only the numbers shown here.
+
+| Row | λ, starting value | λ used | Check: mean on 60 other populations (standard error) | Pilot: runs with an estimate | Replications |
+|---|---|---|---|---|---|
+| CH-1 | 0.4592 | 0.4696 | 0.4999 (0.0014) | 19,890 of 20,000 (99.450%) | 35,000 |
+| CH-2 | 0.6709 | 0.6569 | 0.4951 (0.0015) | 19,959 of 20,000 (99.795%) | 35,000 |
+| CH-3 | 0.3514 | 0.3508 | 0.5013 (0.0007) | 20,000 of 20,000 (100.000%) | 30,000 |
+| CH-4 | 0.4092 | 0.4088 | 0.4987 (0.0011) | 13,505 of 20,000 (67.525%) | 45,000 |
+| CH-5 | 0.7244 | 0.7250 | 0.1052 (0.0002) | 20,000 of 20,000 (100.000%) | 30,000 |
+| CH-6 | 0.6682 | 0.6701 | 0.1050 (0.0001) | 20,000 of 20,000 (100.000%) | 30,000 |
+| CH-7 | 0.4674 | 0.4708 | 0.1050 (0.0001) | 20,000 of 20,000 (100.000%) | 30,000 |
+| CH-8 | 0.7072 | 0.7044 | 0.1052 (0.0002) | 20,000 of 20,000 (100.000%) | 30,000 |
+| CH-R1 | 0.6994 | 0.7003 | 0.4967 (0.0017) | 19,998 of 20,000 (99.990%) | 35,000 |
+| CH-R2 | 0.4217 | 0.4362 | 0.4998 (0.0018) | 20,000 of 20,000 (100.000%) | 30,000 |
+
+**Before the freeze** the program ran every row without a crash, and on 15 to 30 replications a row gave the same result as the full pipeline ([`test_lock_heldout.py`](../04-analysis/tests/test_lock_heldout.py), which prints only whether they agree). The author has seen no outcome and no error count of these rows.
+
+## The code audit, before the run
+
+Step 3 of the order of work. The six answers are in [`05-critique/`](../05-critique/README.md); the author reproduced every reported defect and fixed those listed in the response in `172fdf1`.
+- **One fix changes which records H1 can see:** a figure of S or K for another period that ends on the same day no longer replaces the right one (part B, defect 1). By step 3 and the observer's own rule, H1's grid would be run again first. **The observer made a one-off exception before the fix was written** (2026-12-24): the simulation has one figure per period and does not run that code, so a rerun could not test the fix.
+- **`prepare.py` now stops at malformed records** (a `|` in a developer identifier, a contradictory version order, a date in another form), which the observer allowed without a new grid.
+- **What decides H1 and Q1 is unchanged:** [`check_outcome_path.py`](../04-analysis/tests/check_outcome_path.py) finds all 46 functions and constants that `run_h1` and `run_q1` reach identical to the freeze commit of v0.8.3, and all 21 that `run_q1` reaches identical to that of v0.8.2. Rows H1-1 and Q1-1 give exactly their committed counts.
 
 ## Errata
 
