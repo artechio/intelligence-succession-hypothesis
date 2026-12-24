@@ -180,7 +180,20 @@ Q1:
 
 ## The critic's scenarios
 
-*Added after the chat.*
+Added after the chat, 2026-12-24. The answer, with the critic's reasons, is in [`HELDOUT_ROWS_v0.8.4.md`](HELDOUT_ROWS_v0.8.4.md).
+
+| Row | Test | Options | Noise | Developers | Status |
+|---|---|---|---|---|---|
+| CH-1 | H1 | `{'s_missing': 0.08, 's_missing_slow': 0.3, 'rho_zk_year': 0.65, 'k_sigma': 0.5, 'idio': 0.15}` | very precise | 20 | tested |
+| CH-2 | H1 | `{'variant': 'industry shocks', 'release_timing': 1.3, 'designation_low': 0.25, 'idio': 0.2}` | precise | 18 | tested |
+| CH-3 | H1 | `{'s_ar': -0.6, 's_mult': 2.0, 'rho_zk_year': 0.8, 'k_sigma': 0.6}` | very precise | 20 | tested |
+| CH-4 | H1 | `{'variant': 'heterogeneous', 'turnover': 'scale', 'scale': (0.6, 1.5), 'gap': (1.2, 2.0), 'rho_zk_year': 0.7, 'k_sigma': 0.45}` | very precise | 20 | tested |
+| CH-5 | Q1 | `{'variant': 'industry shocks', 'release_timing': 1.7, 'designation_low': 0.4, 'idio': 0.2}` | today | 20 | tested |
+| CH-6 | Q1 | `{'turnover': 'scale', 'gap': (0.85, 1.4), 'scale': (0.4, 1.8), 'designation_miss': 0.15, 'release_timing': 1.2}` | today | 20 | tested |
+| CH-7 | Q1 | `{'variant': 'smooth', 'idio': 0.3, 'release_timing': 1.5, 'designation_low': 0.35}` | precise | 20 | tested |
+| CH-8 | Q1 | `{'variant': 'industry shocks', 'turnover': 'scale', 'gap': (1.3, 2.2), 'scale': (0.6, 1.6), 'designation_low': 0.3, 'release_timing': 0.8}` | precise | 20 | tested |
+| CH-R1 | H1 | `{'selective': 0.15, 's_ar': 0.6, 's_missing_slow': 0.25, 'idio': 0.2}` | very precise | 20 | reported |
+| CH-R2 | H1 | `{'selective': 0.1, 'release_timing': 1.3, 'rho_zk_year': 0.7, 'k_sigma': 0.5, 'idio': 0.2}` | very precise | 20 | reported |
 
 ## λ and numbers of replications used
 
