@@ -16,7 +16,7 @@ The author accepts the verdict and all ten findings.
 
 - **Q1 has a new lock grid and passes it** (finding 1). It runs the registered Q1 code on calendar dates, with every row at full size. The observer approved the plan before the run.
 - **The test near the conditioning limit found a real weakness in H1's solver** (finding 2). Its bound is accurate up to a condition number of 10⁷. From there to the limit of 10⁸ errors of up to 12% of the interval's half-width were seen, and 2 of 600 designs just below the limit got a wrong decision. An earlier statement in the pre-registration was too favourable and is corrected.
-- **H1's procedure is not changed so far.** The numerical limits of findings 2, 3 and 5 are documented. Whether to fix the one from finding 2 is now the observer's decision. A change would need another H1 grid; the designs in the last one never went above a condition number of 2,070.
+- **H1's calculation is corrected, and H1 passes a new lock grid** (v0.8.3). The observer decided this after the first version of this response (`16fa4cc`), which had only documented the weakness. The formula, the limit and the decision rule are unchanged.
 - **Limitations that remain:** findings 6 to 10, stated more plainly.
 
 `power_simulation.py` is still identical to the freeze commit `e4044c8`. No confirmatory data exist, so no result was affected.
@@ -26,8 +26,8 @@ The author accepts the verdict and all ten findings.
 | # | Severity | Finding | Response | Now |
 |---|---|---|---|---|
 | 1 | Major | The lock condition combines H1's new grid with a Q1 grid that used the old simulator | **Accepted.** | **Done:** a new Q1 grid, v0.8.2 (below). It replaces the v0.8 grid in the lock condition. |
-| 2 | Major | The conditioning limit was never exercised | **Accepted; the critic was right to ask.** | **Tested** against 60-digit arithmetic (below). The author's accuracy criterion is not met close to the limit. Documented in §6.1. **Observer:** whether to change the solver or the limit. |
-| 3 | Minor | The scaling does not make the code independent of units in every case | **Accepted; reproduced.** A column scaled by 1e-160 gives an infinite variance, one by about 1e308 a variance of 0. | **Text narrowed** (§6.1). Code not changed: the registered columns come nowhere near these sizes. |
+| 2 | Major | The conditioning limit was never exercised | **Accepted; the critic was right to ask.** | **Tested** against 60-digit arithmetic (below). The author's accuracy criterion was not met close to the limit. **Fixed:** the clustered variance is computed in a more accurate way, and H1's lock grid was run again (below). |
+| 3 | Minor | The scaling does not make the code independent of units in every case | **Accepted; reproduced.** A column scaled by 1e-160 gives an infinite variance, one by about 1e308 a variance of 0. | **Mostly fixed** with finding 2: in the case checked, factors from 1e-300 to 1e307 only rescale the interval; 1e308 still fails. **Text narrowed** (§6.1). |
 | 4 | Minor | Reliability and H1 need different degrees of freedom | **Accepted.** | **Fixed:** reliability is given only when H1 accepts the design on both rules. A test covers the two cases the critic named. |
 | 5 | Minor | Underflow and overflow remain in the uncertainty and range arithmetic | **Accepted; reproduced.** A rounding step of 3e-162 adds a variance of 0; a range near 1.7e308 has an infinite midpoint and is excluded. | **Text only** (§5.2). `prepare.py` decides which records H1 sees, and no real figure comes near these sizes. |
 | 6 | Major | A grid near the threshold does not show error control for every true value | **Accepted.** | **Text** (§6.6): the grids show control in the simulated scenarios, not over every process. **Checked** on both sides of 0.5 (below). |
@@ -59,6 +59,7 @@ The author accepts the verdict and all ten findings.
 
 ## The conditioning limit (finding 2)
 
+**Before the correction.**
 [`diag_v08_near_collinear`](../02-model/dev_v08/diag_v08_near_collinear.log) builds 60 designs at each of 11 condition numbers from 10³ to 10¹⁰: five families of near collinearity, with 4, 10 and 20 developers. It compares the registered solver with 60-digit arithmetic. Exact lower bounds were placed 5% of a half-width above or below 0.5. After the first result was known, 600 more designs were drawn at three of the condition numbers, because the largest of 60 is not a bound. Nor is the largest of 660.
 
 | Condition number | Largest error of the lower bound seen, in half-widths | Wrong decisions |
@@ -72,8 +73,14 @@ The author accepts the verdict and all ten findings.
 
 - **The criterion:** an error of at most 1% of the half-width, and no wrong decision, in every design below the limit. **It is not met.** The author wrote the criterion, and the expectation that it would fail near the limit, into the script before running it. Script and log were committed together, so the git history does not show that order.
 - **The cause is known.** The middle matrix of the clustered variance is formed first, so rounding error grows with the square of the condition number. Summing the same formula by developer scores keeps the clustered interval accurate to about 10⁻⁷ at the limit. The coefficient and the classical interval are not affected.
-- **What it means for the study.** Real designs should be far from this range: the largest condition number in 4,870,000 simulated runs was 2,070. The report prints the condition number, and §6.1 proposes what the write-up would have to state above 10⁷ (author's rule, not yet approved).
-- **Open for the observer.** The better formula, or a limit of 10⁷, would change how H1 reaches its outcome. Under the rule the observer approved on 2026-12-23, that needs a new H1 grid. The observer had agreed to leave H1's method unchanged, but before this result was known. The choices are to keep the solver and the limit with the caveat, to lower the limit, or to use the better formula.
+- **What it means for the study.** Real designs should be far from this range: the largest condition number in 4,870,000 simulated runs was 2,070. The report prints the condition number.
+
+**The correction.** The choices were to keep the calculation with a warning, to lower the limit, or to use the better formula. The observer chose the formula and a new H1 grid ("Fix and rerun H1", 2026-12-24), as the author recommended.
+
+- **Same test, same designs, after the correction** ([log](../02-model/dev_v08/diag_v08_near_collinear_fixed.log)): the largest error at 0.99 × 10⁸ is below 0.00001% of the half-width, with 0 wrong decisions in 660 designs. The criterion is met at every condition number tested below the limit.
+- **A new rule test** compares the interval with exact rational arithmetic on 12 designs close to the limit. It fails on the old code.
+- **The new H1 grid, v0.8.3, is met** ([plan](../02-model/LOCK_GRID_H1_v0.8.3.md) `2508700`, code `21e3650`, one run, [results](../02-model/lock_h1_v083_results.md)): 36 of 36 tested rows, 72 rates, all at full size, highest 1.90%. Three of the five selective-attribution rows are above the limit again (3.5–6.8% of identifiable runs).
+- **What the grid does not show.** Its largest condition number is 1,046, so it does not test the correction near the limit; the high-precision comparison does. The rows were known and a pass was expected.
 
 ## Both sides of the threshold (finding 6)
 
@@ -88,14 +95,14 @@ Four H1 rows, 10,000 runs at each of six true values of β; the value 0.5 comes 
 | Open item | How to do it |
 |---|---|
 | The pipeline tests | `python 04-analysis/tests/test_lock_h1.py`, `test_lock_q1.py` and `test_against_simulation.py`; each takes about a minute or less on the author's machine |
-| One complete seeded grid row | `python 02-model/lock_q1_v082.py --row Q1-1` reruns a Q1 row and compares every block with the committed counts |
-| The counts and hashes | The author recounted both grids' verdicts from the saved counts with separate code: same result. The file hashes in both results files match their freeze commits |
+| One complete seeded grid row | `python 02-model/lock_h1_v083.py --row H1-1` and `python 02-model/lock_q1_v082.py --row Q1-1` rerun a row and compare every block with the committed counts |
+| The counts and hashes | The author recounted the verdicts of the v0.8.1, v0.8.2 and v0.8.3 grids from the saved counts with separate code: same result. The file hashes in the results files match their freeze commits |
 
-The hash of `confirmatory.py` in the H1 results is that of its own freeze commit, `198d116`. The file has changed once since, in `reliability()`, which decides nothing. With the changed file, the first block of each of the 41 H1 rows gives exactly the committed counts. The grid switches `reliability()` off, so this shows that the rest of the procedure is unchanged; the change itself is covered by the rule test.
+**Which `confirmatory.py` each grid used.** The file changed between the Q1 grid (`ed9e46c`) and the v0.8.3 H1 grid (`21e3650`), only in the function that computes H1's interval, which Q1 does not use. `test_lock_q1.py` still passes. With the corrected code, the first block of each of the 41 rows of the v0.8.1 grid gives exactly the committed counts.
 
 ## Tests
 
-- **29 rule tests pass.** One was extended, for finding 4.
+- **30 rule tests pass.** One was extended, for finding 4, and one is new, for findings 2 and 3.
 - **Parity test:** 1,800 of 1,800 replications agree.
 - **`test_lock_h1.py`:** 668 replications agree with the full pipeline.
 - **`test_lock_q1.py` (new):** 1,175 replications agree with the frozen simulator's Q1 on the same dates, 222 of them also with the full pipeline.

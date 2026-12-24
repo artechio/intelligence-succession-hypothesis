@@ -1,6 +1,6 @@
 # Mathematical model
 
-**Status:** 🟡 Draft v0.8. The v0.8 lock grid passed, with the H1 procedure of that time: all 73 tested rows pass (section 5), with 9 of 220 rates at reduced power and selective attribution reported, not tested. The critic's review of v0.8 requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-response.md)); the observer's decisions on it are implemented as report additions. A second review, with a repository archive, again requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-2.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-2-response.md)); it confirms the grid's arithmetic and the freeze, and found one data-rule defect, now fixed. A third review requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3-response.md)); two further post-hoc diagnostics (whole-day release dates; H1 calibration on 20 populations) leave every tested rate within its limit. H1's solver has changed since the grid. A [bridging check](bridge_h1_v08_results.md) finds no changed outcome, and a new H1 grid, [v0.8.1](LOCK_GRID_H1_v0.8.1.md), [passes](lock_h1_v081_results.md) all 36 tested rows with the current procedure (section 5).
+**Status:** 🟡 Draft v0.8. The v0.8 lock grid passed, with the H1 procedure of that time: all 73 tested rows pass (section 5), with 9 of 220 rates at reduced power and selective attribution reported, not tested. The critic's review of v0.8 requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-response.md)); the observer's decisions on it are implemented as report additions. A second review, with a repository archive, again requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-2.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-2-response.md)); it confirms the grid's arithmetic and the freeze, and found one data-rule defect, now fixed. A third review requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3-response.md)); two further post-hoc diagnostics (whole-day release dates; H1 calibration on 20 populations) leave every tested rate within its limit. H1's solver has changed since the grid. A [bridging check](bridge_h1_v08_results.md) finds no changed outcome, and a new H1 grid, [v0.8.1](LOCK_GRID_H1_v0.8.1.md), [passes](lock_h1_v081_results.md) all 36 tested rows. After the sixth review the solver was corrected, and H1 passes again in [v0.8.3](LOCK_GRID_H1_v0.8.3.md) ([results](lock_h1_v083_results.md)); Q1 passes its own grid, [v0.8.2](LOCK_GRID_Q1_v0.8.2.md) (section 5).
 **Critic reviews:**
 - v0.3: [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md).
 - v0.4: [GPT-6.2 re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md) ("request major changes"); [Claude Fable 5.2 internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md) (same vendor, supplementary); [response to both](../05-critique/methodology-v0.4-2026-12-20-response.md).
@@ -238,7 +238,15 @@ The grid ([`LOCK_GRID_v0.8.md`](LOCK_GRID_v0.8.md)) was committed alone (`3ee3e3
 - **The two v0.7 Q1 failures (Q1-15, HO7-4) pass because Q1 now declines to answer:** with versions every six to twelve months it is "not identifiable" in 99.2–99.9% of runs. Their conditional rates were tested at 1% and 9% power. Q1-24, HO7-3 and HO7-6 are also at reduced power (8–12%); the grid named Q1-24 in advance but not HO7-3 or HO7-6 (erratum in the grid file).
 - **Selective attribution still breaks H1 at the threshold.** The reported rows, outside H1's registered assumption, give 2.2% (×0.02 strength), 3.3% (×0.05), 6.8% (×0.25 with industry shocks) and 4.2% (HO7-1, the v0.7 failure) false "supported". v0.8 does not withstand this; it makes H1's error control conditional on its absence.
 
-### Lock grid (v0.8.1, H1 only): met
+### Lock grid (v0.8.3, H1 only): met
+
+The v0.8.1 grid again, with new seeds, after H1's clustered variance was corrected (observer's decision, 2026-12-24): [`LOCK_GRID_H1_v0.8.3.md`](LOCK_GRID_H1_v0.8.3.md) (`2508700`), then the code, [`lock_h1_v083.py`](lock_h1_v083.py) (`21e3650`), then one run ([results](lock_h1_v083_results.md); [counts](lock_h1_v083_counts.json); [log](lock_h1_v083_run.log)).
+
+- **All 36 tested rows pass**, at 72 rates, all at full size (4,870,000 replications). The highest is 1.90% (HO7-2).
+- **Selective attribution still breaks H1:** H1-R2 (3.5%), H1-R3 (6.8%) and HO7-1 (4.7% of identifiable runs) are above the limit.
+- **The correction itself is tested elsewhere:** the [comparison with 60-digit arithmetic](dev_v08/diag_v08_near_collinear_fixed.log). No design in the grid comes near the conditioning limit (largest condition number 1,046).
+
+### Lock grid (v0.8.1, H1 only): met, replaced by v0.8.3
 
 H1's solver changed and a conditioning limit was added after the v0.8 grid, so the observer decided on a new H1 grid. [`LOCK_GRID_H1_v0.8.1.md`](LOCK_GRID_H1_v0.8.1.md) (`cf441c8`) and then the code, [`lock_h1_v081.py`](lock_h1_v081.py) (`198d116`), were committed before its one run ([results](lock_h1_v081_results.md); [counts](lock_h1_v081_counts.json); [log](lock_h1_v081_run.log)). The data come from the frozen simulator; the analysis is the registered `run_h1`.
 
@@ -252,7 +260,7 @@ The v0.8 grid tested the frozen simulator's copy of Q1, on continuous release ti
 
 - **All 37 rows pass**, at 148 rates, all at full size (35,395,000 replications). The highest is 2.51% (Q1-11), against a limit of about 2.8%. Rows with suite changes sit close to the nominal 2.5%.
 - **Q1-15, Q1-24, HO7-4 and HO7-6**, at reduced power in v0.8, give 1.3–2.5% in about 29,000–31,000 runs that pass the gate. Q1 still passes its gate there in under 1% of runs.
-- **No new held-out rows.** This grid and v0.8.1 together are the lock condition on the simulation. They show control of false results in these scenarios, not for every possible true process.
+- **No new held-out rows.** This grid and v0.8.3 together are the lock condition on the simulation. They show control of false results in these scenarios, not for every possible true process.
 
 ### Lock grid (v0.7): not met
 
@@ -371,6 +379,7 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] New H1 lock grid with the current procedure, v0.8.1 (observer's decision; section 5): met, 36 of 36 tested rows
 - [x] Critic review of that response and of the v0.8.1 grid ([sixth re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-23-rereview-6.md)): "request major changes"; [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-23-rereview-6-response.md) written, with a high-precision test of the H1 solver, which is inaccurate close to its conditioning limit ([log](dev_v08/diag_v08_near_collinear.log)) and H1 rates on both sides of the threshold ([log](dev_v08/diag_v08_threshold.log))
 - [x] New Q1 lock grid with the current procedure and calendar dates, v0.8.2 (observer's decision; section 5): met, 37 of 37 rows
+- [x] H1's solver corrected and its lock grid run again, v0.8.3 (observer's decision; section 5): met, 36 of 36 tested rows
 - [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 
