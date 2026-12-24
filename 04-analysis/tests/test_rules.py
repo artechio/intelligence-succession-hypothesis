@@ -856,7 +856,7 @@ def test_h1_interval_near_the_conditioning_limit():
     assert worst < 1e-5, worst
     X = np.column_stack([rng.normal(size=(16, 1)), D])           # units: the interval only changes its scale
     a = conf.wider_interval(X, y, dev)
-    for f in (1e-160, 1e160):
+    for f in (1e-300, 1e-160, 1e160, 1e307):
         c = conf.wider_interval(X * np.array([f] + [1.0] * 7), y, dev)
         assert abs(c[1][0] * f / a[1][0] - 1) < 1e-9 and abs(c[0][0] * f / a[0][0] - 1) < 1e-9
 

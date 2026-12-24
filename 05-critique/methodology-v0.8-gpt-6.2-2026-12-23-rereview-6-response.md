@@ -16,7 +16,7 @@ The author accepts the verdict and all ten findings.
 
 - **Q1 has a new lock grid and passes it** (finding 1). It runs the registered Q1 code on calendar dates, with every row at full size. The observer approved the plan before the run.
 - **The test near the conditioning limit found a real weakness in H1's solver** (finding 2). Its bound is accurate up to a condition number of 10⁷. From there to the limit of 10⁸ errors of up to 12% of the interval's half-width were seen, and 2 of 600 designs just below the limit got a wrong decision. An earlier statement in the pre-registration was too favourable and is corrected.
-- **H1's calculation is corrected, and H1 passes a new lock grid** (v0.8.3). The observer decided this after the first version of this response (`16fa4cc`), which had only documented the weakness. The formula, the limit and the decision rule are unchanged.
+- **H1's calculation is corrected, and H1 passes a new lock grid** (v0.8.3). The observer decided this after the first version of this response (`16fa4cc`), which had only documented the weakness. The formula, the limit and the decision rule are unchanged. The grid's other choices, and its pairing with v0.8.2 as the lock condition, were carried over by the author from the grids the observer had approved, and were not put to the observer again.
 - **Limitations that remain:** findings 6 to 10, stated more plainly.
 
 `power_simulation.py` is still identical to the freeze commit `e4044c8`. No confirmatory data exist, so no result was affected.
@@ -27,7 +27,7 @@ The author accepts the verdict and all ten findings.
 |---|---|---|---|---|
 | 1 | Major | The lock condition combines H1's new grid with a Q1 grid that used the old simulator | **Accepted.** | **Done:** a new Q1 grid, v0.8.2 (below). It replaces the v0.8 grid in the lock condition. |
 | 2 | Major | The conditioning limit was never exercised | **Accepted; the critic was right to ask.** | **Tested** against 60-digit arithmetic (below). The author's accuracy criterion was not met close to the limit. **Fixed:** the clustered variance is computed in a more accurate way, and H1's lock grid was run again (below). |
-| 3 | Minor | The scaling does not make the code independent of units in every case | **Accepted; reproduced.** A column scaled by 1e-160 gives an infinite variance, one by about 1e308 a variance of 0. | **Mostly fixed** with finding 2: in the case checked, factors from 1e-300 to 1e307 only rescale the interval; 1e308 still fails. **Text narrowed** (§6.1). |
+| 3 | Minor | The scaling does not make the code independent of units in every case | **Accepted; reproduced.** A column scaled by 1e-160 gives an infinite variance, one by about 1e308 a variance of 0. | **Mostly fixed** with finding 2: factors of 1e-300, 1e-160, 1e160 and 1e307 only rescale the interval (rule test); 1e308 still failed in a separate check. **Text narrowed** (§6.1). |
 | 4 | Minor | Reliability and H1 need different degrees of freedom | **Accepted.** | **Fixed:** reliability is given only when H1 accepts the design on both rules. A test covers the two cases the critic named. |
 | 5 | Minor | Underflow and overflow remain in the uncertainty and range arithmetic | **Accepted; reproduced.** A rounding step of 3e-162 adds a variance of 0; a range near 1.7e308 has an infinite midpoint and is excluded. | **Text only** (§5.2). `prepare.py` decides which records H1 sees, and no real figure comes near these sizes. |
 | 6 | Major | A grid near the threshold does not show error control for every true value | **Accepted.** | **Text** (§6.6): the grids show control in the simulated scenarios, not over every process. **Checked** on both sides of 0.5 (below). |
@@ -72,7 +72,7 @@ The author accepts the verdict and all ten findings.
 | 10⁹ (refused) | 250% | 17 of 60 |
 
 - **The criterion:** an error of at most 1% of the half-width, and no wrong decision, in every design below the limit. **It is not met.** The author wrote the criterion, and the expectation that it would fail near the limit, into the script before running it. Script and log were committed together, so the git history does not show that order.
-- **The cause is known.** The middle matrix of the clustered variance is formed first, so rounding error grows with the square of the condition number. Summing the same formula by developer scores keeps the clustered interval accurate to about 10⁻⁷ at the limit. The coefficient and the classical interval are not affected.
+- **The cause is known.** The middle matrix of the clustered variance was formed first, so rounding error grew with the square of the condition number. Summing the same formula by developer scores keeps the clustered interval accurate to about 10⁻⁷ at the limit. The coefficient and the classical interval were not affected.
 - **What it means for the study.** Real designs should be far from this range: the largest condition number in 4,870,000 simulated runs was 2,070. The report prints the condition number.
 
 **The correction.** The choices were to keep the calculation with a warning, to lower the limit, or to use the better formula. The observer chose the formula and a new H1 grid ("Fix and rerun H1", 2026-12-24), as the author recommended.
@@ -95,10 +95,11 @@ Four H1 rows, 10,000 runs at each of six true values of β; the value 0.5 comes 
 | Open item | How to do it |
 |---|---|
 | The pipeline tests | `python 04-analysis/tests/test_lock_h1.py`, `test_lock_q1.py` and `test_against_simulation.py`; each takes about a minute or less on the author's machine |
+| The solver before and after the correction | `diag_v08_near_collinear.py` uses the solver of the checkout. The first log reproduces at `16fa4cc`, the second from `21e3650` on. The second log was committed with the plan (`2508700`), one commit before the corrected code that produced it |
 | One complete seeded grid row | `python 02-model/lock_h1_v083.py --row H1-1` and `python 02-model/lock_q1_v082.py --row Q1-1` rerun a row and compare every block with the committed counts |
 | The counts and hashes | The author recounted the verdicts of the v0.8.1, v0.8.2 and v0.8.3 grids from the saved counts with separate code: same result. The file hashes in the results files match their freeze commits |
 
-**Which `confirmatory.py` each grid used.** The file changed between the Q1 grid (`ed9e46c`) and the v0.8.3 H1 grid (`21e3650`), only in the function that computes H1's interval, which Q1 does not use. `test_lock_q1.py` still passes. With the corrected code, the first block of each of the 41 rows of the v0.8.1 grid gives exactly the committed counts.
+**Which `confirmatory.py` each grid used.** The file changed between the Q1 grid (`ed9e46c`) and the v0.8.3 H1 grid (`21e3650`), only in the function that computes H1's interval, which `run_q1` does not call. The author therefore judges that Q1 needs no new grid. With the current file, row Q1-1 of the v0.8.2 grid (30,000 runs) gives exactly the committed counts, and `test_lock_q1.py` passes. With the corrected code, the first block of each of the 41 rows of the v0.8.1 grid gives exactly the committed counts.
 
 ## Tests
 
