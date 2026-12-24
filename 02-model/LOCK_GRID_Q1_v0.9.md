@@ -217,11 +217,58 @@ SCENARIOS USED SO FAR (options; noise; developers; no results are given). Defaul
 
 ## The critic's scenarios
 
-*Added after the chat.*
+Six scenarios, verbatim in [`HELDOUT_ROWS_Q1_v0.9.md`](HELDOUT_ROWS_Q1_v0.9.md) (commit `ed6ce96`). All are inside the allowed ranges, none repeats an earlier row, each has a λ and runs without a crash. **None is dropped.**
 
 ## λ and numbers of replications used
 
-*Added before the freeze.*
+λ of the new rows ([log](lock_q1_v09_calibration.log)):
+
+| i | Row | Options | Noise | Developers | λ | Mean g, check populations | Standard error |
+|---|---|---|---|---|---|---|---|
+| 53 | CN-1 | `{'designation_low': 0.5}` | today | 20 | 0.6701 | 0.1050 | 0.0001 |
+| 54 | CN-2 | `{'variant': 'heterogeneous', 'rho_zk': -0.85, 'idio': 0.05, 'release_timing': 1.8}` | precise | 5 | 0.6992 | 0.1050 | 0.0001 |
+| 55 | CN-3 | `{'turnover': 'scale', 'gap': (2.0, 3.0), 'scale': (0.3, 0.8)}` | today | 20 | 0.6701 | 0.1050 | 0.0001 |
+| 56 | CN-4 | `{'variant': 'industry shocks', 'rho_zk_year': 0.9, 'idio': 0.05, 'release_timing': 2.0}` | today | 20 | 0.7196 | 0.1049 | 0.0002 |
+| 57 | CN-5 | `{'variant': 'smooth', 'turnover': 'offset', 'gap': (0.75, 1.25), 'designation_miss': 0.25}` | today | 12 | 0.4417 | 0.1051 | 0.0000 |
+| 58 | CN-6 | `{'variant': 'heterogeneous', 'rho_zk': 0.85, 'rho_zk_year': 0.8, 'idio': 0.4}` | precise | 3 | 0.8639 | 0.1050 | 0.0001 |
+
+Numbers of replications, from the pilot ([log](lock_q1_v09_pilot.log)): 30,000 in every row except
+
+| Row | Pilot: share passing the gate | Replications |
+|---|---|---|
+| Q1-9 | 99.975% (19,995 of 20,000) | 35,000 |
+| Q1-10 | 99.975% (19,995 of 20,000) | 35,000 |
+| Q1-12 | 99.995% (19,999 of 20,000) | 35,000 |
+| Q1-13 | 99.995% (19,999 of 20,000) | 35,000 |
+| Q1-14 | 99.990% (19,998 of 20,000) | 35,000 |
+| Q1-15 | 0.122% (487 of 400,000) | 24,000,000 |
+| Q1-17 | 99.975% (19,995 of 20,000) | 35,000 |
+| Q1-18 | 99.990% (19,998 of 20,000) | 35,000 |
+| Q1-19 | 93.655% (18,731 of 20,000) | 35,000 |
+| Q1-20 | 96.255% (19,251 of 20,000) | 35,000 |
+| Q1-22 | 99.975% (19,995 of 20,000) | 35,000 |
+| HO7-4 | 0.807% (3,228 of 400,000) | 3,720,000 |
+| HO7-6 | 0.922% (3,688 of 400,000) | 3,255,000 |
+| Q1-24 | 0.749% (2,994 of 400,000) | 4,010,000 |
+| Q1-25 | 87.180% (17,436 of 20,000) | 35,000 |
+| Q1-26 | 95.750% (19,150 of 20,000) | 35,000 |
+| Q1-28 | 99.895% (19,979 of 20,000) | 35,000 |
+| Q1-30 | 99.975% (19,995 of 20,000) | 35,000 |
+| Q1-31 | 99.990% (19,998 of 20,000) | 35,000 |
+| HO-5 | 99.995% (19,999 of 20,000) | 35,000 |
+| CH-6 | 99.890% (19,978 of 20,000) | 35,000 |
+| S1 | 99.995% (19,999 of 20,000) | 35,000 |
+| S2 | 99.935% (19,987 of 20,000) | 35,000 |
+| S3 | 89.235% (17,847 of 20,000) | 35,000 |
+| S4 | 63.210% (12,642 of 20,000) | 50,000 |
+| S8 | 99.575% (19,915 of 20,000) | 35,000 |
+| S9 | 99.970% (19,994 of 20,000) | 35,000 |
+| S10 | 94.745% (18,949 of 20,000) | 35,000 |
+| S11 | 51.125% (10,225 of 20,000) | 60,000 |
+| CN-3 | 99.995% (19,999 of 20,000) | 35,000 |
+| CN-5 | 6.990% (1,398 of 20,000) | 430,000 |
+
+Total: 37,205,000 replications in 59 rows, 236 tested rates. The author has seen no outcome of any of them.
 
 ## Errata
 

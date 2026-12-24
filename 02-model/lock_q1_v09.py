@@ -52,12 +52,29 @@ HARD = (            # the author's rows of dev_v08/Q1_REDESIGN_RULES.md
 )
 KNOWN = (tuple((r[1], ps.SC[r[2]], r[3], r[4], q1.LAMBDA[h1.process(r[2])][0]) for r in q1.ROWS)
          + tuple((r[1], r[3], r[4], r[5], held.LAMBDA[r[1]][0]) for r in held.ROWS if r[2] == "Q1") + HARD)
-CRITIC = ()         # (row, options, noise, developers): all six, in the critic's order
+CRITIC = (          # (row, options, noise, developers): all six, in the critic's order
+    ("CN-1", {'designation_low': 0.5}, 'today', 20),
+    ("CN-2", {'variant': 'heterogeneous', 'rho_zk': -0.85, 'idio': 0.05, 'release_timing': 1.8}, 'precise', 5),
+    ("CN-3", {'turnover': 'scale', 'gap': (2.0, 3.0), 'scale': (0.3, 0.8)}, 'today', 20),
+    ("CN-4", {'variant': 'industry shocks', 'rho_zk_year': 0.9, 'idio': 0.05, 'release_timing': 2.0}, 'today', 20),
+    ("CN-5", {'variant': 'smooth', 'turnover': 'offset', 'gap': (0.75, 1.25), 'designation_miss': 0.25}, 'today', 12),
+    ("CN-6", {'variant': 'heterogeneous', 'rho_zk': 0.85, 'rho_zk_year': 0.8, 'idio': 0.4}, 'precise', 3),
+)
 DROPPED = ()        # names dropped under mapping rule 2; the other rows keep their index
-LAMBDA = {}         # critic's row: (lambda, mean population g on 60 other populations, standard error)
+LAMBDA = {
+    "CN-1": (0.6701, 0.1050, 0.0001),
+    "CN-2": (0.6992, 0.1050, 0.0001),
+    "CN-3": (0.6701, 0.1050, 0.0001),
+    "CN-4": (0.7196, 0.1049, 0.0002),
+    "CN-5": (0.4417, 0.1051, 0.0000),
+    "CN-6": (0.8639, 0.1050, 0.0001),
+}         # critic's row: (lambda, mean population g on 60 other populations, standard error)
+# from the pilot (lock_q1_v09_pilot.log); every other row 30,000
+LARGER = {"Q1-9": 35000, "Q1-10": 35000, "Q1-12": 35000, "Q1-13": 35000, "Q1-14": 35000, "Q1-15": 24000000, "Q1-17": 35000, "Q1-18": 35000, "Q1-19": 35000, "Q1-20": 35000, "Q1-22": 35000, "HO7-4": 3720000, "HO7-6": 3255000, "Q1-24": 4010000, "Q1-25": 35000, "Q1-26": 35000, "Q1-28": 35000, "Q1-30": 35000, "Q1-31": 35000, "HO-5": 35000, "CH-6": 35000, "S1": 35000, "S2": 35000, "S3": 35000, "S4": 50000, "S8": 35000, "S9": 35000, "S10": 35000, "S11": 60000, "CN-3": 35000, "CN-5": 430000}
 RUNS = {}
 ROWS = [(i, *r) for i, r in enumerate(KNOWN + tuple(r + (LAMBDA.get(r[0], (None,))[0],) for r in CRITIC)) if r[0] not in DROPPED]
 BY = {r[0]: r for r in ROWS}
+RUNS.update({r[1]: LARGER.get(r[1], 30000) for r in ROWS})
 
 
 if "--calibrate" in sys.argv:           # at import, so that the worker processes have the same rows
