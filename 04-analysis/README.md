@@ -6,6 +6,7 @@
 - [`tests/test_against_simulation.py`](tests/test_against_simulation.py): generates data with the power simulation, writes it in the raw-data schema, runs the whole pipeline, and checks that every replication gets the same outcome and estimate as the simulation's own procedure, including scenarios with frequent suite changes and scale changes up to 30%. Agreement between the two shows they implement the same rules; it does not show the rules are statistically valid.
 - [`tests/test_rules.py`](tests/test_rules.py): unit tests for the data rules (cutoffs, exact quarters, vintages, ranges, source hierarchy, same-day releases, suite versions, entrants) and the analysis (version intercepts, the Q1 fit with a scale per version, the H1 interval, rank deficiency, gates), several with values computed by hand.
 - [`tests/test_lock_h1.py`](tests/test_lock_h1.py): checks that the v0.8.1 H1 lock grid gives the same outcomes as the full pipeline, in at least 15 replications of every row that reach the regression.
+- [`tests/test_lock_q1.py`](tests/test_lock_q1.py): the same for the v0.8.2 Q1 lock grid, also against the frozen simulator's Q1 on the same dates, including the realised g.
 
 Run the tests (Python 3.10+, numpy, scipy):
 
@@ -13,6 +14,7 @@ Run the tests (Python 3.10+, numpy, scipy):
 python 04-analysis/tests/test_against_simulation.py
 python 04-analysis/tests/test_rules.py
 python 04-analysis/tests/test_lock_h1.py
+python 04-analysis/tests/test_lock_q1.py
 ```
 
 - **Confirmatory** analyses are only those specified in the pre-registration.
