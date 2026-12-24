@@ -1,6 +1,6 @@
 # Mathematical model
 
-**Status:** 🟡 Draft v0.9. **The lock is stopped: the held-out grid v0.8.4 is not met. Q1 fails one of its four rows** (section 5). Q1 has been redesigned with the observer's approval; its [new lock grid](LOCK_GRID_Q1_v0.9.md) is still to be run. The v0.8 lock grid passed, with the H1 procedure of that time: all 73 tested rows pass (section 5), with 9 of 220 rates at reduced power and selective attribution reported, not tested. The critic's review of v0.8 requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-response.md)); the observer's decisions on it are implemented as report additions. A second review, with a repository archive, again requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-2.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-2-response.md)); it confirms the grid's arithmetic and the freeze, and found one data-rule defect, now fixed. A third review requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3-response.md)); two further post-hoc diagnostics (whole-day release dates; H1 calibration on 20 populations) leave every tested rate within its limit. H1's solver has changed since the grid. A [bridging check](bridge_h1_v08_results.md) finds no changed outcome, and a new H1 grid, [v0.8.1](LOCK_GRID_H1_v0.8.1.md), [passes](lock_h1_v081_results.md) all 36 tested rows. After the sixth review the solver was corrected, and H1 passes again in [v0.8.3](LOCK_GRID_H1_v0.8.3.md) ([results](lock_h1_v083_results.md)); Q1 passes its own grid, [v0.8.2](LOCK_GRID_Q1_v0.8.2.md) (section 5).
+**Status:** 🟡 Draft v0.9. **The lock condition on the simulation is met; the design is not locked.** Q1 failed one row of the held-out grid v0.8.4, was redesigned with the observer's approval, and passes its new [lock grid v0.9](LOCK_GRID_Q1_v0.9.md) in all 59 rows (section 5). H1's grid is v0.8.3. The v0.8 lock grid passed, with the H1 procedure of that time: all 73 tested rows pass (section 5), with 9 of 220 rates at reduced power and selective attribution reported, not tested. The critic's review of v0.8 requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-response.md)); the observer's decisions on it are implemented as report additions. A second review, with a repository archive, again requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-2.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-2-response.md)); it confirms the grid's arithmetic and the freeze, and found one data-rule defect, now fixed. A third review requests major changes ([re-review](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3.md), [response](../05-critique/methodology-v0.8-gpt-6.2-2026-12-22-rereview-3-response.md)); two further post-hoc diagnostics (whole-day release dates; H1 calibration on 20 populations) leave every tested rate within its limit. H1's solver has changed since the grid. A [bridging check](bridge_h1_v08_results.md) finds no changed outcome, and a new H1 grid, [v0.8.1](LOCK_GRID_H1_v0.8.1.md), [passes](lock_h1_v081_results.md) all 36 tested rows. After the sixth review the solver was corrected, and H1 passes again in [v0.8.3](LOCK_GRID_H1_v0.8.3.md) ([results](lock_h1_v083_results.md)); Q1 passes its own grid, [v0.8.2](LOCK_GRID_Q1_v0.8.2.md) (section 5).
 **Critic reviews:**
 - v0.3: [critique](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20.md) ("request major changes"), [response](../05-critique/methodology-v0.3-gpt-6.2-2026-12-20-response.md).
 - v0.4: [GPT-6.2 re-review](../05-critique/methodology-v0.4-gpt-6.2-2026-12-20-rereview.md) ("request major changes"); [Claude Fable 5.2 internal review](../05-critique/methodology-v0.4-claude-fable-5.2-2026-12-20-internal-review.md) (same vendor, supplementary); [response to both](../05-critique/methodology-v0.4-2026-12-20-response.md).
@@ -239,13 +239,21 @@ The grid ([`LOCK_GRID_v0.8.md`](LOCK_GRID_v0.8.md)) was committed alone (`3ee3e3
 - **The two v0.7 Q1 failures (Q1-15, HO7-4) pass because Q1 now declines to answer:** with versions every six to twelve months it is "not identifiable" in 99.2–99.9% of runs. Their conditional rates were tested at 1% and 9% power. Q1-24, HO7-3 and HO7-6 are also at reduced power (8–12%); the grid named Q1-24 in advance but not HO7-3 or HO7-6 (erratum in the grid file).
 - **Selective attribution still breaks H1 at the threshold.** The reported rows, outside H1's registered assumption, give 2.2% (×0.02 strength), 3.3% (×0.05), 6.8% (×0.25 with industry shocks) and 4.2% (HO7-1, the v0.7 failure) false "supported". v0.8 does not withstand this; it makes H1's error control conditional on its absence.
 
+### Lock grid (v0.9, the redesigned Q1): met
+
+The 53 known rows and six new ones written by the critic, all required: [`LOCK_GRID_Q1_v0.9.md`](LOCK_GRID_Q1_v0.9.md) (`c9d5d74`), the critic's [scenarios](HELDOUT_ROWS_Q1_v0.9.md) (`ed6ce96`), the code, [`lock_q1_v09.py`](lock_q1_v09.py) (`3606553`), then one run ([results](lock_q1_v09_results.md); [counts](lock_q1_v09_counts.json)).
+
+- **All 59 rows pass**, at 236 rates, all at full size (37,205,000 replications). The highest is 2.62% (Q1-12), against a limit of about 2.8%. CH-8, which failed before, gives 1.0% and 0.5%.
+- **The six new rows** pass at up to 2.53% (CN-3).
+- **Limits:** the design was chosen on the 53 known rows, with other seeds. Of the six new rows, only CN-3 and CN-5 have a change of benchmark version and so test what changed (misses 2.1–2.5%). With version changes the misses are often close to 2.5%; and where versions change every six to twelve months, Q1 still passes its gate in under 1% of runs.
+
 ### Held-out lock grid (v0.8.4, H1 and Q1): not met
 
 Eight scenarios written by the critic, required to pass by the observer before they existed: [`LOCK_GRID_HELDOUT_v0.8.4.md`](LOCK_GRID_HELDOUT_v0.8.4.md) (`3770c15`), then the code, [`lock_heldout_v084.py`](lock_heldout_v084.py) (`7d96f7e`), then one run ([results](lock_heldout_v084_results.md); [counts](lock_heldout_v084_counts.json)).
 
 - **H1:** four of four rows pass (0.2–1.4%).
 - **Q1:** three of four rows pass. **CH-8 fails:** its interval misses the realised g in 9.1% and 8.6% of runs, against a limit of about 2.8%. It combines industry shocks with benchmark versions of very different scale. Q1's fit weights a version by its scale squared; its target does not ([diagnosis](dev_v08/diag_v084_ch8.log)).
-- **Next:** the observer chose to redesign Q1. The [proposal](Q1_REDESIGN_PROPOSAL.md) is approved; the new grid is planned in [`LOCK_GRID_Q1_v0.9.md`](LOCK_GRID_Q1_v0.9.md). To reproduce the v0.8.2 and v0.8.4 counts of Q1 in rows with version changes, use their freeze commits: the current `confirmatory.py` has the new Q1.
+- **Next:** the observer chose to redesign Q1. The [proposal](Q1_REDESIGN_PROPOSAL.md) is approved and its new grid is met (above). To reproduce the v0.8.2 and v0.8.4 counts of Q1 in rows with version changes, use their freeze commits: the current `confirmatory.py` has the new Q1.
 
 ### Lock grid (v0.8.3, H1 only): met
 
@@ -269,7 +277,7 @@ The v0.8 grid tested the frozen simulator's copy of Q1, on continuous release ti
 
 - **All 37 rows pass**, at 148 rates, all at full size (35,395,000 replications). The highest is 2.51% (Q1-11), against a limit of about 2.8%. Rows with suite changes sit close to the nominal 2.5%.
 - **Q1-15, Q1-24, HO7-4 and HO7-6**, at reduced power in v0.8, give 1.3–2.5% in about 29,000–31,000 runs that pass the gate. Q1 still passes its gate there in under 1% of runs.
-- **No new held-out rows.** This grid and v0.8.3 together were the lock condition on the simulation until the observer added the held-out grid v0.8.4, which is not met. They show control of false results in these scenarios, not for every possible true process.
+- **No new held-out rows.** This grid and v0.8.3 together were the lock condition on the simulation until the observer added the held-out grid v0.8.4, which is not met. For Q1 the v0.9 grid has replaced this one. They show control of false results in these scenarios, not for every possible true process.
 
 ### Lock grid (v0.7): not met
 
@@ -390,7 +398,8 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [x] New Q1 lock grid with the current procedure and calendar dates, v0.8.2 (observer's decision; section 5): met, 37 of 37 rows
 - [x] H1's solver corrected and its lock grid run again, v0.8.3 (observer's decision; section 5): met, 36 of 36 tested rows
 - [ ] Held-out lock grid v0.8.4 (observer's decision; section 5): **not met**, 7 of 8 tested rows; Q1 fails CH-8
-- [ ] Q1 redesigned (observer's decision) and its lock grid v0.9, 53 known rows and six new ones from the critic
+- [x] Q1 redesigned (observer's decision) and its lock grid v0.9, 53 known rows and six new ones from the critic: met, 59 of 59 rows
+- [ ] Critic review of the redesigned Q1 and its grid
 - [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 

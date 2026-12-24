@@ -10,7 +10,7 @@
 - [`tests/q1_reference.py`](tests/q1_reference.py): a second implementation of the v0.9 Q1 and its target, written from the text of the pre-registration alone by a separate Claude agent that did not see the code (same vendor as the author).
 - [`tests/test_lock_q1_v09.py`](tests/test_lock_q1_v09.py): checks `confirmatory.py` and the v0.9 Q1 lock grid against `q1_reference.py`, the full pipeline and, with one suite version, the frozen simulator. It prints only whether the results agree.
 - [`tests/test_lock_heldout.py`](tests/test_lock_heldout.py): the same for the held-out grid v0.8.4 (since v0.9 without CH-6 and CH-8, whose Q1 was the old one); it prints only whether the results agree.
-- [`tests/check_outcome_path.py`](tests/check_outcome_path.py): shows that the code that decides H1 is the code its lock grid tested.
+- [`tests/check_outcome_path.py`](tests/check_outcome_path.py): shows that the code that decides H1 and Q1 is the code their current lock grids tested (v0.8.3 and v0.9).
 
 Run the tests (Python 3.10+, numpy, scipy):
 
