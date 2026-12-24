@@ -28,7 +28,7 @@ Empty templates for every file are in [`templates/`](templates/). **No data is c
 
 ## 2. Files in `raw/`
 
-Dates are ISO 8601 (`YYYY-MM-DD`). Numbers use a decimal point. Empty means missing. All files are UTF-8 CSV with a header row.
+Dates are written `YYYY-MM-DD`; `prepare.py` stops at any other form. Numbers use a decimal point. Empty means missing. All files are UTF-8 CSV with a header row.
 
 ### 2.1 `study.json`
 
@@ -42,7 +42,7 @@ Dates are ISO 8601 (`YYYY-MM-DD`). Numbers use a decimal point. Empty means miss
 
 | Column | Meaning |
 |---|---|
-| `developer_id` | Short stable id, e.g. `anthropic` |
+| `developer_id` | Short stable id, e.g. `anthropic`. It may not contain `\|` (`prepare.py` stops) |
 | `name` | Organisation name |
 | `parent_id` | If a subsidiary, the parent's `developer_id`; its data is counted with the parent |
 | `inclusion_basis` | `measured_12m_before_L` (released a model measured on METR's time-horizon suite in the 12 months before L: the cohort) or `top10_after_L` (a model entered the top ten on that suite after L: an entrant, used only in sensitivity analysis 11) |
@@ -87,7 +87,7 @@ Records for an organisation not in this list are excluded and logged.
 | `order` | Integer, increasing with time |
 | `notes` | |
 
-Needed when a series has more than one version.
+Needed for every version of a series that has more than one. `prepare.py` stops if a version or an order is listed twice within a series.
 
 ### 2.5 `series.csv`: S, K and H series, with the validity-check form (section 3.4)
 
@@ -135,23 +135,23 @@ Checks 3 (dated), 4 (aligned) and 5 (consistent) are applied by the script to th
 
 **Capability (section 3.1, 5.1)**
 1. Excludes records of unlisted developers or with no release date, publication date or value.
-2. Keeps one figure per developer, model and suite version: the first published (or, for sensitivity 9, the latest).
+2. Keeps one figure per developer, model and suite version: the first published (or, for sensitivity 9, the latest). If two were published on the same day, the record identifier decides, first or last in text order.
 3. Keeps **one observation per developer and model**: its figure on the newest suite version that measured it. H1 and Q1 give each suite version its own intercept, so no conversion between versions is needed for them.
-4. **Links consecutive suite versions for generation counts only**, by an offset (the mean difference), if at least five models were measured on both; otherwise the new version starts a new **chain**. The slope of new on old values is written to `linking.csv` as a diagnostic. `ln_c_chain` is ln C converted to the newest version of its chain.
+4. **Links consecutive suite versions for generation counts only**, by an offset (the mean difference), if at least five models were measured on both and no version registered between them lacks figures; otherwise the new version starts a new **chain**. The slope of new on old values is written to `linking.csv` as a diagnostic, empty if it cannot be computed. `ln_c_chain` is ln C converted to the newest version of its chain.
 5. Marks a model as an **observation** if it was released after L, was not announced or evaluated on or before L, and its figure was first published after L. The announcement and evaluation dates are the earliest on **any** record of the model, on either capability series, and a figure published on or before L on any record counts as an evaluation. A model whose records give different release dates is rejected.
 6. Marks **frontier** models: those with `designated_frontier` = 1 (v0.7). Before any record is dropped, it rejects a record whose designation, designation source or designation date is missing, or whose designation is not 0/1, and a model whose records disagree. It excludes a model whose designation date is after its first published figure (v0.8).
 7. Computes **study time**: exactly k at boundary k, linear in days between boundaries.
 
 **S, K and H (sections 3.2–3.4, 5.1, 5.2)**
 1. Excludes a series if a judged check is not `pass`, its tag is missing, S has no sampling design or no attribution method with a publication date (v0.8), the author was exposed, or its developer is not listed.
-2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest).
+2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest; same-day ties as for capability). For S and K a period is its start **and** end date; until the code audit of v0.8 (part B, defect 1) figures were grouped by end date only, so one for another period could replace the right one.
 3. Excludes a measurement if its period does not end on the last day of a boundary's target quarter; or, for S and K, if it does not start on that quarter's first day; or if it begins on or before L; or, for S, if it begins on or before the attribution method's publication date (v0.8); or if it was first published on or before L; or if it has no value; or if, for S, no standard error above 0 is reported; or if a standard error or rounding step is negative, not finite, or too large or too small to compute with.
 4. Converts ranges to their midpoint, and adds width/√12 and rounding step/√12 to the standard error (section 5.2).
 5. Excludes a series with fewer than four consecutive yearly measurements left (check 5).
 6. If several series pass for one developer and quantity, uses the highest tag ([I] > [D-A] > [D-B] > [D]); then the earliest first publication; then the series identifier. (v0.4 preferred the smaller standard error, which rewards understatement.)
 7. Excludes developers listed as `top10_after_L`, unless run for sensitivity analysis 11.
 
-Every exclusion is written, with its rule, to `processed/inclusion_log.csv`.
+Every exclusion, every series used, every S, K and H figure used and every capability observation is written, with its rule and reason, to `processed/inclusion_log.csv` (inclusions since the code audit of v0.8, part B, defect 2).
 
 **Outputs in `processed/`**: `capability.csv` (one row per developer and model, with its suite version, chain, study time, ln C on its version, ln C on its chain, frontier and observation flags), `boundaries.csv` (S, SE(S), ln K and ln H for each developer at boundaries 1–5), `linking.csv`, `inclusion_log.csv`, `study.json`, and, after `--freeze`, `MANIFEST.json`.
 

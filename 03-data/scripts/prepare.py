@@ -22,6 +22,7 @@ import hashlib
 import json
 import math
 import platform
+import re
 import subprocess
 from datetime import date, timedelta
 from pathlib import Path
@@ -74,7 +75,28 @@ class SchemaError(ValueError):
 # ---------------------------------------------------------------- dates
 
 def parse_date(s):
-    return date.fromisoformat(s) if s else None
+    """YYYY-MM-DD (SCHEMA.md section 2) or empty. Anything else is an error in the
+    raw data: date.fromisoformat also reads 20280202, which sorts before every
+    dashed date as text (code audit of v0.8, part A, defect 5)."""
+    if not s:
+        return None
+    if not re.fullmatch("[0-9]{4}-[0-9]{2}-[0-9]{2}", s):
+        raise SchemaError("not a date in the form YYYY-MM-DD: %r" % s)
+    try:
+        return date.fromisoformat(s)
+    except ValueError:
+        raise SchemaError("not a calendar date: %r" % s)
+
+
+def check_dates(rows, fname, idcol):
+    """Every date column of every record, before any record is used or dropped."""
+    for r in rows:
+        for c, v in r.items():
+            if c.endswith("_date") or c in ("period_start", "period_end", "attribution_method_published"):
+                try:
+                    parse_date(v)
+                except SchemaError as e:
+                    raise SchemaError("%s %s, %s: %s" % (fname, r[idcol], c, e))
 
 
 def add_months(d, months):
@@ -131,7 +153,10 @@ def read_csv(path, kind):
         missing = [c for c in COLUMNS[kind] if c not in (reader.fieldnames or [])]
         if missing:
             raise SchemaError("%s: missing columns %s" % (path.name, missing))
-        return [{k: (v or "").strip() for k, v in row.items()} for row in reader]
+        rows = list(reader)
+        if any(None in row for row in rows):
+            raise SchemaError("%s: a row has more fields than the header" % path.name)
+        return [{k: (v or "").strip() for k, v in row.items()} for row in rows]
 
 
 def load_raw(data_dir):
@@ -155,7 +180,12 @@ def num(s, what):
 def developer_roots(rows, log):
     """Map every listed developer id to its parent organisation (section 5.2)."""
     parent = {}
+    check_dates(rows, "developers.csv", "developer_id")
     for r in rows:
+        if "|" in r["developer_id"]:
+            # "|" separates a developer from a suite version in unit identifiers
+            # (code audit of v0.8, part C, defect 1)
+            raise SchemaError("developers.csv: developer_id may not contain '|': %s" % r["developer_id"])
         if r["developer_id"] in parent:
             raise SchemaError("developers.csv: duplicate id %s" % r["developer_id"])
         parent[r["developer_id"]] = r["parent_id"]
@@ -193,14 +223,18 @@ def link_fit(x_old, y_new):
     if n < LINK_MIN_MODELS:
         return res, False, "fewer than %d overlap models" % LINK_MIN_MODELS
     res["a"] = float(np.mean(y - x))
-    if n >= 3 and x.max() > x.min():
-        X = np.column_stack([np.ones(n), x])
-        coef, *_ = np.linalg.lstsq(X, y, rcond=None)
-        resid = y - X @ coef
-        s2 = resid @ resid / (n - 2)
-        se_b = math.sqrt(s2 * np.linalg.inv(X.T @ X)[1, 1])
-        tq = stats.t.ppf(0.5 + LEVEL / 2, n - 2)
-        res.update(b=float(coef[1]), b_lo=float(coef[1] - tq * se_b), b_hi=float(coef[1] + tq * se_b))
+    # centred, so that it cannot fail when the old values are nearly equal; without a
+    # usable slope the diagnostic stays empty and the link stands (code audit of
+    # v0.8, part A, defect 1: a singular matrix used to stop the preparation)
+    dx, dy = x - x.mean(), y - y.mean()
+    sxx = float(dx @ dx)
+    if sxx > 0:
+        b = float(dx @ dy) / sxx
+        resid = dy - b * dx
+        se_b = math.sqrt(float(resid @ resid) / (n - 2) / sxx)
+        tq = float(stats.t.ppf(0.5 + LEVEL / 2, n - 2))
+        if math.isfinite(b) and math.isfinite(se_b):
+            res.update(b=b, b_lo=b - tq * se_b, b_hi=b + tq * se_b)
     return res, True, "linked by offset"
 
 
@@ -212,6 +246,26 @@ def check_unique(rows, col, fname):
         if r[col] in seen or not r[col]:
             raise SchemaError("%s: missing or duplicate %s %r" % (fname, col, r[col]))
         seen.add(r[col])
+
+
+def version_order(rows, series):
+    """{suite version: order} for one series. A version listed twice, an order used
+    twice or an order that is not an integer is an error in the raw data: the
+    newest version would depend on the order of the rows (code audit of v0.8,
+    part A, defect 3)."""
+    order = {}
+    for r in rows:
+        if r["series"] != series:
+            continue
+        try:
+            n = int(r["order"])
+        except ValueError:
+            raise SchemaError("suite_versions.csv: order of %s is not an integer: %r" % (r["suite_version"], r["order"]))
+        if r["suite_version"] in order or n in order.values():
+            raise SchemaError("suite_versions.csv: %s version %s or its order %d is listed twice"
+                              % (series, r["suite_version"], n))
+        order[r["suite_version"]] = n
+    return order
 
 
 def capability_ln(r, series, study):
@@ -235,7 +289,15 @@ def capability_ln(r, series, study):
     if not math.isfinite(v):
         raise SchemaError("capability.csv %s: index value must be finite" % rid)
     k = study.get("secondary_points_per_doubling")
-    return v * math.log(2) / float(k) if k else v
+    if k is None or k == "":
+        return v
+    k = num(k, "study.json secondary_points_per_doubling")
+    if not 0 < k < math.inf:
+        raise SchemaError("study.json: secondary_points_per_doubling must be positive and finite")
+    out = v * math.log(2) / k
+    if not math.isfinite(out):
+        raise SchemaError("capability.csv %s: ln C = ECI ln 2 / k is not finite" % rid)
+    return out
 
 
 def model_cutoff(rows, roots, lock, first_fig):
@@ -271,6 +333,7 @@ def model_cutoff(rows, roots, lock, first_fig):
 
 def prepare_capability(raw, lock, B, roots, series, vintage, log):
     check_unique(raw["capability"], "record_id", "capability.csv")
+    check_dates(raw["capability"], "capability.csv", "record_id")
     for r in raw["capability"]:
         if r["series"] not in ("primary", "secondary"):
             raise SchemaError("capability.csv %s: series must be primary or secondary" % r["record_id"])
@@ -358,10 +421,12 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
     # (intercept per version, section 3.1); consecutive versions are linked by an
     # offset into chains for the generation counts only (section 4).
     versions = sorted({k[2] for k in figures})
-    order = {r["suite_version"]: int(r["order"]) for r in raw["suite_versions"]
-             if r["series"] == series}
-    if len(versions) > 1:
-        unknown = [v for v in versions if v not in order]
+    order = version_order(raw["suite_versions"], series)
+    # the order is needed for every version recorded, also one whose figures were
+    # all dropped (code audit of v0.8, part A, defect 6)
+    recorded = sorted({r["suite_version"] for r in rows})
+    if len(recorded) > 1:
+        unknown = [v for v in recorded if v not in order]
         if unknown:
             raise SchemaError("suite_versions.csv: no order for %s %s" % (series, unknown))
         versions.sort(key=lambda v: order[v])
@@ -375,6 +440,16 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         if series == "secondary" and not raw["study"].get("secondary_points_per_doubling"):
             linking.append(dict(series=series, old=old, new=v, decision="separate chain",
                                 reason="ECI conversion not calibrated: versions not linked"))
+            chain = v
+            chain_of[v] = chain
+            continue
+        between = [u for u in order if order[old] < order[u] < order[v]]
+        if between:
+            # only consecutive registered versions are linked (code audit of v0.8,
+            # part A, defect 2: a version without usable figures was skipped)
+            linking.append(dict(series=series, old=old, new=v, decision="separate chain",
+                                reason="not consecutive: no usable figures on %s"
+                                       % ", ".join(sorted(between, key=order.get))))
             chain = v
             chain_of[v] = chain
             continue
@@ -404,6 +479,10 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
         rank = versions.index(v)
         if (dev, model) not in per_model or rank > per_model[(dev, model)][0]:
             per_model[(dev, model)] = (rank, v, f)
+    for (dev, model, v), f in sorted(figures.items()):
+        if v != per_model[(dev, model)][1]:
+            log.append(dict(file="capability.csv", record_id=f["record_id"], decision="not used", rule="3.1",
+                            reason="the model has a figure on a newer suite version"))
     obs = []
     for (dev, model), (rank, v, f) in per_model.items():
         reasons = []
@@ -416,6 +495,10 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
             log.append(dict(file="capability.csv", record_id=f["record_id"],
                             decision="not an observation", rule=rule,
                             reason=why))
+        if not reasons:
+            log.append(dict(file="capability.csv", record_id=f["record_id"], decision="include", rule="5.1",
+                            reason="observation; %s" % ("frontier model" if desig[(dev, model)] == "1"
+                                                        else "not a frontier model, so not used by H1 or Q1")))
         ch = chain_of[v]
         obs.append(dict(series=series, developer_id=dev, suite_version=v, chain=ch,
                         unit_id="%s|%s" % (dev, ch), model_id=model,
@@ -437,6 +520,8 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
     QUARTERS = {j: target_quarter(B[j]) for j in range(1, YEARS + 1)}
     check_unique(raw["series"], "series_id", "series.csv")
     check_unique(raw["measurements"], "record_id", "measurements.csv")
+    check_dates(raw["series"], "series.csv", "series_id")
+    check_dates(raw["measurements"], "measurements.csv", "record_id")
     series = {}
     for r in raw["series"]:
         if r["quantity"] not in QUANTITIES:
@@ -483,9 +568,12 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
                                 decision="exclude", rule="3.4",
                                 reason="validity check 'dated': period end or publication date missing"))
                 continue
-            groups.setdefault(m["period_end"], []).append(m)
+            # one group per period measured. Until the code audit of v0.8 (part B, defect 1)
+            # S and K figures were grouped by period end only, so a figure for May-June could
+            # replace the one for April-June. H is a count on a date, the period end.
+            groups.setdefault((m["period_end"], "" if q == "H" else m["period_start"]), []).append(m)
         values = {}
-        for pend, ms in groups.items():
+        for ms in groups.values():
             ms = sorted(ms, key=lambda m: (m["published_date"], m["record_id"]))
             m = ms[0] if vintage == "first" else ms[-1]
             for x in ms:
@@ -559,6 +647,12 @@ def prepare_measurements(raw, lock, B, roots, vintage, tags_allowed, log):
             return (TAGS.index(c["tag"]), first, c["series_id"])
         allowed.sort(key=rank)
         chosen[(dev, q)] = allowed[0]
+        log.append(dict(file="series.csv", record_id=allowed[0]["series_id"], decision="include", rule="5.2",
+                        reason="passes section 3.4; used for %s of %s%s" % (
+                            q, dev, ", first in the source hierarchy" if len(allowed) > 1 else "")))
+        for k, v in sorted(allowed[0]["values"].items()):
+            log.append(dict(file="measurements.csv", record_id=v["record_id"], decision="include", rule="5.1",
+                            reason="boundary %d" % k))
         for c in allowed[1:]:
             log.append(dict(file="series.csv", record_id=c["series_id"], decision="not used",
                             rule="5.2", reason="lower in the source hierarchy than %s"
@@ -707,7 +801,7 @@ def sha256(path):
 def manifest_files(data_dir):
     d = Path(data_dir)
     files = sorted(p for p in (d / "raw").rglob("*") if p.is_file())
-    files += sorted(p for p in (d / "processed").glob("*") if p.is_file() and p.name != "MANIFEST.json")
+    files += sorted(p for p in (d / "processed").rglob("*") if p.is_file() and p.name != "MANIFEST.json")
     return files
 
 

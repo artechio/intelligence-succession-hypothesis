@@ -296,7 +296,7 @@ BIAS_NO_DISCRIMINATION = (
     "not evidence of sounder attribution.** In simulation (post hoc; very precise data, 20 developers; screened runs "
     "that gave \"supported\"), the median ratio of the tipping error to the reported standard error was 0.39–0.44 at "
     "the threshold without selective attribution, 0.39–0.46 with weak and 0.74–1.04 with strong selective attribution, "
-    "and 0.35 for a true effect of 0.7. It is not a validity threshold "
+    "and 0.35 for a true effect of 0.7 (0.47 with weak selective attribution added). It is not a validity threshold "
     "(`02-model/dev_v08/diag_v08_bias_analysis.log`).")
 
 
@@ -311,7 +311,7 @@ def h1_bias_analysis(M, y, units, recs, sesoi=SESOI_BETA):
     tipping point k* is the first k found at which the lower bound is at most 0.5
     (scan of k on a geometric grid, refined by bisection). The implied error is
     reported as its standard deviation over windows, in units of Z and in points
-    of S (k * e_w * (1 - S_w), S_w the window's mean S), next to the median
+    of S (k * e_w * (1 - S_w), S_w being S at the window's mean Z), next to the median
     reported standard error of dZ. Only computed when the lower bound is above 0.5.
     It is a description; it does not change the outcome."""
     coef, half, _ = wider_interval(M, y, units)
@@ -628,7 +628,10 @@ def generations(cap):
         after = [o for o in os_ if o["eligible"] and 0 < o["t"] <= T_END]
         if not after:
             continue
-        base = max(before) if before else after[0]["ln_c_chain"]
+        # several first observations on one day: the highest (section 4; until the code
+        # audit of v0.8, part D, the model's identifier decided)
+        base = max(before) if before else max(o["ln_c_chain"] for o in after
+                                              if o["release_date"] == after[0]["release_date"])
         start = "frontier value at L" if before else "first observation after L"
         crossings, level = [], 1
         for o in after:
@@ -649,12 +652,15 @@ def level_form(recs_all):
     """Sensitivity 3: ln r = a_u + (phi-1) ln C-bar + lam Z-bar + mu ln K-bar, r > 0.
     ln C levels are comparable only within a suite version, so windows whose
     models span two versions are dropped and each developer-version has its own
-    fixed effect."""
-    recs = [dict(r, unit="%s|%s" % (r["dev"], r["versions"][0])) for r in recs_all
-            if r["r"] > 0 and len(r["versions"]) == 1]
-    recs, qual = gate(recs)
+    fixed effect. The gate is the registered one, by developer (at least 3 of
+    these windows); until the code audit of v0.8 (part E, defect 1) it wrongly
+    asked for 3 windows on one version."""
+    recs, qual = gate([r for r in recs_all if r["r"] > 0 and len(r["versions"]) == 1])
     if n_developers(qual) < MIN_DEVS:
         return dict(outcome="not estimable", reason="gate after keeping r > 0 and single-version windows")
+    n_dev = len(qual)
+    recs = [dict(r, unit="%s|%s" % (r["dev"], r["versions"][0])) for r in recs]
+    qual = sorted({r["unit"] for r in recs})
     n = len(recs)
     X = np.column_stack([np.array([[r["cbar"], r["zbar"], r["kbar"]] for r in recs]),
                          fe_design(recs, qual, False)])
@@ -666,7 +672,7 @@ def level_form(recs_all):
     resid = y - X @ coef
     cov = (resid @ resid / (n - p)) * XtXi
     tq = stats.t.ppf(0.5 + LEVEL / 2, n - p)
-    out = dict(n_windows=n, n_units=len(qual), df=n - p)
+    out = dict(n_windows=n, n_developers=n_dev, n_units=len(qual), df=n - p)
     for i, name in enumerate(("phi_minus_1", "lambda", "mu")):
         se = math.sqrt(cov[i, i])
         out[name] = dict(estimate=float(coef[i]), lo=float(coef[i] - tq * se),
@@ -755,7 +761,9 @@ def per_developer_table(cap, bnd, recs, qual, fitted=True):
             row["reason"] = None
         else:
             row["reason"] = ("not in the H1 gate (fewer than %d windows)" % MIN_WINDOWS if dev not in qual
-                             else "not estimable (too few windows for the pooled design)")
+                             else "not estimable (too few windows for the pooled design)"
+                             if len(recs) - (2 * len(qual) + len({r["w"] for r in recs})) < 1
+                             else "not estimable (the pooled design's columns are collinear, or nearly so)")
         rows[dev] = row
     return rows
 
@@ -866,9 +874,11 @@ def report(res, manifest_note):
               ex["developers_with_dropped_models"], ex["developers"],
               ", ".join(ex["developers_losing_qualification"]) or "none", ex["study_years"]), ""]
     for u, v in q1["units"].items():
-        L.append("- %s: %d of %d models dropped, %d versions dropped; observed release-span years, all versions %.2f, kept versions %.2f" % (
+        L.append("- %s: %d of %d models dropped, %d versions dropped; observed release-span years, all versions %.2f, kept versions %.2f; "
+                 "qualifies without the rule: %s, with it: %s" % (
             u, v["models_dropped_by_version_rule"], v["n_models_before_version_rule"], v["versions_dropped"],
-            v["years_covered_all_versions"], v["years_covered_kept_versions"]))
+            v["years_covered_all_versions"], v["years_covered_kept_versions"],
+            "yes" if v["qualifies_without_version_rule"] else "no", "yes" if v["qualifies"] else "no"))
     L.append("")
     stalled = [u for u, v in q1["units"].items() if not v["qualifies"]]
     L += ["Developers not qualifying for Q1: %s." % (", ".join("%s (%s)" % (u, q1["units"][u]["reason"])
@@ -893,6 +903,12 @@ def report(res, manifest_note):
                 L.append("| %s | %s | %s | %s |" % (k, h1_label(x["outcome"]), fmt_interval(x), note))
         for dev, x in s["4_leave_one_out"].items():
             L.append("| 4_leave_out %s | %s | %s | %s |" % (dev, h1_label(x["outcome"]), fmt_interval(x), x.get("reason") or "—"))
+        eq = s["12_equal_scale_q1"]["q1"]
+        L += ["", "**12. Q1 with equal scale:** %s, g %s%s; %s developers. This holds only if every suite version measures "
+              "changes in ln C on the same scale, which the data cannot check (section 3.1). It is shown next to the "
+              "primary Q1 result (%s, g %s) and never replaces it." % (
+                  eq["outcome"], fmt_interval(eq), " (%s)" % eq["reason"] if eq.get("reason") else "", eq["n_units"],
+                  q1["outcome"], fmt_interval(q1))]
         lf = s["3_level_form"]
         L += ["", "**3. Level form:** " + (", ".join("%s %s" % (k, fmt_interval(lf[k])) for k in ("phi_minus_1", "lambda", "mu"))
                                            if "lambda" in lf else lf.get("reason", "not estimable")), ""]
@@ -900,6 +916,8 @@ def report(res, manifest_note):
         for u, x in s["5_per_developer"].items():
             L.append("- %s: %d windows; %s" % (u, x["n_windows"],
                                                 fmt_interval(x) if x["estimate"] is not None else x["reason"]))
+            for w in x["windows"]:
+                L.append("  - window %d: r = %.3f, ΔZ = %.3f, Δln K = %.3f" % (w["w"], w["r"], w["dz"], w["dk"]))
         L.append("")
     pd_ = res.get("h1_per_developer")
     if pd_:
@@ -960,9 +978,9 @@ def main():
         if res["environment_changes"] else "the same versions as at the freeze")
     (out / "confirmatory_results.json").write_text(json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8")
     (out / "confirmatory_results.md").write_text(report(res, note), encoding="utf-8")
-    print("H1:", h1_label(res["h1"]["outcome"]), "| Q1:", res["q1"]["outcome"])
-    if res["h1"].get("reading"):
-        print("H1 reading:", res["h1"]["reading"])
+    print("H1: %s%s | Q1: %s" % (h1_label(res["h1"]["outcome"]),
+                                 " (reading: %s)" % res["h1"]["reading"] if res["h1"].get("reading") else "",
+                                 res["q1"]["outcome"]))
 
 
 if __name__ == "__main__":

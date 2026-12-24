@@ -8,6 +8,7 @@ entrants, sensitivity analyses, generations), several with hand-computed values.
 
 import math
 import sys
+import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -885,6 +886,7 @@ def test_cutoff_applies_to_the_model():
     assert build(published=before) == 0                                       # a figure before L
     assert build(old_series="secondary", index_value=100, announced_date=b) == 0
     raw = base_raw()                                  # a record without a value still counts
+    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=v) for v in ("1", "2")]
     add_model(raw, "A", "M", day, "", "1", announced_date=b)
     add_model(raw, "A", "M", day, 12, "2")
     p = prep.prepare(None, raw=raw)
@@ -940,6 +942,194 @@ def test_uncalibrated_eci_versions_not_linked():
     assert p["linking"][0]["decision"] == "separate chain" and "not calibrated" in p["linking"][0]["reason"]
     raw["study"]["secondary_points_per_doubling"] = 5.0
     assert prep.prepare(None, raw=raw, series="secondary")["linking"][0]["decision"] == "link"
+
+
+# ---------------------------------------------------------------- code audit of v0.8 (GPT-6.2, 2026-12-24)
+
+def refused(f, words):
+    try:
+        f()
+    except prep.SchemaError as e:
+        assert words in str(e), str(e)
+        return True
+    raise AssertionError("accepted: " + words)
+
+
+def versions(raw, *vo):
+    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=o) for v, o in vo]
+
+
+def test_audit_period_is_start_and_end():
+    """Part B, defect 1: a figure for another period with the same last day."""
+    for q, col in (("S", "s"), ("K", "ln_k")):
+        for vintage, pub in (("first", -1), ("latest", 60)):          # published before / after the right one
+            raw = base_raw()
+            add_series(raw, "x", q, "A")
+            good = raw["measurements"][0]
+            want = prep.prepare(None, raw=raw, vintage=vintage)["boundaries"]
+            end = date.fromisoformat(good["period_end"])
+            other = dict(good, record_id="other", value="0.9",
+                         period_start=(date.fromisoformat(good["period_start"]) + timedelta(days=30)).isoformat(),
+                         published_date=(end + timedelta(days=pub)).isoformat())
+            for ms in ([other] + raw["measurements"], raw["measurements"] + [other]):
+                p = prep.prepare(None, raw=dict(raw, measurements=ms), vintage=vintage)
+                assert p["boundaries"] == want and len(want) == 5 and want[0][col] != ""
+                assert logged(p, "other", "3.4")
+    raw = base_raw()                                   # two figures for the SAME period: vintage still decides
+    add_series(raw, "x", "S", "A")
+    late = dict(raw["measurements"][0], record_id="late", value="0.9", published_date="2032-01-01")
+    raw["measurements"].append(late)
+    assert abs(prep.prepare(None, raw=raw)["boundaries"][0]["s"] - 0.3) < 1e-12
+    assert prep.prepare(None, raw=raw, vintage="latest")["boundaries"][0]["s"] == 0.9
+
+
+def test_audit_malformed_records_stop():
+    """Part A, defects 3 to 6; part C, defect 1."""
+    day = LOCK + timedelta(days=30)
+
+    def two(*vo):
+        raw = base_raw()
+        versions(raw, *vo)
+        add_model(raw, "A", "m", day, 10, "1")
+        add_model(raw, "A", "m", day, 20, "2")
+        return prep.prepare(None, raw=raw)
+    assert two(("1", 1), ("2", 2))["capability"][0]["suite_version"] == "2"
+    assert two(("2", 2), ("1", 1))["capability"][0]["suite_version"] == "2"
+    for vo in ((("1", 1), ("2", 2), ("1", 3)), (("1", 3), ("2", 2), ("1", 1)), (("1", 1), ("2", 1))):
+        refused(lambda: two(*vo), "listed twice")
+    refused(lambda: two(("1", 1), ("2", "b")), "not an integer")
+    refused(lambda: two(("1", 1)), "no order")
+    raw = base_raw()                                   # the second version's value is missing
+    add_model(raw, "A", "m", day, 10, "1")
+    add_model(raw, "A", "m", day, "", "2")
+    refused(lambda: prep.prepare(None, raw=raw), "no order")
+    for bad in ("20280410", "2028-4-10", "2028-02-30", "10.04.2028", "2028-04-10T00:00"):
+        for col in ("release_date", "published_date", "designation_date", "announced_date"):
+            raw = base_raw()
+            add_model(raw, "A", "m", day, 10)
+            raw["capability"][0][col] = bad
+            refused(lambda: prep.prepare(None, raw=raw), col)
+        for col in ("period_start", "period_end", "published_date"):
+            raw = base_raw()
+            add_series(raw, "x", "S", "A")
+            raw["measurements"].append(dict(raw["measurements"][0], record_id="z", **{col: bad}))
+            refused(lambda: prep.prepare(None, raw=raw), col)
+    raw = base_raw(("A|x", "B"))
+    refused(lambda: prep.prepare(None, raw=raw), "may not contain '|'")
+    r = row("capability", record_id="e", index_value="1e308")
+    refused(lambda: prep.capability_ln(r, "secondary", dict(secondary_points_per_doubling=0.01)), "not finite")
+    for k in (-1, 0, float("nan")):
+        refused(lambda: prep.capability_ln(r, "secondary", dict(secondary_points_per_doubling=k)), "positive and finite")
+
+
+def test_audit_linking():
+    """Part A, defects 1 and 2: the diagnostic never stops a link; only
+    consecutive registered versions are linked."""
+    for step in (0, 1e-16, 1e-12, 1e-10, 1e-9, 1e-7, 1e-3, 1):
+        x = [1 + i * step for i in range(5)]
+        res, ok, _ = prep.link_fit(x, [v + 1 for v in x])
+        assert ok and abs(res["a"] - 1) < 1e-12
+    rng = np.random.default_rng(5)                     # against an independent least-squares fit
+    x, y = rng.normal(3, 1, 9), rng.normal(4, 1, 9)
+    res = prep.link_fit(x, y)[0]
+    fit = stats.linregress(x, y)
+    h = stats.t.ppf(0.975, 7) * fit.stderr
+    assert np.allclose([res["b"], res["b_lo"], res["b_hi"]], [fit.slope, fit.slope - h, fit.slope + h], rtol=1e-10)
+    raw = base_raw()
+    versions(raw, ("1", 1), ("2", 2), ("3", 3))
+    for i in range(5):
+        for v in ("1", "3"):
+            add_model(raw, "A", "m%d" % i, LOCK + timedelta(days=30 + i), 10 + i, v)
+    p = prep.prepare(None, raw=raw)
+    assert [(k["old"], k["new"], k["decision"]) for k in p["linking"]] == [("1", "3", "separate chain")]
+    assert "not consecutive" in p["linking"][0]["reason"]
+    assert {o["suite_version"] for o in p["capability"]} == {"3"}         # what H1 and Q1 see is unchanged
+
+
+def test_audit_log_and_manifest():
+    """Part B, defects 2 and 3."""
+    raw = base_raw()
+    add_series(raw, "x", "S", "A")
+    add_model(raw, "A", "m", LOCK + timedelta(days=30), 10)
+    p = prep.prepare(None, raw=raw)
+    inc = [e["record_id"] for e in p["log"] if e["decision"] == "include"]
+    assert inc == ["A_m_1_", "x"] + ["x_%d" % b for b in range(1, 6)] and all(e["reason"] for e in p["log"])
+    with tempfile.TemporaryDirectory() as t:
+        for f in ("raw/a", "processed/b", "processed/nested/c"):
+            (Path(t) / f).parent.mkdir(parents=True, exist_ok=True)
+            prep.write_text(Path(t) / f, "1")
+        assert "processed/nested/c" in prep.write_manifest(t) and prep.check_manifest(t)
+        prep.write_text(Path(t) / "processed/nested/c", "2")
+        try:
+            prep.check_manifest(t)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError("a changed nested file was accepted")
+
+
+def test_audit_level_form_gate():
+    """Part E, defect 1: the gate counts a developer's windows on all versions."""
+    rng = np.random.default_rng(42)
+    recs = []
+    for d in "ABC":
+        for w in range(1, 5):
+            x, z, k = rng.normal(size=3)
+            recs.append(dict(dev=d, unit=d, w=w, versions=["1" if w <= 2 else "2"],
+                             r=math.exp(.5 * x + .3 * z + .2 * k), cbar=x, zbar=z, kbar=k))
+    out = conf.level_form(recs)
+    assert (out["n_developers"], out["n_units"], out["n_windows"], out["df"]) == (3, 6, 12, 3)
+    assert np.allclose([out[k]["estimate"] for k in ("phi_minus_1", "lambda", "mu")], [.5, .3, .2])
+    assert conf.level_form([r for r in recs if not (r["dev"] == "A" and r["w"] > 2)])["outcome"] == "not estimable"
+
+
+def test_audit_report_contents():
+    """Part E, defects 2 to 5 and 7; part D, same-day first observations."""
+    empty = conf.report(conf.analyse([], []), "")
+    assert "**12. Q1 with equal scale:** not identifiable" in empty
+    cap, bnd = [], []
+    rng = np.random.default_rng(1)
+    for d in "ABC":
+        for b in range(1, 6):
+            z = 0.2 * b if d == "A" else 0.2 * b + rng.uniform(0, 0.1)       # A: the same dZ in every window
+            bnd.append(dict(developer_id=d, boundary=b, s=1 - math.exp(-z), se_s=0.01,
+                            ln_k=b + rng.uniform(0, 0.5), ln_h="", s_tag="I"))
+        for i in range(24):
+            t = 0.1 + i * 0.2
+            cap.append(dict(developer_id=d, model_id="m%02d" % i, suite_version="1", unit_id=d + "|1", t=t,
+                            release_date="%05.2f" % t, ln_c=t + 0.05 * t * t + rng.normal(0, .01),
+                            ln_c_chain=t, frontier=1, eligible=1))
+    cap += [dict(cap[0], model_id="s%d" % i, suite_version="2", t=3 + i / 10, ln_c=i) for i in range(2)]
+    res = conf.analyse(cap, bnd)
+    text = conf.report(res, "")
+    eq = res["sensitivity"]["12_equal_scale_q1"]["q1"]
+    assert eq["estimate"] is not None and conf.fmt_interval(eq) in text.split("**12. Q1 with equal scale:**")[1][:200]
+    for w in res["sensitivity"]["5_per_developer"]["A"]["windows"]:
+        assert "  - window %d: r = %.3f, ΔZ = %.3f, Δln K = %.3f" % (w["w"], w["r"], w["dz"], w["dk"]) in text
+    assert "- A: 2 of 26 models dropped" in text
+    line = next(x for x in text.split("\n") if x.startswith("- A: 2 of 26 models dropped"))
+    without = res["q1"]["units"]["A"]["qualifies_without_version_rule"]
+    assert line.endswith("qualifies without the rule: %s, with it: yes" % ("yes" if without else "no"))
+    flat = [r for r in bnd if r["developer_id"] != "A"] + [
+        dict(r, s=1 - math.exp(-0.2 * r["boundary"])) for r in bnd if r["developer_id"] == "A"]
+    own = conf.per_developer_table(cap, flat, *conf.gate(conf.h1_windows(cap, flat)[0]))
+    assert "collinear" in own["A"]["reason"]
+    for names in ("ab", "ba"):                                      # the identifier no longer decides
+        g = [dict(unit_id="A|1", release_date="1", t=1, eligible=1, model_id=names[0], ln_c_chain=0.0),
+             dict(unit_id="A|1", release_date="1", t=1, eligible=1, model_id=names[1], ln_c_chain=3 * math.log(2)),
+             dict(unit_id="A|1", release_date="2", t=2, eligible=1, model_id="c", ln_c_chain=4 * math.log(2) + 1e-9)]
+        assert len(conf.generations(g)["A|1"]["crossings"]) == 1
+
+
+def test_audit_q1_span_and_known_limits():
+    """Part D, defects 1 to 3. No two calendar days are exactly 0.75 study years
+    apart: whole days in years of 365 and 366 days would have to add up to it.
+    The other two are known limits of the Q1 fit, listed for the observer."""
+    assert all((3 * n) % 4 for n in (365, 366, 365 * 366))
+    assert 0 < conf.g_basis(np.array([2.5]))[0, 600] - 2.5 < 1e-8
+    pts = lambda c: [(t, c * math.expm1(.2 * (t - 2.5)) / .2, "a") for t in (.5, 1, 2, 3, 4, 5)]  # noqa: E731
+    for c in (1e-6, 1, 1e6, 1e100):
+        assert abs(conf.q1_fit(pts(c))[0] - 0.2) < 1e-5
 
 
 if __name__ == "__main__":
