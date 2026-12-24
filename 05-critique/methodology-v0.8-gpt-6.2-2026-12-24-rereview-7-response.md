@@ -27,7 +27,7 @@ The author accepts the verdict and all eight findings.
 | 1 | Major | Passing the simulation does not show an error rate of at most 2.5% | **Accepted.** | The acceptance rule is kept, and §6.6 says what a pass does not show. The held-out result is an example: 73 rows passed, and a new one failed. |
 | 2 | Major | Larger simulations do not make Q1 more likely to give an answer | **Accepted; a limitation that remains.** | §6.7 states it. The observer will be asked to accept or reject it, if Q1 stays in the design. |
 | 3 | Major | No new held-out scenarios | **Accepted.** | **Done: not met** (below). |
-| 4 | Major | Selective attribution; say how conclusions separate an assumed from a supported attribution | **Accepted.** | **New rule** (§7.3): the assumption is reported as "not verified" unless a source independent of the developer checked S. Nothing in this study can change that, including the bias analysis. The limitation itself remains; both new selective rows are above the limit (6.6% and 4.2%). |
+| 4 | Major | Selective attribution; say how conclusions separate an assumed from a supported attribution | **Accepted.** | **New rule, proposed by the author and not yet approved by the observer** (§7.3): in every write-up the assumption is reported as "not verified" unless a source independent of the developer checked S. Nothing in this study can change that, including the bias analysis. The limitation itself remains; both new selective rows are above the limit (6.6% and 4.2%). |
 | 5 | Minor | The numerical criterion is met for the tested designs only | **Accepted.** | **Text** (§6.1). The diagnostic and the exact-arithmetic test are kept. |
 | 6 | Major | The grids do not replace an audit of the scripts | **Accepted.** | **Audit done in six parts** (below), except part F's own tests of the grid programs. |
 | 7 | Minor | A negative reliability can also be chance | **Accepted.** | **Text** (§6.1). |
@@ -41,7 +41,7 @@ The author accepts the verdict and all eight findings.
 - **Narrower than the request.** The simulator is frozen, so the scenarios combine its existing options. They contain no new mechanism.
 - **CH-8 fails** ([results](../02-model/lock_heldout_v084_results.md)). It combines industry shocks with benchmark versions of very different scale. Q1's rates of false decisions in the same row pass, at 0.75% and 0.70%. That does not undo the failure: the coverage of the interval is tested too.
 - **The cause is in the method, not in the program** ([diagnosis](../02-model/dev_v08/diag_v084_ch8.log)). The fit gives a benchmark version more weight when its figures are more spread out, by the square of its scale. The target it is judged against gives all versions the same weight. All developers share the difference, so the interval does not show it.
-- **A possible correction** exists and works on development seeds ([log](../02-model/dev_v08/diag_v084_q1_weights.log)). It is not adopted. It would change how Q1 reaches its outcome and, slightly, what Q1 measures, so it needs the observer's decision, a full new Q1 grid and new scenarios from the critic.
+- **A possible correction** exists and works on development seeds ([log](../02-model/dev_v08/diag_v084_q1_weights.log)). It is not adopted, and it is not sure to pass: in two rows with ordinary suite changes (Q1-9, Q1-11) its misses on one side are 2.8–3.0%, 0.2–0.3 points above the registered fit on the same draws, against a limit of about 2.8%. **It would also change what Q1 measures:** with industry shocks its target differs from the registered one by 0.025 on average, about a quarter of Q1's threshold of 0.105. A redesign therefore needs more development, the observer's decision, a full new Q1 grid and new scenarios from the critic.
 
 Details: [plan and result](../02-model/LOCK_GRID_HELDOUT_v0.8.4.md), pre-registration §6.6.
 
@@ -61,8 +61,8 @@ The author reproduced the defects of part A, B1, B2, C1 and part D by running th
 | B2 Inclusions are not logged | **Fixed** |
 | B3 The manifest misses nested processed files | **Fixed** |
 | C1 A `\|` in a developer identifier breaks the count of developers | **Fixed:** such an identifier is refused (observer) |
-| C2 A window over the S cap without compute is counted as missing | **Text:** that is now the registered rule |
-| C3, E6 The bias analysis reports S at the mean of Z, not the mean of S | **Text:** that is now what is registered |
+| C2 A window over the S cap without compute is counted as missing | **Text, the author's choice, not put to the observer:** the pre-registration now says what the code does |
+| C3, E6 The bias analysis reports S at the mean of Z, not the mean of S | **Text, the author's choice, not put to the observer:** the pre-registration now says what the code does |
 | D1 A rounding error of about 3 × 10⁻⁹ in Q1 at zero acceleration | **Not fixed; known limit** (observer) |
 | D2 A span of exactly 0.75 years can fail Q1's version rule | **Cannot happen:** no two calendar days are exactly 0.75 study years apart |
 | D3 Q1's fit fails for values near 10¹⁵⁵ | **Not fixed; known limit** (observer) |

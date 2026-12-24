@@ -1058,6 +1058,9 @@ def test_audit_log_and_manifest():
         for f in ("raw/a", "processed/b", "processed/nested/c"):
             (Path(t) / f).parent.mkdir(parents=True, exist_ok=True)
             prep.write_text(Path(t) / f, "1")
+        cols = prep.COLUMNS["suite_versions"]                 # a row with more fields than the header
+        prep.write_text(Path(t) / "x.csv", ",".join(cols) + "\n" + ",".join("1" for _ in range(len(cols) + 1)) + "\n")
+        refused(lambda: prep.read_csv(Path(t) / "x.csv", "suite_versions"), "more fields")
         assert "processed/nested/c" in prep.write_manifest(t) and prep.check_manifest(t)
         prep.write_text(Path(t) / "processed/nested/c", "2")
         try:
