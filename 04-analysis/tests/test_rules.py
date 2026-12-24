@@ -804,6 +804,11 @@ def test_h1_conditioning_rule():
             assert abs(conf.condition(X * np.array([f, 1.0, 1.0])) / conf.condition(X) - 1) < 1e-9
     # no reliability for a design H1 refuses; otherwise as defined in section 6.1
     assert b["reliability"] is None and a["reliability"] is not None
+    # ... including one with too few degrees of freedom (sixth GPT-6.2 re-review of v0.8, finding 4)
+    for k, few in ((8, True), (9, True), (10, False)):         # 8 coefficients
+        r = [dict(x, dk=rng.normal()) for x in ok[:k]]
+        h = conf.h1_estimate(r, devs[:3])
+        assert (h["reliability"] is None) == few == ("degrees of freedom" in h.get("reason", "")), (k, h)
     dz = np.array([r["dz"] for r in ok])
     wide = [dict(r, dk=rng.normal()) for r in ok]
     Mw = conf.fe_design(wide, devs, True, ("dk",))

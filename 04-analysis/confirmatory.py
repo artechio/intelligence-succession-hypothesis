@@ -216,9 +216,9 @@ def reliability(recs, Mz):
     is assumed, not estimated. Not used in any decision (since v0.5)."""
     n, pz = Mz.shape
     dz = np.array([r["dz"] for r in recs])
-    # the same rule as H1: no reliability for a design H1 would refuse (fifth
-    # GPT-6.2 re-review of v0.8, finding 3)
-    if n - pz < 1 or not estimable(np.column_stack([dz, Mz])):
+    # the same rules as H1, degrees of freedom and conditioning: no reliability for a
+    # design H1 would refuse (fifth GPT-6.2 re-review of v0.8, finding 3; sixth, finding 4)
+    if n - (pz + 1) < 2 or not estimable(np.column_stack([dz, Mz])):
         return None
     U = np.linalg.svd(scaled(Mz)[0], full_matrices=False)[0]
     annih = np.eye(n) - U @ U.T
