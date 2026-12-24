@@ -240,7 +240,9 @@ Used when the author has revised a methodology Pull Request after a critique. Pa
 
 **Item 4b (added 2026-12-23, before the fourth v0.8 re-review; author's change, approved by the observer as the scope of that review)** asks for a full audit of the two scripts, which section 10 of the pre-registration still lists as not independently reviewed. Reworded before the fifth v0.8 re-review (same date; author's change): the fourth review read both files, but called its audit not exhaustive.
 
-**Item 3b (added 2026-12-23, before the sixth v0.8 re-review; author's change)** points the critic to the separate H1 lock grid, v0.8.1, which item 3 does not cover.
+**Item 3b (added 2026-12-23, before the sixth v0.8 re-review; author's change)** points the critic to the separate H1 lock grid, v0.8.1, which item 3 does not cover. Extended before the seventh v0.8 re-review (2026-12-24; author's change) to the grids v0.8.3 (H1) and v0.8.2 (Q1), which now make up the lock condition; v0.8.1 is no longer listed.
+
+**Item 3c (added 2026-12-24, before the seventh v0.8 re-review; author's change)** asks for a check of the corrected H1 interval.
 
 **Repository archive (since the v0.8 re-review; observer's decision, 2026-12-22).** In the v0.7 and v0.8 re-reviews the critic could not clone the repository and so ran no code. From the next review on, the person running it attaches an archive to the same message:
 - made with `git bundle create <file> <branch>` while the PR branch is at `<COMMIT SHA>`, and checked with `git bundle verify <file>` and by cloning it, checking out `<COMMIT SHA>` and running `04-analysis/tests/test_rules.py` from the clone (the author tested this recipe on 2026-12-22);
@@ -270,7 +272,7 @@ Archive of the repository with its history, attached to this message:
 If an archive is attached, check its SHA-256, clone it (git clone
 ARCHIVE_FILE ish, where ARCHIVE_FILE is the attached file; a warning that
 the remote HEAD is missing is expected), then cd ish and git checkout
-<COMMIT SHA>, and use it for items 3, 3a and 4a (needs Python 3 with
+<COMMIT SHA>, and use it for items 3 to 4b (needs Python 3 with
 numpy and scipy).
 Earlier critique: 05-critique/<CRITIQUE FILE>
 Author's response: the response file linked to the earlier critique in
@@ -302,14 +304,23 @@ Please:
    (02-model/LOCK_GRID*.md) was committed before the code it tests was
    frozen and run, whether later changes to it only add text, and whether
    any change to the pass rule since the earlier critique is justified.
-3b. H1 has a later lock grid of its own, v0.8.1: 02-model/
-   LOCK_GRID_H1_v0.8.1.md (plan), lock_h1_v081.py (code) and
-   lock_h1_v081_results.md, _counts.json and _run.log (output). Check that
-   the code does what the plan says, that the verdict follows from the
-   counts, and whether the plan's choices, including which grid counts for
-   H1 and which for Q1, are justified. If you can run Python, run
-   04-analysis/tests/test_lock_h1.py and rerun at least one row of the grid
-   with its seeds.
+3b. The lock condition now rests on two later grids: v0.8.3 for H1 (02-model/
+   LOCK_GRID_H1_v0.8.3.md, lock_h1_v083.py, which runs lock_h1_v081.py, and
+   lock_h1_v083_results.md, _counts.json, _run.log) and v0.8.2 for Q1
+   (LOCK_GRID_Q1_v0.8.2.md, lock_q1_v082.py, lock_q1_v082_results.md,
+   _counts.json, _run.log). For each, check that the code does what the plan
+   says, that the verdict follows from the counts, and whether the plan's
+   choices and the pairing of the two grids are justified. Q1's grid ran
+   before the last change to confirmatory.py: check whether that matters.
+   If you can run Python, run test_lock_h1.py and test_lock_q1.py in
+   04-analysis/tests/ and rerun one row of each grid (about a minute each):
+   python 02-model/lock_h1_v083.py --row H1-1
+   python 02-model/lock_q1_v082.py --row Q1-1
+3c. The H1 interval (wider_interval in 04-analysis/confirmatory.py) was
+   changed because it was inaccurate close to the conditioning limit. Check
+   the new calculation against the registered formula, and the evidence for
+   it: 02-model/dev_v08/diag_v08_near_collinear.py with its two logs (before
+   and after the change) and the new test in 04-analysis/tests/test_rules.py.
 4. Check that every number quoted in the model page, the pre-registration
    and the response appears in, or follows from, the results file.
 4a. If the PR adds them, check 03-data/scripts/prepare.py against sections
