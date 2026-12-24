@@ -1,0 +1,18 @@
+one version multiplied by 1.7 moves g by 4.3e-13 (registered fit: 0.003); one version: differs from the registered fit by 3.4e-15
+each fit against its own target: misses below / above; false supported / false contradicted; decided; mean half-width; mean error
+CH-8         registered n=6000   9.07% /  8.40%   0.92% / 0.77%    64.9%   0.0681   +0.0010
+CH-8         new        n=6000   1.22% /  0.58%   0.08% / 0.05%    62.6%   0.0705   +0.0002   mean |difference of targets| 0.0254
+CH-6         registered n=3000   2.00% /  2.57%   0.57% / 1.03%     4.6%   0.4199   -0.0020
+CH-6         new        n=3000   2.03% /  1.97%   0.60% / 1.07%     4.5%   0.4835   -0.0018   mean |difference of targets| 0.0045
+Q1-1         registered n=3000   1.03% /  0.50%   0.17% / 0.03%     4.9%   0.1775   +0.0002
+Q1-1         new        n=3000   1.03% /  0.50%   0.17% / 0.03%     4.9%   0.1775   +0.0002   mean |difference of targets| 0.0000
+Q1-9         registered n=2999   2.70% /  1.63%   0.97% / 0.77%     4.6%   0.3997   +0.0080
+Q1-9         new        n=2999   2.97% /  1.83%   1.07% / 0.80%     5.1%   0.4093   +0.0093   mean |difference of targets| 0.0049
+Q1-11        registered n=3000   2.63% /  2.37%   1.17% / 0.93%     5.2%   0.2682   +0.0042
+Q1-11        new        n=3000   2.83% /  2.33%   1.23% / 1.00%     5.8%   0.2749   +0.0045   mean |difference of targets| 0.0036
+Q1-17        registered n=2998   2.27% /  2.20%   0.40% / 0.30%    12.9%   0.4161   +0.0006
+Q1-17        new        n=2998   2.30% /  1.93%   0.40% / 0.40%    12.5%   0.4363   +0.0028   mean |difference of targets| 0.0266
+HO-5         registered n=3000   1.43% /  1.73%   0.30% / 0.60%     5.4%   0.1402   -0.0007
+HO-5         new        n=3000   1.53% /  1.80%   0.40% / 0.67%     5.5%   0.1551   +0.0006   mean |difference of targets| 0.0065
+wide+shocks  registered n=3000   9.10% /  9.03%   1.10% / 0.97%    53.0%   0.1014   -0.0005
+wide+shocks  new        n=3000   1.07% /  0.83%   0.03% / 0.07%    47.4%   0.1141   -0.0008   mean |difference of targets| 0.0251

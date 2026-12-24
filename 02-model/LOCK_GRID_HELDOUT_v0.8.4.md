@@ -221,6 +221,23 @@ Step 3 of the order of work. The six answers are in [`05-critique/`](../05-criti
 - **`prepare.py` now stops at malformed records** (a `|` in a developer identifier, a contradictory version order, a date in another form), which the observer allowed without a new grid.
 - **What decides H1 and Q1 is unchanged:** [`check_outcome_path.py`](../04-analysis/tests/check_outcome_path.py) finds all 46 functions and constants that `run_h1` and `run_q1` reach identical to the freeze commit of v0.8.3, and all 21 that `run_q1` reaches identical to that of v0.8.2. Rows H1-1 and Q1-1 give exactly their committed counts.
 
+## Result: not met
+
+Added after the run. **Seven of the eight tested rows pass; CH-8 (Q1) fails two of its four rates** ([results](lock_heldout_v084_results.md), unedited).
+
+| Rate in CH-8 | Count | Limit | |
+|---|---|---|---|
+| False "supported", all runs | 226 of 30,000 (0.75%) | 835 | pass |
+| False "contradicted", all runs | 210 of 30,000 (0.70%) | 835 | pass |
+| Interval wholly above the realised g | 2,736 of 30,000 (9.12%) | 835 | **fail** |
+| Interval wholly below the realised g | 2,592 of 30,000 (8.64%) | 835 | **fail** |
+
+- **By the rule above, the lock stops.** There is no second run, and CH-8 stays a tested row. The observer decides what happens to Q1.
+- **Checks:** a separate recount gives every count and limit again; `--row CH-8` gives the same six blocks; every block shows the failure.
+- **Cause (post hoc):** the fit weights a suite version by its scale squared, its registered target does not ([`diag_v084_ch8.py`](dev_v08/diag_v084_ch8.py), [log](dev_v08/diag_v084_ch8.log); pre-registration, section 6.6). The script's text says its hypothesis was written before it ran; script and log were committed together, so the history does not show that.
+- **A possible correction** was tried on development seeds only ([`diag_v084_q1_weights.py`](dev_v08/diag_v084_q1_weights.py), [log](dev_v08/diag_v084_q1_weights.log)): each version is weighted by its spread of release dates over its own variation, in the fit and in the target, so that a version's scale cannot matter. The misses in CH-8 fall from 9.1% and 8.4% to 1.2% and 0.6% (6,000 runs). In two rows with ordinary suite changes one side is at 2.8–3.0% (3,000 runs, standard error 0.3 points), close to the limit, so a new grid could fail. It changes nothing in this grid.
+- **Selective attribution** (reported): CH-R1 6.6%, CH-R2 4.2% of runs with an estimate, both above the limit.
+
 ## Errata
 
 None.

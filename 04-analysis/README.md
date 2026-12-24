@@ -7,6 +7,8 @@
 - [`tests/test_rules.py`](tests/test_rules.py): unit tests for the data rules (cutoffs, exact quarters, vintages, ranges, source hierarchy, same-day releases, suite versions, entrants) and the analysis (version intercepts, the Q1 fit with a scale per version, the H1 interval, rank deficiency, gates), several with values computed by hand.
 - [`tests/test_lock_h1.py`](tests/test_lock_h1.py): checks that the H1 lock grid (the program of v0.8.1, also used for v0.8.3) gives the same outcomes as the full pipeline, in at least 15 replications of every row that reach the regression.
 - [`tests/test_lock_q1.py`](tests/test_lock_q1.py): the same for the v0.8.2 Q1 lock grid, also against the frozen simulator's Q1 on the same dates, including the realised g.
+- [`tests/test_lock_heldout.py`](tests/test_lock_heldout.py): the same for the held-out grid v0.8.4; it prints only whether the results agree.
+- [`tests/check_outcome_path.py`](tests/check_outcome_path.py): shows that the code that decides H1 and Q1 is the code the lock grids tested.
 
 Run the tests (Python 3.10+, numpy, scipy):
 
@@ -15,6 +17,8 @@ python 04-analysis/tests/test_against_simulation.py
 python 04-analysis/tests/test_rules.py
 python 04-analysis/tests/test_lock_h1.py
 python 04-analysis/tests/test_lock_q1.py
+python 04-analysis/tests/test_lock_heldout.py
+python 04-analysis/tests/check_outcome_path.py
 ```
 
 - **Confirmatory** analyses are only those specified in the pre-registration.
