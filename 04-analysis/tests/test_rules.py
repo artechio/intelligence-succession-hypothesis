@@ -816,6 +816,51 @@ def test_h1_conditioning_rule():
     assert abs(conf.reliability(wide, Mw) - (1 - np.trace(P @ conf.noise_cov(wide)) / (dz @ P @ dz))) < 1e-9
 
 
+def test_h1_interval_near_the_conditioning_limit():
+    """Sixth GPT-6.2 re-review of v0.8, findings 2 and 3 (observer's decision,
+    2026-12-24): the interval against exact rational arithmetic on accepted, almost
+    collinear designs, and with a column in extreme units."""
+    from fractions import Fraction as F
+    dev, win = np.repeat(np.arange(4), 4), np.tile(np.arange(4), 4)
+    D = np.column_stack([(dev[:, None] == np.arange(4)), (win[:, None] == np.arange(1, 4))]).astype(float)
+    t_cl, t_cr = stats.t.ppf(0.975, 7), stats.t.ppf(0.975, 3)
+    worst = 0.0
+    for seed in range(12):
+        rng = np.random.default_rng(seed)
+        z, dk = rng.normal(0.3, 0.1, 4)[win], rng.normal(1.3, 0.3, 16)
+        noise = rng.normal(size=16)
+        eps = 1e-8
+        for _ in range(8):
+            M = np.column_stack([z + eps * noise, dk, D])
+            eps *= conf.condition(M) / 9.5e7
+        assert conf.estimable(M) and conf.condition(M) > 5e7
+        y = 1 + 0.5 * M[:, 0] + 0.05 * rng.normal(size=16)
+        X, Y, p = [[F(float(v)) for v in r] for r in M], [F(float(v)) for v in y], 9
+        A = [[sum(r[i] * r[j] for r in X) for j in range(p)] + [sum(r[i] * v for r, v in zip(X, Y)), F(int(i == 0))]
+             for i in range(p)]                                  # solves for the coefficients and the first row of (X'X)^-1
+        for i in range(p):
+            q = max(range(i, p), key=lambda k: abs(A[k][i]))
+            A[i], A[q] = A[q], A[i]
+            A[i] = [v / A[i][i] for v in A[i]]
+            for k in range(p):
+                if k != i:
+                    A[k] = [u - A[k][i] * v for u, v in zip(A[k], A[i])]
+        b = [r[p] for r in A]
+        w = [sum(u * r[p + 1] for u, r in zip(x, A)) for x in X]
+        e = [v - sum(u * c for u, c in zip(x, b)) for x, v in zip(X, Y)]
+        cl = math.sqrt(sum(v * v for v in e) / 7 * sum(v * v for v in w))
+        cr = math.sqrt(F(4, 3) * F(15, 7) * sum(sum(w[i] * e[i] for i in range(16) if dev[i] == g) ** 2 for g in range(4)))
+        coef, half, info = conf.wider_interval(M, y, dev)
+        assert abs(coef[0] / float(b[0]) - 1) < 1e-5 or abs(coef[0] - float(b[0])) < 1e-5 * half[0]
+        worst = max(worst, abs(info[1][0] / cl - 1), abs(info[2][0] / cr - 1), abs(half[0] / max(t_cl * cl, t_cr * cr) - 1))
+    assert worst < 1e-5, worst
+    X = np.column_stack([rng.normal(size=(16, 1)), D])           # units: the interval only changes its scale
+    a = conf.wider_interval(X, y, dev)
+    for f in (1e-160, 1e160):
+        c = conf.wider_interval(X * np.array([f] + [1.0] * 7), y, dev)
+        assert abs(c[1][0] * f / a[1][0] - 1) < 1e-9 and abs(c[0][0] * f / a[0][0] - 1) < 1e-9
+
+
 def test_cutoff_applies_to_the_model():
     """Fourth GPT-6.2 re-review of v0.8, finding 2: a fact on any record of the
     model, on either series or an older suite version, excludes the model."""

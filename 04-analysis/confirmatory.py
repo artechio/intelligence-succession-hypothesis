@@ -397,21 +397,25 @@ def wider_interval(M, y, clusters):
       classical   t interval, n - p degrees of freedom;
       clustered   by unit (developer), CR1 small-sample factor
                   G/(G-1) * (n-1)/(n-p), G - 1 degrees of freedom.
-    Returns (coef, half-widths, (which was wider for the first coefficient,
+    Solved as in ols(). The clustered variance is summed from one score per
+    cluster, the sum of weight times residual: forming its middle matrix first
+    lost accuracy with the square of the condition number (sixth GPT-6.2 re-review
+    of v0.8, finding 2; observer's decision, 2026-12-24). Everything is computed
+    for the scaled columns and divided by their lengths last (finding 3).
+    Call only if estimable(M). Returns (coef, half-widths, (which was wider for the first coefficient,
     classical SEs, clustered SEs, G))."""
     n, p = M.shape
-    coef, XtXi = ols(M, y)
-    e = y - M @ coef
-    se_cl = np.sqrt((e @ e / (n - p)) * np.diag(XtXi))
+    Ms, length = scaled(M)
+    U, s, Vt = np.linalg.svd(Ms, full_matrices=False)
+    R = Vt.T / s
+    W = R @ U.T                              # weights: scaled coefficients = W y
+    coef = (R @ (U.T @ y)) / length
+    e = y - U @ (U.T @ y)
+    se_cl = np.sqrt((e @ e / (n - p)) * (R * R).sum(1)) / length
     groups = sorted(set(clusters.tolist()))
     G = len(groups)
-    meat = np.zeros((p, p))
-    for gg in groups:
-        m = clusters == gg
-        u = M[m].T @ e[m]
-        meat += np.outer(u, u)
-    V = G / (G - 1) * (n - 1) / (n - p) * (XtXi @ meat @ XtXi)
-    se_cr = np.sqrt(np.maximum(np.diag(V), 0.0))
+    scores = np.array([W[:, m] @ e[m] for m in (clusters == gg for gg in groups)])
+    se_cr = np.sqrt(G / (G - 1) * (n - 1) / (n - p) * (scores * scores).sum(0)) / length
     h_cl = stats.t.ppf(0.5 + LEVEL / 2, n - p) * se_cl
     h_cr = stats.t.ppf(0.5 + LEVEL / 2, G - 1) * se_cr
     half = np.maximum(h_cl, h_cr)
