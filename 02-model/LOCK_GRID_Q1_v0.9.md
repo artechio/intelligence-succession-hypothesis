@@ -16,7 +16,7 @@
 ## What the author already knew
 
 - **The 53 known rows are not a blind test.** The design was chosen on them, with other seeds ([rules](dev_v08/Q1_REDESIGN_RULES.md), [screening](dev_v08/dev_q1_redesign_screen.log), [confirmation](dev_v08/dev_q1_redesign_confirm.log)).
-- **A failure is a real possibility.** With suite changes the new Q1 misses its target in up to about 2.6% of runs on one side, against a limit of about 2.8%. The author's rough estimate, given to the observer before the decision, is a chance of about one in three that at least one known row fails ([calculation](dev_v08/dev_q1_redesign_risk.log)).
+- **A failure is a real possibility.** With suite changes the new Q1 misses its target on one side in up to 2.64% of runs that pass the gate, in rows with about 30,000 of them, against a limit of about 2.8%. In rows that rarely pass the gate it was up to 2.85%, in about 4,800 runs. The author's rough estimate, given to the observer before the decision, is a chance of about one in three that at least one known row fails ([calculation](dev_v08/dev_q1_redesign_risk.log)).
 - **The six new rows are the only independent part.**
 
 ## Order of work
@@ -25,9 +25,11 @@
 2. The critic answers the brief in a new temporary chat; the answer is committed verbatim.
 3. λ of the new rows, the numbers of replications and the code are committed and frozen, and the grid is run once.
 
-The author reads no error count or outcome from this program before step 3's run. Checks print only whether it runs, the share of runs that pass the gate, or whether two calculations agree.
+The author reads no error count or outcome from this program before step 3's run. Checks print only whether it runs, the share of runs that pass the gate, or whether two calculations agree. One of them stops if the four kinds of error do not each occur at least once in all rows together, since a recount without any error would check nothing.
 
 ## Mapping rules
+
+The observer asked for six new rows, all required. What happens to a row that cannot be used is **the author's rule**, taken over from v0.8.4 with the minimum adapted:
 
 1. Every proposal is used exactly as written: options, noise level and number of developers.
 2. A proposal that uses an option or a value the brief does not allow is **dropped and recorded**, not repaired or replaced. So is a row that crashes, and one for which no λ in the search range reaches the target.
@@ -37,9 +39,9 @@ The author reads no error count or outcome from this program before step 3's run
 ## λ and numbers of replications
 
 - **λ:** known rows keep the λ of the earlier grids (below). New rows: as in v0.8.4 (bisection on one population, then two evaluations on populations 101–160, linear in between; the mean on populations 161–220 is reported and not used to adjust).
-- **Pilot,** on development seeds, for all rows: 20,000 replications; 400,000 if fewer than 200 of them pass the gate. It outputs only how many pass the gate.
+- **Pilot** (the author's rule, larger than in v0.8.4), on development seeds, for all rows: 20,000 replications; 400,000 if fewer than 200 of them pass the gate. It outputs only how many pass the gate.
 - **Number:** 30,000 divided by the share that passes the gate, rounded up to a multiple of 5,000; at least 30,000, at most 24,000,000.
-- **No stopping rule. Seeds:** each block of 5,000 replications uses NumPy's generator seeded with [20371224, i, block], i being the row's position below, from 0; the new rows follow as 53 to 58.
+- **No stopping rule. Seeds:** each block of 5,000 replications uses NumPy's generator seeded with [20371224, i, block], i being the row's position below, from 0. The new rows CN-1 to CN-6 have i = 53 to 58, and keep them if another new row is dropped.
 
 ## Procedure tested
 

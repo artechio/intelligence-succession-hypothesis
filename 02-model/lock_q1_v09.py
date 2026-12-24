@@ -52,10 +52,12 @@ HARD = (            # the author's rows of dev_v08/Q1_REDESIGN_RULES.md
 )
 KNOWN = (tuple((r[1], ps.SC[r[2]], r[3], r[4], q1.LAMBDA[h1.process(r[2])][0]) for r in q1.ROWS)
          + tuple((r[1], r[3], r[4], r[5], held.LAMBDA[r[1]][0]) for r in held.ROWS if r[2] == "Q1") + HARD)
-CRITIC = ()         # (row, options, noise, developers), in the critic's order
+CRITIC = ()         # (row, options, noise, developers): all six, in the critic's order
+DROPPED = ()        # names dropped under mapping rule 2; the other rows keep their index
 LAMBDA = {}         # critic's row: (lambda, mean population g on 60 other populations, standard error)
 RUNS = {}
-ROWS = [(i, *r) for i, r in enumerate(KNOWN + tuple(r + (LAMBDA.get(r[0], (None,))[0],) for r in CRITIC))]
+ROWS = [(i, *r) for i, r in enumerate(KNOWN + tuple(r + (LAMBDA.get(r[0], (None,))[0],) for r in CRITIC)) if r[0] not in DROPPED]
+BY = {r[0]: r for r in ROWS}
 
 
 if "--calibrate" in sys.argv:           # at import, so that the worker processes have the same rows
@@ -84,7 +86,7 @@ def realised(t, use, truec, seg, rows, units):
 def chunk(job):
     """Counts of one block; its random stream depends only on (seed, row, block)."""
     i, c, seed, reps = job
-    _, _, sc, noise, devs, lam = ROWS[i]
+    _, _, sc, noise, devs, lam = BY[i]
     fast()
     rng = np.random.default_rng([seed, i, c])
     count, bad = dict.fromkeys(OUTCOMES, 0), [0, 0, 0, 0]
@@ -207,7 +209,7 @@ def main():
     git = lambda *a: subprocess.run(["git", "-C", str(HERE.parent), *a], capture_output=True, text=True).stdout.strip()  # noqa: E731
     commit = git("rev-parse", "HEAD")
     assert not git("status", "--porcelain"), "the working tree is not clean"
-    assert len(KNOWN) == 53 and len(CRITIC) >= 4 and set(RUNS) == {r[1] for r in ROWS}, "rows or numbers missing"
+    assert len(KNOWN) == 53 and len(CRITIC) == 6 and len(ROWS) >= 57 and set(RUNS) == {r[1] for r in ROWS}, "rows or numbers missing"
     assert all(n % CHUNK == 0 and n >= 30000 for n in RUNS.values())
     print("commit", commit, flush=True)
     got = execute([j for r in ROWS for j in jobs_of(r)])

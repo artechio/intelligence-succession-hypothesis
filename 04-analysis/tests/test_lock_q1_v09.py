@@ -7,7 +7,11 @@
 2. they agree with the full pipeline (raw records, prepare.py, confirmatory.py);
 3. with one suite version, they agree with the frozen simulator's old Q1;
 4. multiplying or shifting one version's figures changes nothing;
-5. the pass rule and the report.
+5. hand-made cases: an average speed that is not positive, a developer that adds to
+   the speed and then drops out, one that has too few models and adds nothing;
+6. the grid program's counts of a block equal a recount with q1_reference.py that
+   fits every replication, without the program's shortcuts;
+7. the pass rule and the report.
 PRINTS ONLY WHETHER THEY AGREE: the grid's rule forbids seeing an outcome or an
 error count before its run.
 
@@ -91,6 +95,66 @@ def one_row(row):
     return name, compared, passed, ""
 
 
+def recount(row):
+    """The counts of N.chunk for one small block, again, with REF alone."""
+    i, name, sc, noise, devs, lam = row
+    reps = 100
+    _, _, count, bad = N.chunk((i, 0, 20851226, reps))
+    rng = np.random.default_rng([20851226, i, 0])
+    want, wrong, done = dict.fromkeys(N.OUTCOMES, 0), [0] * 4, 0
+    while done < reps:
+        m = min(max(1, 4000 // devs), reps - done)
+        sim, obs, t, use = q1.draw(rng, m, devs, lam, noise, sc)
+        done += m
+        for k in range(m):
+            rows = np.arange(k * devs, (k + 1) * devs)
+            y = models(t, use, obs["measured"], sim["seg"], rows)
+            r = REF.run(y)
+            want[r["outcome"]] += 1
+            if r["outcome"] != conf.NOT_ID:
+                g = REF.target(y, models(t, use, sim["true_c_rel"], sim["seg"], rows), [u for u, v in r["g"].items() if v is not None])
+                for j, x in enumerate((r["outcome"] == "supported" and g <= 0.105, r["outcome"] == "contradicted" and g >= 0.105,
+                                       r["lo"] > g, r["hi"] < g)):
+                    wrong[j] += int(x)
+    return name, count == want and bad == wrong, wrong
+
+
+def both(devs):
+    """run_q1 and REF.run on {developer: [(t, figure, version number)]}, checked to agree."""
+    n = max(len(p) for p in devs.values())
+    t, y, seg, use = np.zeros((len(devs), n)), np.zeros((len(devs), n)), np.zeros((len(devs), n), int), np.zeros((len(devs), n), bool)
+    for d, p in enumerate(devs.values()):
+        for j, (a, b, v) in enumerate(p):
+            t[d, j], y[d, j], seg[d, j], use[d, j] = a, b, v, True
+    rows = np.arange(len(devs))
+    a, b = conf.run_q1(q1.records(t, use, y, seg, rows)), REF.run(models(t, use, y, seg, rows))
+    assert a["outcome"] == b["outcome"] and all(near(a[f], b[f]) for f in ("estimate", "lo", "hi"))
+    assert set(a["version_speeds"]) == set(b["speeds"]) and all(near(x, b["speeds"][v]) for v, x in a["version_speeds"].items())
+    return a
+
+
+def test_average_speed_by_hand():
+    def path(g, slope, n=10, v=0):
+        return [(x, slope * float(np.exp(g * (x - 2.5)) - 1) / g + 0.02 * (-1) ** j, v) for j, x in enumerate(np.linspace(0.3, 2.4, n) + 2.2 * v)]
+    up = {"dev%02d" % d: path(0.1 + 0.05 * d, 2.0 + 0.1 * d) for d in range(4)}
+    a = both(up)
+    assert a["outcome"] != conf.NOT_ID and a["n_units"] == 4
+    # the second version falls on average: not identifiable, although the first is fine
+    down = {u: p + path(0.2, -1.0, v=1) for u, p in up.items()}
+    b = both(down)
+    assert b["outcome"] == conf.NOT_ID and b["reason"] == conf.NO_SPEED and b["version_speeds"]["v1"] < 0 < b["version_speeds"]["v0"]
+    # one falling developer lowers the speed, drops out, and the speed is not computed again
+    c = both(dict(up, dev04=path(0.2, -1.0)))
+    x = [np.array(p) for p in list(up.values()) + [path(0.2, -1.0)]]
+    s = [((p[:, 0] - p[:, 0].mean()) @ p[:, 1], ((p[:, 0] - p[:, 0].mean()) ** 2).sum()) for p in x]
+    assert c["n_units"] == 4 and not c["units"]["dev04"]["qualifies"]
+    assert abs(c["version_speeds"]["v0"] - sum(q[0] for q in s) / sum(q[1] for q in s)) < 1e-9
+    assert abs(c["version_speeds"]["v0"] - a["version_speeds"]["v0"]) > 0.1
+    # five models are too few: the developer adds nothing
+    e = both(dict(up, dev04=path(0.2, -9.0, n=5)))
+    assert e["version_speeds"] == a["version_speeds"] and near(e["estimate"], a["estimate"])
+
+
 def test_rows():
     assert len(N.KNOWN) == 53 and len({r[1] for r in N.ROWS}) == len(N.ROWS)
     text = (ROOT / "02-model" / "LOCK_GRID_Q1_v0.9.md").read_text(encoding="utf-8")
@@ -130,9 +194,14 @@ if __name__ == "__main__":
     rows = [r for r in N.ROWS if r[5] is not None]
     rows.sort(key=lambda r: r[1] not in ("Q1-15", "Q1-24", "HO7-4", "HO7-6"))
     with ProcessPoolExecutor(max_workers=max(1, min(12, (os.cpu_count() or 2) - 4))) as ex:
+        again = ex.map(recount, rows)
         out = list(ex.map(one_row, rows))
+        again = list(again)
     for o in out:
         if o[3]:
             print("%s DISAGREES: %s" % (o[0], o[3]))
     assert not any(o[3] for o in out) and min(o[2] for o in out) >= WANT, [o[:3] for o in out if o[2] < WANT]
+    assert all(o[1] for o in again), ["%s: counts differ" % o[0] for o in again if not o[1]]
+    assert all(sum(o[2][j] for o in again) for j in range(4)), "a kind of error never occurs in the recount"
+    print("grid program: the counts of 100 replications in each of %d rows equal the recount" % len(again))
     print("PASS: %d rows, %d replications compared, at least %d with an estimate in every row" % (len(out), sum(o[1] for o in out), WANT))
