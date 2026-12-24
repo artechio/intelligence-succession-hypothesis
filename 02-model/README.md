@@ -244,7 +244,7 @@ Eight scenarios written by the critic, required to pass by the observer before t
 
 - **H1:** four of four rows pass (0.2–1.4%).
 - **Q1:** three of four rows pass. **CH-8 fails:** its interval misses the realised g in 9.1% and 8.6% of runs, against a limit of about 2.8%. It combines industry shocks with benchmark versions of very different scale. Q1's fit weights a version by its scale squared; its target does not ([diagnosis](dev_v08/diag_v084_ch8.log)).
-- **Next:** the observer decides whether Q1 is redesigned and tested again, or dropped.
+- **Next:** the observer chose to redesign Q1. The [proposal](Q1_REDESIGN_PROPOSAL.md) waits for approval.
 
 ### Lock grid (v0.8.3, H1 only): met
 

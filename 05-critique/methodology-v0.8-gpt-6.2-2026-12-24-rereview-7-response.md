@@ -78,6 +78,8 @@ The author reproduced the defects of part A, B1, B2, C1 and part D by running th
 
 ## Decision for the observer
 
+*Decided after this response, 2026-12-24: "Redesign Q1" ([proposal](../02-model/Q1_REDESIGN_PROPOSAL.md)).*
+
 **What happens to Q1.** The rule fixed before the run allows two choices: change its design and test it again with fresh held-out scenarios, or drop it.
 
 Accepting the failure as a known limit, or allowing Q1 only when benchmark versions have similar scales, is not offered. Both would turn the failed row into a reported one after the result is known, which the rule forbids.
