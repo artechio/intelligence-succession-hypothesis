@@ -39,7 +39,7 @@ if __name__ == "__main__":
     for d, L, name in (("R", 0, "R 95%"), ("P", 0, "P 95%"), ("B", 0, "B 95%"), ("P", 1, "P 96%"), ("P", 2, "P 97%")):
         ok, risky = 1.0, []
         for row in D[0]:
-            if row in RARE or row in HARD:
+            if row in RARE or (row in HARD and d == "R"):      # the registered fit is not proposed; its hard rows fail anyway
                 continue
             k, n = both(row, d, L)
             for j in range(4):
@@ -57,5 +57,5 @@ if __name__ == "__main__":
                 p = max(0, old[row][j - 2] + k[j] / n[j] - kr[j] / nr[j])
                 alt *= (rng.binomial(30000, p, 200000) <= 835).mean()
                 txt.append("%.2f/%.2f" % (100 * k[j] / n[j], 100 * p))
-        print("%s: ordinary rows all pass %.0f%%; the 4 rare rows: %.0f%% from these counts alone, %.0f%% using v0.8.2 plus the paired difference" % (d + name[1:], 100 * ok, 100 * rare, 100 * alt))
+        print("%s: the other rows, with the 12 hard ones, all pass %.0f%%; the 4 rare rows: %.0f%% from these counts alone, %.0f%% using v0.8.2 plus the paired difference" % (d + name[1:], 100 * ok, 100 * rare, 100 * alt))
         print("    single rates with more than 3%% risk: %s\n    rare rows, %% (counts alone / with v0.8.2): %s" % (", ".join(risky) or "none", " ".join(txt)))
