@@ -1,0 +1,8 @@
+per unit of strength, in points of S: pooled sd 15.48, mean 12.53; within developer and boundary sd 10.21
+true yearly change in S, within developer and boundary: sd 7.83 points
+'very precise' sampling SE of S: 0.50 points; 'today': 7.00 points
+strength x0.02: within sd 0.20 points of S
+strength x0.05: within sd 0.51 points of S
+strength x0.1: within sd 1.02 points of S
+strength x0.25: within sd 2.55 points of S
+strength x1: within sd 10.21 points of S

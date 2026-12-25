@@ -1,0 +1,4 @@
+# Frozen data is checked by SHA-256 (03-data/processed/MANIFEST.json):
+# keep its bytes identical on every platform.
+03-data/raw/** -text
+03-data/processed/** -text

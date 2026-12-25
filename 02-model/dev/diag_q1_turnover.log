@@ -1,0 +1,7 @@
+main, noise, frontier          n= 8000 cover=0.996 z-mean=+0.122 z-sd=0.643 decided=438 falseSup=3 falseCon=0
+offset, noise, frontier        n= 8000 cover=0.981 z-mean=+0.051 z-sd=0.911 decided=388 falseSup=13 falseCon=10
+offset, NO noise, frontier     n= 8000 cover=1.000 z-mean=-0.031 z-sd=0.232 decided=396 falseSup=0 falseCon=0
+offset, noise, NO frontier     n= 8000 cover=0.984 z-mean=+0.022 z-sd=0.880 decided=422 falseSup=13 falseCon=5
+main, noise, NO frontier       n= 8000 cover=0.998 z-mean=+0.058 z-sd=0.609 decided=405 falseSup=1 falseCon=1
+scale, noise, frontier         n= 8000 cover=0.869 z-mean=+0.038 z-sd=1.543 decided=1333 falseSup=156 falseCon=139
+scale, NO noise, frontier      n= 8000 cover=0.740 z-mean=-0.056 z-sd=2.030 decided=2519 falseSup=247 falseCon=282

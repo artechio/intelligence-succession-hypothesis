@@ -1,0 +1,11 @@
+## E5: selective attribution and developer-specific shocks to progress (sd 0.15 in ln r), lam = 0
+true beta with developer-specific shocks, lam 0: 0.003
+selective + dev shocks precise D=10 | n=2000 | sup 1.4 con 3.2 inc 82.3 NI 13.1 | NI by cause: gate 0.1, df/rank 0.4, reliability 12.7 | of identifiable runs (86.9%): sup 1.6% con 3.7% | median est: all 0.43, identifiable 0.43 | median df 12.0
+dev shocks only      precise D=10 | n=2000 | sup 0.1 con 6.8 inc 27.9 NI 65.2 | NI by cause: gate 0.0, df/rank 0.1, reliability 65.1 | of identifiable runs (34.8%): sup 0.1% con 19.6% | median est: all -0.01, identifiable -0.01 | median df 13.0
+selective + dev shocks very precise D=10 | n=2000 | sup 1.9 con 3.9 inc 93.9 NI 0.4 | NI by cause: gate 0.1, df/rank 0.3, reliability 0.0 | of identifiable runs (99.6%): sup 1.9% con 3.9% | median est: all 0.46, identifiable 0.46 | median df 12.0
+dev shocks only      very precise D=10 | n=2000 | sup 0.1 con 16.9 inc 82.5 NI 0.5 | NI by cause: gate 0.1, df/rank 0.1, reliability 0.3 | of identifiable runs (99.5%): sup 0.2% con 16.9% | median est: all -0.02, identifiable -0.02 | median df 13.0
+selective + dev shocks very precise D=20 | n=2000 | sup 1.2 con 3.7 inc 95.0 NI 0.0 | NI by cause: gate 0.0, df/rank 0.0, reliability 0.0 | of identifiable runs (100.0%): sup 1.2% con 3.7% | median est: all 0.45, identifiable 0.45 | median df 28.0
+dev shocks only      very precise D=20 | n=2000 | sup 0.1 con 36.6 inc 63.2 NI 0.0 | NI by cause: gate 0.0, df/rank 0.0, reliability 0.0 | of identifiable runs (100.0%): sup 0.1% con 36.6% | median est: all -0.02, identifiable -0.02 | median df 30.0
+with developer-specific shocks beta = 0.5 at lam = 0.700
+dev shocks at threshold precise D=10 | n=5000 | sup 0.6 con 1.5 inc 32.2 NI 65.7 | NI by cause: gate 0.0, df/rank 0.1, reliability 65.6 | of identifiable runs (34.3%): sup 1.6% con 4.4% | median est: all 0.38, identifiable 0.39 | median df 13.0
+dev shocks at threshold very precise D=20 | n=5000 | sup 2.9 con 3.3 inc 93.8 NI 0.0 | NI by cause: gate 0.0, df/rank 0.0, reliability 0.0 | of identifiable runs (100.0%): sup 2.9% con 3.3% | median est: all 0.48, identifiable 0.48 | median df 31.0

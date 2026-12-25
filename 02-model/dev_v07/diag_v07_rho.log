@@ -1,0 +1,14 @@
+['t', 'ln_c', 'ln_k', 'z', 's', 'rel', 'valid', 'true_c_rel', 'seg', 'seg_off', 'seg_scale', 'g_true', 'g_whole']
+shapes (261,) (20000, 261) (20000, 261)
+main lam 0.703 corr(dZ,dlnK) -0.004, within developers -0.004
+   median beta-hat 0.497  false sup 0.93%
+compute error 2× lam 0.703 corr(dZ,dlnK) -0.004, within developers -0.004
+   median beta-hat 0.500  false sup 1.00%
+compute error 2× + adoption–compute correlation 0.5 lam 0.709 corr(dZ,dlnK) 0.146, within developers -0.005
+   median beta-hat 0.473  false sup 1.27%
+compute error 3× + adoption–compute correlation 0.8 lam 0.690 corr(dZ,dlnK) 0.239, within developers -0.005
+   median beta-hat 0.477  false sup 1.20%
+compute error 2× + yearly adoption–compute correlation 0.5 lam 0.548 corr(dZ,dlnK) 0.243, within developers 0.359
+   median beta-hat 0.498  false sup 1.53%
+compute error 3× + yearly adoption–compute correlation 0.8 lam 0.351 corr(dZ,dlnK) 0.390, within developers 0.576
+   median beta-hat 0.394  false sup 0.60%

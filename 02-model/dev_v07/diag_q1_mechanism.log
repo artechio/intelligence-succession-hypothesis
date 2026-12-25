@@ -1,0 +1,24 @@
+Q1-18 like             devs= 5 n=  9996 bias=-0.0131 sd=0.2790 halfwidth=0.6872 bias/sd=-0.047 P(lo>real)=0.0185 P(hi<real)=0.0233
+Q1-18 like             devs=10 n= 10000 bias=-0.0117 sd=0.1982 halfwidth=0.4106 bias/sd=-0.059 P(lo>real)=0.0211 P(hi<real)=0.0252
+Q1-18 like             devs=20 n= 10000 bias=-0.0140 sd=0.1409 halfwidth=0.2730 bias/sd=-0.100 P(lo>real)=0.0219 P(hi<real)=0.0305
+Q1-18 like             devs=40 n= 10000 bias=-0.0131 sd=0.1032 halfwidth=0.1890 bias/sd=-0.127 P(lo>real)=0.0225 P(hi<real)=0.0371
+no industry shocks     devs= 5 n= 10000 bias=-0.0111 sd=0.2678 halfwidth=0.6788 bias/sd=-0.041 P(lo>real)=0.0215 P(hi<real)=0.0224
+no industry shocks     devs=10 n= 10000 bias=-0.0123 sd=0.1937 halfwidth=0.4102 bias/sd=-0.064 P(lo>real)=0.0223 P(hi<real)=0.0254
+no industry shocks     devs=20 n= 10000 bias=-0.0115 sd=0.1366 halfwidth=0.2722 bias/sd=-0.084 P(lo>real)=0.0197 P(hi<real)=0.0264
+no industry shocks     devs=40 n= 10000 bias=-0.0123 sd=0.0977 halfwidth=0.1895 bias/sd=-0.126 P(lo>real)=0.0191 P(hi<real)=0.0316
+no turnover            devs= 5 n= 10000 bias=+0.0011 sd=0.0238 halfwidth=0.1007 bias/sd=+0.046 P(lo>real)=0.0069 P(hi<real)=0.0029
+no turnover            devs=10 n= 10000 bias=+0.0010 sd=0.0171 halfwidth=0.0597 bias/sd=+0.056 P(lo>real)=0.0046 P(hi<real)=0.0013
+no turnover            devs=20 n= 10000 bias=+0.0010 sd=0.0127 halfwidth=0.0395 bias/sd=+0.082 P(lo>real)=0.0037 P(hi<real)=0.0016
+no turnover            devs=40 n= 10000 bias=+0.0014 sd=0.0100 halfwidth=0.0272 bias/sd=+0.137 P(lo>real)=0.0075 P(hi<real)=0.0024
+no noise               devs= 5 n= 10000 bias=-0.0020 sd=0.0470 halfwidth=0.1339 bias/sd=-0.043 P(lo>real)=0.0129 P(hi<real)=0.0186
+no noise               devs=10 n= 10000 bias=-0.0015 sd=0.0383 halfwidth=0.0793 bias/sd=-0.038 P(lo>real)=0.0191 P(hi<real)=0.0255
+no noise               devs=20 n= 10000 bias=-0.0013 sd=0.0333 halfwidth=0.0530 bias/sd=-0.038 P(lo>real)=0.0373 P(hi<real)=0.0487
+no noise               devs=40 n= 10000 bias=-0.0018 sd=0.0299 halfwidth=0.0362 bias/sd=-0.060 P(lo>real)=0.0696 P(hi<real)=0.0995
+no frontier rule       devs= 5 n=  9987 bias=+0.0025 sd=0.2713 halfwidth=0.6799 bias/sd=+0.009 P(lo>real)=0.0227 P(hi<real)=0.0213
+no frontier rule       devs=10 n= 10000 bias=-0.0009 sd=0.1928 halfwidth=0.4004 bias/sd=-0.005 P(lo>real)=0.0238 P(hi<real)=0.0258
+no frontier rule       devs=20 n= 10000 bias=-0.0001 sd=0.1380 halfwidth=0.2666 bias/sd=-0.000 P(lo>real)=0.0272 P(hi<real)=0.0269
+no frontier rule       devs=40 n= 10000 bias=+0.0004 sd=0.0987 halfwidth=0.1832 bias/sd=+0.004 P(lo>real)=0.0282 P(hi<real)=0.0288
+offset only + shocks   devs= 5 n=  9999 bias=-0.0119 sd=0.2691 halfwidth=0.6815 bias/sd=-0.044 P(lo>real)=0.0169 P(hi<real)=0.0211
+offset only + shocks   devs=10 n= 10000 bias=-0.0114 sd=0.1965 halfwidth=0.4106 bias/sd=-0.058 P(lo>real)=0.0196 P(hi<real)=0.0244
+offset only + shocks   devs=20 n= 10000 bias=-0.0121 sd=0.1379 halfwidth=0.2724 bias/sd=-0.088 P(lo>real)=0.0194 P(hi<real)=0.0289
+offset only + shocks   devs=40 n= 10000 bias=-0.0136 sd=0.1011 halfwidth=0.1879 bias/sd=-0.134 P(lo>real)=0.0195 P(hi<real)=0.0389
