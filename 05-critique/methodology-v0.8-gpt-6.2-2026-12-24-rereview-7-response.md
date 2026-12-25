@@ -1,5 +1,7 @@
 # Response to the seventh GPT-6.2 re-review of methodology v0.8, and to the code audit
 
+> **Later changes (added 2026-12-25).** This response was written before Q1 was redesigned. Since then: the observer chose the redesign; the new Q1 passes its own grid v0.9, 59 of 59 rows, six of them new from the critic (finding 3; pre-registration §6.6); so the simulation condition for the lock is met again; and the list of known limits exists as a [proposal](../00-preregistration/KNOWN_LIMITS.md), not yet decided by the observer (findings 2 and 4, and "Explicit acceptance"). The §7.3 rule is still not approved, and the audit fixes have still not been audited again. The text below is unchanged.
+
 **Answered here:**
 - the [seventh re-review](methodology-v0.8-gpt-6.2-2026-12-24-rereview-7.md) of PR #2 at commit `85d4037`: "Request major changes", 8 new findings (5 major, 3 minor);
 - the six-part code audit at commit `3770c15` ([A](audit-v0.8-gpt-6.2-2026-12-24-part-A.md), [B](audit-v0.8-gpt-6.2-2026-12-24-part-B.md), [C](audit-v0.8-gpt-6.2-2026-12-24-part-C.md), [D](audit-v0.8-gpt-6.2-2026-12-24-part-D.md), [E](audit-v0.8-gpt-6.2-2026-12-24-part-E.md), [F](audit-v0.8-gpt-6.2-2026-12-24-part-F.md)): 22 defects.

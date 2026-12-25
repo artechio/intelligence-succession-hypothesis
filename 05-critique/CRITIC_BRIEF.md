@@ -242,7 +242,9 @@ Used when the author has revised a methodology Pull Request after a critique. Pa
 
 **Item 3b (added 2026-12-23, before the sixth v0.8 re-review; author's change)** points the critic to the separate H1 lock grid, v0.8.1, which item 3 does not cover. Extended before the seventh v0.8 re-review (2026-12-24; author's change) to the grids v0.8.3 (H1) and v0.8.2 (Q1), which now make up the lock condition; v0.8.1 is no longer listed.
 
-**Item 3c (added 2026-12-24, before the seventh v0.8 re-review; author's change)** asks for a check of the corrected H1 interval.
+**Item 3c (added 2026-12-24, before the seventh v0.8 re-review; author's change)** asked for a check of the corrected H1 interval.
+
+**Changed on 2026-12-25, before the review of v0.9 (author's change):** item 3b now names the grids v0.8.3, v0.8.4 and v0.9, which make up the lock condition; item 3c asks about the redesigned Q1 instead of the H1 interval; item 3d (known limits) is new; item 4b asks for a check of the fixes made after the six-part code audit; items 2 and 3 say where Q1's changed equations are and that the frozen simulator has the old Q1.
 
 **Repository archive (since the v0.8 re-review; observer's decision, 2026-12-22).** In the v0.7 and v0.8 re-reviews the critic could not clone the repository and so ran no code. From the next review on, the person running it attaches an archive to the same message:
 - made with `git bundle create <file> <branch>` while the PR branch is at `<COMMIT SHA>`, and checked with `git bundle verify <file>` and by cloning it, checking out `<COMMIT SHA>` and running `04-analysis/tests/test_rules.py` from the clone (the author tested this recipe on 2026-12-22);
@@ -290,9 +292,11 @@ Please:
 1. For each finding in the earlier critique, judge whether the revision
    resolves it: resolved / partly resolved / not resolved, with a reason.
    Check the revised text and code, not only the author's response.
-2. Re-derive any equation that is new or changed in 02-model/README.md.
+2. Re-derive any equation that is new or changed in 02-model/README.md and in
+   sections 2 and 6 of the pre-registration.
 3. Check that 02-model/power_simulation.py implements section 6 of
-   00-preregistration/hypothesis.md exactly. If you can run Python, run it
+   00-preregistration/hypothesis.md exactly, except for Q1: it is frozen and
+   still has the v0.8 Q1. If you can run Python, run it
    (or the parts you can) and compare with the results file
    (02-model/power_results_v0.8.md for v0.8; each earlier version has
    its own results file). `python 02-model/power_simulation.py --smoke
@@ -304,35 +308,50 @@ Please:
    (02-model/LOCK_GRID*.md) was committed before the code it tests was
    frozen and run, whether later changes to it only add text, and whether
    any change to the pass rule since the earlier critique is justified.
-3b. The lock condition now rests on two later grids: v0.8.3 for H1 (02-model/
-   LOCK_GRID_H1_v0.8.3.md, lock_h1_v083.py, which runs lock_h1_v081.py, and
-   lock_h1_v083_results.md, _counts.json, _run.log) and v0.8.2 for Q1
-   (LOCK_GRID_Q1_v0.8.2.md, lock_q1_v082.py, lock_q1_v082_results.md,
-   _counts.json, _run.log). For each, check that the code does what the plan
-   says, that the verdict follows from the counts, and whether the plan's
-   choices and the pairing of the two grids are justified. Q1's grid ran
-   before the last change to confirmatory.py: check whether that matters.
-   If you can run Python, run test_lock_h1.py and test_lock_q1.py in
-   04-analysis/tests/ and rerun one row of each grid (about a minute each):
-   python 02-model/lock_h1_v083.py --row H1-1
-   python 02-model/lock_q1_v082.py --row Q1-1
-3c. The H1 interval (wider_interval in 04-analysis/confirmatory.py) was
-   changed because it was inaccurate close to the conditioning limit. Check
-   the new calculation against the registered formula, and the evidence for
-   it: 02-model/dev_v08/diag_v08_near_collinear.py with its two logs (before
-   and after the change) and the new test in 04-analysis/tests/test_rules.py.
+3b. The lock condition now rests on three later grids: v0.8.3 for H1
+   (02-model/LOCK_GRID_H1_v0.8.3.md, lock_h1_v083.py and its results), the
+   four H1 rows of v0.8.4 (LOCK_GRID_HELDOUT_v0.8.4.md, HELDOUT_ROWS_v0.8.4.md,
+   lock_heldout_v084.py and its results), and v0.9 for Q1
+   (LOCK_GRID_Q1_v0.9.md, HELDOUT_ROWS_Q1_v0.9.md, lock_q1_v09.py,
+   lock_q1_v09_results.md, _counts.json, _run.log). For v0.8.4 and v0.9,
+   check that the code does what the plan says, that the verdict follows from
+   the counts, that nothing changed between freeze and run, and whether the
+   plan's choices are justified. If you can run Python: first recount
+   lock_q1_v09_counts.json with your own code (seconds); then rerun one block
+   of a row (5,000 of row CN-3's 35,000 runs; about 1.5 minutes on one core)
+   and compare it with that file's chunks["55"][0]:
+   cd 02-model && python -c "import lock_q1_v09 as g; print(g.chunk((55, 0, g.SEED, g.CHUNK)))"
+   Then, if time allows, run 04-analysis/tests/test_lock_q1_v09.py (about 10
+   minutes of processor time).
+3c. Q1 was redesigned after it failed row CH-8 of v0.8.4: figures on each
+   benchmark version are divided by the industry's average speed b_v, in the
+   fit and in the target. This is the main subject of this review. Check:
+   - sections 2 and 6.2 of the pre-registration: is the calculation fully and
+     unambiguously defined, does the code follow it, and is what it now
+     estimates still a sensible answer to Q1's question?
+   - the diagnosis of the failure and the choice of the design:
+     02-model/Q1_REDESIGN_PROPOSAL.md; and in 02-model/dev_v08/,
+     Q1_REDESIGN_RULES.md, dev_q1_redesign*.py and their logs. Was the design chosen by its
+     published rules? Does changing the target together with the fit make the
+     test easier to pass without making Q1 more accurate?
+   - the interval: does it still have the coverage claimed, given that b_v is
+     estimated from the same data and shared by all developers?
+   - the evidence: how much do the 59 rows show, when the design was chosen on
+     53 of them? Look for realistic cases, inside or outside the simulator, in
+     which the new Q1 gives a false answer or no answer.
+3d. Read 00-preregistration/KNOWN_LIMITS.md, the proposed list of limits the
+   observer must accept or reject. Is anything missing, understated or wrong?
 4. Check that every number quoted in the model page, the pre-registration
    and the response appears in, or follows from, the results file.
 4a. If the PR adds them, check 03-data/scripts/prepare.py against sections
    3 and 5 of the pre-registration, and 04-analysis/confirmatory.py against
    section 6, including the interpretations listed in 03-data/SCHEMA.md
    (section 5). If you can run Python, run the tests in 04-analysis/tests/.
-4b. The previous critic read prepare.py and confirmatory.py but called its
-   audit not exhaustive, and both have changed since. Read both files from
-   start to end, compare each rule with the pre-registration and
-   SCHEMA.md, and try inputs the tests do not cover, starting with the
-   changed code and the functions the previous critic did not test.
-   List which functions you read, which you tested and which you did not.
+4b. An audit of the code in six parts (05-critique/audit-v0.8-*.md) found 22
+   defects; part F was not finished. The fixes have not been reviewed. Check
+   them in prepare.py and confirmatory.py against the audits and the
+   author's response, and try inputs the tests do not cover. List which
+   functions you read, which you tested and which you did not.
 5. Report any new problems the revision introduced, including in the
    decision rules, the reliability rule and the lock conditions.
 6. Look again for framing that favours the author or its developer
