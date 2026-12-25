@@ -46,9 +46,13 @@ The largest tested f for which it and every smaller one keeps all four rates wit
 
 "Not detected" is not "harmless": some rows start close to 2.5%.
 
+## How often Q1 gives no answer
+
+Errors of up to 10% change this little: the share of runs with an estimate falls by at most 5 percentage points (S3, from 89% to 84%), and by at most 17 at 20%. At −50% it can fall a lot, most for a step: from 89% to 0.4% in S3 and from 100% to 51% in S7.
+
 ## Can the analysis be changed to remove it?
 
-**Not from the same figures.** A shared error that speeds up has the same shape as a shared speed-up of real progress. Any calculation that detects the second also responds to the first. What can help is a second benchmark with different errors. The study already reports one, the Epoch Capabilities Index, but without a decision (sensitivity analysis 7), and errors could be shared by both.
+**Not from the same figures.** *This is an argument, not a simulation result.* True progress plus a shared error gives exactly the figures that different true progress would give without an error. So any calculation that detects a shared speed-up also responds to such an error. What can help is a second benchmark with different errors. The study already reports one, the Epoch Capabilities Index, but without a decision (sensitivity analysis 7), and errors could be shared by both.
 
 **How large the error is in practice is unknown.** This study has no estimate of it.
 
@@ -56,9 +60,10 @@ The largest tested f for which it and every smaller one keeps all four rates wit
 
 - **Uncertainty from the average speed b_v (finding 1).** Replacing the estimated speeds by the true ones changes Q1's estimate, but that part is small: at most 10% of the variance of its error (S4), and under 8% in every other row. In all 59 rows the actual spread of the error is at most 1.06 times the standard error the interval uses (CH-6). So with independent errors the interval's width is about right. This says nothing about shared errors.
 - **Old and new target (finding 3),** for the same developers. In the 40 rows with version changes the mean difference is 0.003–0.056. **The two lie on different sides of 0.105 in 5–13% of runs with an estimate** (highest: S7). The rows are set close to the threshold on purpose, so this is a hard case.
-- **Speeds near zero (finding 4).** In 75,368 runs of those rows that pass the count conditions, 29 lose Q1 because a speed is not positive. In 28 of the 29, every such version was used by fewer than three developers. Speeds under half their true value occur mostly in rows with today's noise and few developers or short versions. The runs with such speeds are part of the lock grid's rates, which pass.
+- **Speeds near zero (finding 4).** In 75,368 runs of those rows that pass the count conditions, 29 lose Q1 because a speed is not positive. In 28 of the 29, every such version was used by fewer than three developers. Speeds under half their true value occur mostly in rows with today's noise and few developers or short versions. **Counted only:** whether Q1 errs more often in those runs was not tested. Runs like them are part of the lock grid's rates, which pass.
 
 ## What this does not show
 
+- Errors that are constant in time on a version, or that multiply all its figures, were not tried. Q1 removes them by design: they change neither its estimate nor who qualifies.
 - Only three shapes were tried, and the error was the same for every developer. An error that differs between developers widens the interval and is less hidden.
 - The rows are near the threshold. Far from it, the shifts above are the better guide.

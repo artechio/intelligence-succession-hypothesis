@@ -38,7 +38,7 @@ The seventh GPT-6.2 re-review of v0.8 asks for explicit acceptance of the design
 
 ## Added after the review of v0.9
 
-14. **A benchmark error that grows over time for all developers can make Q1 wrong, and nothing in Q1 shows it.** Examples: test tasks leak into training data more and more, or the test software improves. If the error speeds up, a small one is enough: when the benchmark overstates the industry's gain by a tenth at the end of each version, false "supported" results reach 33% of runs in the worst simulated scenario ([results](../02-model/dev_v08/Q1_DRIFT_RESULTS.md)). A steady error does much less. More data do not help, and no other calculation on the same figures would. How large such errors are in practice is unknown.
+14. **A benchmark error that grows over time for all developers can make Q1 wrong, and nothing in Q1 shows it.** Examples: test tasks leak into training data more and more, or the test software improves. If the error speeds up, a small one is enough: when the benchmark overstates the industry's gain by a tenth at the end of each version, false "supported" results reach 33% of runs in the worst simulated scenario ([results](../02-model/dev_v08/Q1_DRIFT_RESULTS.md)). A steady error does much less. More data do not help, and in the author's view no other calculation on the same figures can. How large such errors are in practice is unknown.
 15. **The new Q1 was chosen for reliable error rates, not for giving more answers.** In one simulated scenario (S2), the share of runs with a decision fell from 25.6% to 19.6%, and the interval became about a fifth wider.
 
 ## Not on this list, because still to be done
