@@ -400,7 +400,7 @@ The v0.6 grid failed in one row of 37 (Q1-18: 3.16%, limit 2.81%; [`power_result
 - [ ] Held-out lock grid v0.8.4 (observer's decision; section 5): **not met**, 7 of 8 tested rows; Q1 fails CH-8
 - [x] Q1 redesigned (observer's decision) and its lock grid v0.9, 53 known rows and six new ones from the critic: met, 59 of 59 rows
 - [x] Critic review of the redesigned Q1 and its grid: major changes requested, answered
-- [x] Shared benchmark drift measured: harmful when it speeds up. [ ] Observer decides how to handle it
+- [x] Shared benchmark drift measured: harmful when it speeds up. Observer's decision: a known limit, stated with every Q1 result
 - [ ] Extend the simulation with plateaus, quarter averages, selective disclosure and varying human input (missing S figures and persistent S errors added in v0.8)
 - [ ] Compare with existing takeoff models (Davidson 2023; Davidson & Houlden 2025)
 

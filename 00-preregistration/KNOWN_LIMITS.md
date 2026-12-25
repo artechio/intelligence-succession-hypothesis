@@ -1,6 +1,6 @@
 # Known limits, for the observer to accept or reject before the lock
 
-**Status:** proposed by the author on 2026-12-25, extended the same day after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md); not yet decided by the observer. **Item 14 comes first:** the observer first decides how the study handles it ([options](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview-response.md)).
+**Status:** proposed by the author on 2026-12-25, extended the same day after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md); **item 14 accepted by the observer on 2026-12-25; the others not yet decided.**
 
 **New or changed after that review:** items 3, 6, 8, 9, 14 and 15.
 
@@ -39,6 +39,7 @@ The seventh GPT-6.2 re-review of v0.8 asks for explicit acceptance of the design
 ## Added after the review of v0.9
 
 14. **A benchmark error that grows over time for all developers can make Q1 wrong, and nothing in Q1 shows it.** Examples: test tasks leak into training data more and more, or the test software improves. If the error speeds up, a small one is enough: when the benchmark overstates the industry's gain by a tenth at the end of each version, false "supported" results reach 33% of runs in the worst simulated scenario ([results](../02-model/dev_v08/Q1_DRIFT_RESULTS.md)). A steady error does much less. More data do not help, and in the author's view no other calculation on the same figures can. How large such errors are in practice is unknown.
+    **Accepted by the observer (2026-12-25), on two conditions:** every Q1 result states this assumption, and the report shows how much drift would change the answer. This makes the risk visible; it does not reduce it.
 15. **The new Q1 was chosen for reliable error rates, not for giving more answers.** In one simulated scenario (S2), the share of runs with a decision fell from 25.6% to 19.6%, and the interval became about a fifth wider.
 
 ## Not on this list, because still to be done

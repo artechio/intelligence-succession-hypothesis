@@ -1128,6 +1128,55 @@ def test_audit_report_contents():
         assert len(conf.generations(g)["A|1"]["crossings"]) == 1
 
 
+def test_q1_drift():
+    """Review of v0.9, finding 2: the drift figure takes out an error of known size
+    and finds the size at which the answer changes. It uses run_q1 itself."""
+    ts = {"1": [.2, .7, 1.2, 1.7, 2.2], "2": [2.6, 3.1, 3.6, 4.1, 4.6]}
+    def data(error, g=(.28, .3, .32)):  # noqa: E306
+        out = []
+        for d, gd in zip("ABC", g):
+            for v, dates in ts.items():
+                for t in dates:
+                    u = (t - dates[0]) / 2.0
+                    out.append(dict(developer_id=d, model_id="%s%.1f" % (d, t), unit_id=d + "|" + v, suite_version=v, t=t,
+                                    release_date="%.2f" % t, ln_c=(3 if v == "2" else 1) * math.expm1(gd * (t - 2.5)) / gd + error(v, u),
+                                    ln_c_chain=t, frontier=1, eligible=1))
+        return out
+    clean = data(lambda v, u: 0)
+    true = conf.run_q1(clean)
+    assert true["outcome"] == "supported"
+    for name, shape in conf.Q1_DRIFT_SHAPES:
+        for size in (.4, -.2):                      # an error added by hand, then taken out
+            cap = data(lambda v, u: size * (3 if v == "2" else 1) * shape(u))
+            speeds = conf.run_q1(cap)["version_speeds"]
+            shares = [size * (3 if v == "2" else 1) / (speeds[v] * 2.0) for v in ("1", "2")]
+            for v, share in zip(("1", "2"), shares):
+                back = conf.q1_remove_drift(cap, share, shape)
+                assert all(abs(a["ln_c"] - b["ln_c"]) < 1e-12 for a, b in zip(back, clean) if a["suite_version"] == v)
+        assert conf.q1_remove_drift(clean, 0.0, shape) == clean
+    before = [dict(o) for o in clean]
+    dr = conf.q1_drift(clean, true)
+    assert clean == before                           # the data are not changed
+    assert [(r["shape"], r["direction"]) for r in dr["rows"]] == [
+        (s, d) for s in ("steady", "speeding up") for d in ("overstates", "understates")]
+    for r in dr["rows"]:
+        shape, sign = dict(conf.Q1_DRIFT_SHAPES)[r["shape"]], 1 if r["direction"] == "overstates" else -1
+        out = lambda share: conf.run_q1(conf.q1_remove_drift(clean, sign * share, shape))  # noqa: E731
+        assert abs(out(.1)["estimate"] - r["estimate_at_10"]) < 1e-12
+        if r["share"]:
+            assert out(r["share"])["outcome"] == r["outcome"] != "supported" == out(r["share"] - .005)["outcome"]
+        else:
+            assert out(.5)["outcome"] == out(.25)["outcome"] == "supported"
+    # taking out an error that speeds up lowers g; one that hides progress raises it
+    assert dr["rows"][2]["share"] and dr["rows"][2]["estimate_at_10"] < true["estimate"] < dr["rows"][3]["estimate_at_10"]
+    res = conf.analyse(clean, [])
+    text = conf.report(res, "")
+    assert res["q1"]["outcome"] == "supported" and "**supported, assuming no shared benchmark drift**" in text
+    assert "| speeding up | overstates progress | %.1f%% |" % (100 * dr["rows"][2]["share"]) in text
+    none = conf.report(conf.analyse([], []), "")
+    assert "| Q1 (g ≥ 0.105) | **not identifiable** |" in none and "How much shared drift" not in none and "Q1's assumption" in none
+
+
 def test_audit_q1_span_and_known_limits():
     """Part D, defects 1 to 3. No two calendar days are exactly 0.75 study years
     apart: whole days in years of 365 and 366 days would have to add up to it.

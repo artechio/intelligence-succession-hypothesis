@@ -16,6 +16,9 @@ code against the manifest (section 5.3), and runs:
          attribution assumption", the H1 bias analysis (section 6.1), the
          reading of a negative H1 interval (section 7.1), and what the Q1
          version rule drops (section 6.2)
+    after the review of v0.9 (observer's decision, 2026-12-25; report only):
+         Q1's outcome named with its assumption, "assuming no shared benchmark
+         drift", and how large a drift would change it (sections 6.2, 6.3)
     4    generations and intervals (descriptive only)
 
     python 04-analysis/confirmatory.py --approved-manifest SHA256 --data 03-data --out 04-analysis/results
@@ -57,6 +60,9 @@ NOT_ID = "not identifiable"
 # v0.8 (observer's decision, 2026-12-22; GPT-6.2 re-review of v0.8, finding 1):
 # the outcome coded "supported" is reported under this name (section 6.3).
 H1_SUPPORTED_LABEL = "supported under H1's attribution assumption"
+# v0.9 (observer's decision, 2026-12-25; GPT-6.2 review of v0.9, finding 2): every
+# reported Q1 outcome except "not identifiable" carries this condition (section 6.3).
+Q1_ASSUMPTION = "assuming no shared benchmark drift"
 COND_MAX = 1e8                  # largest condition number of a design with scaled columns (section 6.1)
 BIAS_K_MAX = 100.0              # bias analysis: largest k searched (section 6.1)
 
@@ -834,6 +840,58 @@ def per_developer_table(cap, bnd, recs, qual, fitted=True):
 
 # ---------------------------------------------------------------- driver
 
+def q1_label(outcome):
+    """The name under which a Q1 outcome is reported (section 6.3)."""
+    return outcome if outcome == NOT_ID else "%s, %s" % (outcome, Q1_ASSUMPTION)
+
+
+Q1_DRIFT_SHAPES = (("steady", lambda u: u), ("speeding up", lambda u: u * u))
+Q1_DRIFT_STEP, Q1_DRIFT_MAX = 0.005, 0.5
+
+
+def q1_remove_drift(cap, share, shape):
+    """cap with an assumed benchmark error taken out of ln C (section 6.2). On each
+    suite version the error is share x (the version's average speed b_v) x (its
+    length) x shape(u), u running from 0 to 1 between the first and the last release
+    used on it by the developers b_v is computed from. It is the same for all
+    developers, so it depends on the version and the date only."""
+    used = []
+    for _, models in models_by(cap).values():
+        pts = [p for p in models if 0 < p[0] <= T_END]
+        if pts:
+            pts = [p for p, k in zip(pts, q1_keep([p[0] for p in pts], [str(p[2]) for p in pts])) if k]
+        if not q1_count_reason(pts):
+            used.append(pts)
+    error = {}
+    for v, b in q1_speeds(used).items():
+        t = [p[0] for pts in used for p in pts if str(p[2]) == v]
+        error[v] = (min(t), max(t) - min(t), share * b * (max(t) - min(t)))
+    return [dict(o, ln_c=o["ln_c"] - error[str(o["suite_version"])][2] * shape(
+        (o["t"] - error[str(o["suite_version"])][0]) / error[str(o["suite_version"])][1]))
+        if str(o["suite_version"]) in error else o for o in cap]
+
+
+def q1_drift(cap, q1):
+    """How large a shared benchmark drift would change Q1's answer (section 6.2; v0.9,
+    observer's decision, 2026-12-25). For each shape and direction: the smallest
+    share, in steps of 0.5% up to 50%, at which run_q1 gives another outcome once
+    the error is taken out, and that outcome; and the estimate at 10%. Report only."""
+    if q1["outcome"] == NOT_ID:
+        return dict(applies=False, reason="Q1 is not identifiable")
+    rows = []
+    for name, shape in Q1_DRIFT_SHAPES:
+        for sign in (1, -1):
+            row = dict(shape=name, direction="overstates" if sign > 0 else "understates", share=None, outcome=None,
+                       estimate_at_10=run_q1(q1_remove_drift(cap, sign * 0.1, shape))["estimate"])
+            for i in range(1, round(Q1_DRIFT_MAX / Q1_DRIFT_STEP) + 1):
+                got = run_q1(q1_remove_drift(cap, sign * i * Q1_DRIFT_STEP, shape))["outcome"]
+                if got != q1["outcome"]:
+                    row.update(share=i * Q1_DRIFT_STEP, outcome=got)
+                    break
+            rows.append(row)
+    return dict(applies=True, rows=rows)
+
+
 def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
     h1, recs = run_h1(cap, bnd, bias=True)
     res = dict(h1=h1, h1_windows=[{k: v for k, v in r.items()} for r in recs], q1=run_q1(cap),
@@ -842,6 +900,7 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
                                                   fitted=h1["estimate"] is not None)
     if not sensitivity:
         return res
+    res["q1_drift"] = q1_drift(cap, res["q1"])
     sens = {}
     sens["1_no_window_fe"] = run_h1(cap, bnd, window_fe=False)[0]
     sens["2_with_dlnH"] = run_h1(cap, bnd, extra_h=True)[0]
@@ -894,12 +953,29 @@ def report(res, manifest_note):
              "%.3f" % h1["reliability"] if h1.get("reliability") is not None else "—",
              "; ".join(x for x in (h1.get("reason"), ("**reading: %s**" % h1["reading"]) if h1.get("reading") else None) if x) or "—"),
          "| Q1 (g ≥ 0.105) | **%s** | %s | %s | %s |" % (
-             q1["outcome"], fmt_interval(q1), q1["n_units"], q1.get("reason") or "—"),
+             q1_label(q1["outcome"]), fmt_interval(q1), q1["n_units"], q1.get("reason") or "—"),
          "",
          "**H1, described two-sided (section 7.1, v0.7).** The measured association is β̂ = %s. This is a "
          "description of the measured data only: it does not test the latent β, and H1 has no \"contradicted\" "
          "outcome (an interval wholly below 0.5 gets a reading, below and in the results row). Q1 measures acceleration within qualifying suite versions at the developers' frontier release dates." % fmt_interval(h1),
          ""]
+    L += ["**Q1's assumption (section 6.3).** Q1 assumes that the benchmark has no error that grows or shrinks over time "
+          "for all developers alike, for example because test tasks leak into training data. Such an error looks like "
+          "a change in real progress. Q1's interval does not include it, and this study cannot rule it out.", ""]
+    dr = res.get("q1_drift")
+    if dr and dr["applies"]:
+        L += ["**How much shared drift would change Q1's answer (section 6.2; descriptive).** *Share* is the part of the "
+              "industry's measured gain on each suite version that would be benchmark error by the version's last release; "
+              "a benchmark that understates has a hidden gain of that size. Tried in steps of %.1f%% up to %.0f%%. A small "
+              "share means a fragile answer. **It is not an estimate of the error, and a large share does not show that "
+              "there is none.**" % (100 * Q1_DRIFT_STEP, 100 * Q1_DRIFT_MAX), "",
+              "| The error | The benchmark | Smallest share that changes the answer | Answer then | Estimate if the share is 10% |",
+              "|---|---|---|---|---|"]
+        for x in dr["rows"]:
+            L.append("| %s | %s progress | %s | %s | %s |" % (
+                x["shape"], x["direction"], "%.1f%%" % (100 * x["share"]) if x["share"] else "none up to %.0f%%" % (100 * Q1_DRIFT_MAX),
+                x["outcome"] or "—", "%.3f" % x["estimate_at_10"] if x["estimate_at_10"] is not None else "—"))
+        L.append("")
     if h1.get("reading"):
         L += ["**H1 reading (section 7.1):** %s." % h1["reading"], ""]
     if "condition_number" in h1:
@@ -966,7 +1042,7 @@ def report(res, manifest_note):
                 x = s[k]["h1"]
                 note = x.get("reason") or "—"
                 if "q1" in s[k]:
-                    note += "; Q1: %s %s" % (s[k]["q1"]["outcome"], fmt_interval(s[k]["q1"]))
+                    note += "; Q1: %s %s" % (q1_label(s[k]["q1"]["outcome"]), fmt_interval(s[k]["q1"]))
                 L.append("| %s | %s | %s | %s |" % (k, h1_label(x["outcome"]), fmt_interval(x), note))
         for dev, x in s["4_leave_one_out"].items():
             L.append("| 4_leave_out %s | %s | %s | %s |" % (dev, h1_label(x["outcome"]), fmt_interval(x), x.get("reason") or "—"))
@@ -974,8 +1050,8 @@ def report(res, manifest_note):
         L += ["", "**12. Q1 with equal scale:** %s, g %s%s; %s developers. This holds only if every suite version measures "
               "changes in ln C on the same scale, which the data cannot check (section 3.1). It is shown next to the "
               "primary Q1 result (%s, g %s) and never replaces it." % (
-                  eq["outcome"], fmt_interval(eq), " (%s)" % eq["reason"] if eq.get("reason") else "", eq["n_units"],
-                  q1["outcome"], fmt_interval(q1))]
+                  q1_label(eq["outcome"]), fmt_interval(eq), " (%s)" % eq["reason"] if eq.get("reason") else "", eq["n_units"],
+                  q1_label(q1["outcome"]), fmt_interval(q1))]
         lf = s["3_level_form"]
         L += ["", "**3. Level form:** " + (", ".join("%s %s" % (k, fmt_interval(lf[k])) for k in ("phi_minus_1", "lambda", "mu"))
                                            if "lambda" in lf else lf.get("reason", "not estimable")), ""]
@@ -1047,7 +1123,7 @@ def main():
     (out / "confirmatory_results.md").write_text(report(res, note), encoding="utf-8")
     print("H1: %s%s | Q1: %s" % (h1_label(res["h1"]["outcome"]),
                                  " (reading: %s)" % res["h1"]["reading"] if res["h1"].get("reading") else "",
-                                 res["q1"]["outcome"]))
+                                 q1_label(res["q1"]["outcome"])))
 
 
 if __name__ == "__main__":
