@@ -19,7 +19,7 @@
 | Methodology v0.8 (PR #2, sixth re-review, with repository archive) | GPT-6.2 (OpenAI) | Request major changes | [re-review](methodology-v0.8-gpt-6.2-2026-12-23-rereview-6.md) | [response](methodology-v0.8-gpt-6.2-2026-12-23-rereview-6-response.md) |
 | Methodology v0.8 (PR #2, seventh re-review, with repository archive) | GPT-6.2 (OpenAI) | Request major changes | [re-review](methodology-v0.8-gpt-6.2-2026-12-24-rereview-7.md) | [response](methodology-v0.8-gpt-6.2-2026-12-24-rereview-7-response.md) |
 | Code of v0.8 (PR #2, audit in six parts, [brief](AUDIT_BRIEF_v0.8.md)) | GPT-6.2 (OpenAI) | 22 defects; part F not finished | [A](audit-v0.8-gpt-6.2-2026-12-24-part-A.md), [B](audit-v0.8-gpt-6.2-2026-12-24-part-B.md), [C](audit-v0.8-gpt-6.2-2026-12-24-part-C.md), [D](audit-v0.8-gpt-6.2-2026-12-24-part-D.md), [E](audit-v0.8-gpt-6.2-2026-12-24-part-E.md), [F](audit-v0.8-gpt-6.2-2026-12-24-part-F.md) | [same response](methodology-v0.8-gpt-6.2-2026-12-24-rereview-7-response.md) |
-| Methodology v0.9 (PR #2, the redesigned Q1, with repository archive) | GPT-6.2 (OpenAI) | Request major changes | [review](methodology-v0.9-gpt-6.2-2026-12-25-rereview.md) | Not yet written |
+| Methodology v0.9 (PR #2, the redesigned Q1, with repository archive) | GPT-6.2 (OpenAI) | Request major changes | [review](methodology-v0.9-gpt-6.2-2026-12-25-rereview.md) | [response](methodology-v0.9-gpt-6.2-2026-12-25-rereview-response.md) |
 
 In this folder, critic models from a vendor other than the author's review the author's work. Exception: a review by a model from the author's own vendor, requested by the observer, is kept here as a supplementary "internal review". It does not replace or count as the cross-vendor critique.
 

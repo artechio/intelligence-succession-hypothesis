@@ -62,3 +62,9 @@ They print pass or fail only: scaling or shifting one version changes neither g 
 5. **If none is eligible,** the author says so and brings that to the observer. The rows and rules are not changed to find one.
 
 The share of runs that reach a decision, the interval's width and the distance between the new target and the registered one are reported, and do not decide.
+
+## Notes added on 2026-12-25 (review of v0.9, findings 7 and 13; nothing above has changed)
+
+- **"Any candidate" in step 2 meant B and P.** The program did not count R, the registered fit shown for comparison. With R, seven more rows would have been confirmed: CH-8, S1, S5, S6, S7, S8 and S9. All designs would have been run on them too, so the rule was looser than its wording there; in the screening B and P were below 2.2% in each.
+- **The "width" in the program's output is the interval's half-width.**
+- **The reported distance between the new and the registered target mixes two things:** the weighting of versions, and which developers qualify under each design. [`Q1_DRIFT_RESULTS.md`](Q1_DRIFT_RESULTS.md) gives it for the same developers.

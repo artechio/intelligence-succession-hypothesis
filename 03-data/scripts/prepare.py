@@ -801,7 +801,7 @@ def sha256(path):
 def manifest_files(data_dir):
     d = Path(data_dir)
     files = sorted(p for p in (d / "raw").rglob("*") if p.is_file())
-    files += sorted(p for p in (d / "processed").rglob("*") if p.is_file() and p.name != "MANIFEST.json")
+    files += sorted(p for p in (d / "processed").rglob("*") if p.is_file() and p != d / "processed" / "MANIFEST.json")
     return files
 
 

@@ -1061,14 +1061,18 @@ def test_audit_log_and_manifest():
         cols = prep.COLUMNS["suite_versions"]                 # a row with more fields than the header
         prep.write_text(Path(t) / "x.csv", ",".join(cols) + "\n" + ",".join("1" for _ in range(len(cols) + 1)) + "\n")
         refused(lambda: prep.read_csv(Path(t) / "x.csv", "suite_versions"), "more fields")
-        assert "processed/nested/c" in prep.write_manifest(t) and prep.check_manifest(t)
-        prep.write_text(Path(t) / "processed/nested/c", "2")
-        try:
-            prep.check_manifest(t)
-        except SystemExit:
-            pass
-        else:
-            raise AssertionError("a changed nested file was accepted")
+        nested = "processed/nested/c", "processed/nested/MANIFEST.json"
+        prep.write_text(Path(t) / nested[1], "1")             # only the manifest itself is left out (review of v0.9)
+        for f in nested:
+            files = prep.write_manifest(t)
+            assert set(nested) <= set(files) and "processed/MANIFEST.json" not in files and prep.check_manifest(t)
+            prep.write_text(Path(t) / f, "2")
+            try:
+                prep.check_manifest(t)
+            except SystemExit:
+                pass
+            else:
+                raise AssertionError("a changed nested file was accepted")
 
 
 def test_audit_level_form_gate():

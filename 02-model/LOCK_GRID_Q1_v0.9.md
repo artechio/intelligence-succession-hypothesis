@@ -272,4 +272,6 @@ Total: 37,205,000 replications in 59 rows, 236 tested rates. The author has seen
 
 ## Errata
 
-None.
+**1 (2026-12-25, [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md), finding 5).** The function `realised` in `lock_q1_v09.py` does not check that a version's true average speed is positive. For a version with flat true figures it returns −3.0, the edge of the search range, instead of stopping. **No count is affected:** the simulator's true growth rate is a positive constant times an exponential, so every true average speed is positive. As a spot check, the first batch of block 0 of every row was drawn again: the smallest rate between two releases is 0.23 a year, in 3,561,560 pairs. The program is frozen and stays as it is. A later grid must check for this; the pre-registration now says how such a run counts (section 2).
+
+**2 (2026-12-25, finding 8).** Mapping rules 2 and 4 allowed new rows to be dropped, although the observer required all six. None was dropped. In a later grid the observer decides about such a row.
