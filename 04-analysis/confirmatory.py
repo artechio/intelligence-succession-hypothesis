@@ -896,6 +896,7 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
     h1, recs = run_h1(cap, bnd, bias=True)
     res = dict(h1=h1, h1_windows=[{k: v for k, v in r.items()} for r in recs], q1=run_q1(cap),
                generations=generations(cap))
+    res["q1"]["outcome_label"] = q1_label(res["q1"]["outcome"])
     res["h1_per_developer"] = per_developer_table(cap, bnd, recs, sorted({r["unit"] for r in recs}),
                                                   fitted=h1["estimate"] is not None)
     if not sensitivity:

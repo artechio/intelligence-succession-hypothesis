@@ -57,14 +57,14 @@ The threshold is 0.105. At f = 10%, an error that speeds up gives a false "suppo
 ## What remains open
 
 - The observer's decision on the other known limits.
-- **Four additions by the author today, not yet approved by the observer:** how a run with an undefined target counts; the reason given for the weighting; no minimum average speed; the observer decides about rows that cannot be run in a later grid.
+- **Six additions by the author today, not yet approved by the observer:** how a run with an undefined target counts; the reason given for the weighting; no minimum average speed; the observer decides about rows that cannot be run in a later grid; the design of the drift figure (two shapes, the same share on every version, measured against the measured gain, steps of 0.5% up to 50%); and the duty to state Q1's result on the second capability series and any disagreement (§7.3).
 - The §7.3 attribution rule, and two wording choices from the audit (C2, C3): not yet approved.
 - **The independent audit.** The critic calls part F unfinished. The fixes made since the audit, including today's, were tested by the author only.
 - The conversion factor and snapshots of the second capability series, and the developer list.
 
 ## Decision for the observer
 
-*Decided after this response was first published, 2026-12-25: **option 1**, on the author's recommendation. Implemented the same day in the report part of `confirmatory.py`; the code that decides Q1 is identical to the one its grid tested. The other limits, and the author's four additions above, are still open.*
+*Decided after this response was first published, 2026-12-25: **option 1**, on the author's recommendation. Implemented the same day in the report part of `confirmatory.py`; the code that decides Q1 is identical to the one its grid tested. The other limits, and the author's six additions above, are still open.*
 
 **How should the study handle a shared benchmark error that grows over time?**
 

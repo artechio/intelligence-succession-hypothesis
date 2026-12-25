@@ -1171,6 +1171,7 @@ def test_q1_drift():
     assert dr["rows"][2]["share"] and dr["rows"][2]["estimate_at_10"] < true["estimate"] < dr["rows"][3]["estimate_at_10"]
     res = conf.analyse(clean, [])
     text = conf.report(res, "")
+    assert res["q1"]["outcome_label"] == "supported, assuming no shared benchmark drift"
     assert res["q1"]["outcome"] == "supported" and "**supported, assuming no shared benchmark drift**" in text
     assert "| speeding up | overstates progress | %.1f%% |" % (100 * dr["rows"][2]["share"]) in text
     none = conf.report(conf.analyse([], []), "")
