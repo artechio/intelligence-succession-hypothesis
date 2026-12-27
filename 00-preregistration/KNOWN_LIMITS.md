@@ -1,6 +1,6 @@
 # Known limits, for the observer to accept or reject before the lock
 
-**Status:** proposed by the author on 2026-12-25, extended the same day after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md); **item 14 accepted by the observer on 2026-12-25, items 2, 4, 5, 6, 7, 11, 12 and 15 on 2026-12-27; items 1, 3, 8, 9, 10 and 13 not yet decided.** Items 5 and 6 were extended on 2026-12-27, before they were accepted.
+**Status:** proposed by the author on 2026-12-25, extended the same day after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md); **item 14 accepted by the observer on 2026-12-25, items 2, 4, 5, 6, 7, 11, 12 and 15 on 2026-12-27; items 1, 3, 8, 9, 10 and 13 not yet decided.** Items 5 and 6 were extended on 2026-12-27, before they were accepted. New wording is proposed for items 1, 3, 8, 10 and 13, and items 16 to 18 are proposed; the old wording stays until the observer decides.
 
 **New or changed after that review:** items 3, 6, 8, 9, 14 and 15.
 
@@ -38,6 +38,8 @@ The seventh GPT-6.2 re-review of v0.8 asks for explicit acceptance of the design
 
 9. **The code audit is not complete.** GPT-6.2 finished its parts on the two scripts, but not its attempts to break the grid programs (part F). The fixes made after the audit, and one after the review of v0.9, were tested by the author, not audited again.
 10. **One fix was made without a new H1 grid,** against the observer's own rule, by the observer's one-off exception. It changes which records H1 sees when two figures for different periods end on the same day.
+
+   **Proposed new wording (author, 2026-12-27; not yet decided):** *One fix was made without a new H1 grid, by the observer's one-off exception. It decides which records H1 sees when two figures for different periods end on the same day. The grid has no such figures, so it was [tested separately](../02-model/bridge_h1_periods_results.md): with the fix, such figures never changed H1's input or result in 5,248 comparisons on all 41 rows of the grid. The author ran this test (its first run was not valid, because of a mistake in the test); nobody has audited it.*
 11. **Two numerical limits inside Q1's calculation stay.** At zero acceleration a rounding error of about 3 × 10⁻⁹ remains, and the fit fails for values near 10³⁰⁶ (in the sensitivity analyses without the average speed, near 10¹⁵⁵). Real values of ln C are between about −10 and 30.
 12. **Extremely large or small figures (near 10³⁰⁸ or 10⁻¹⁶²) can be mishandled** when uncertainties are combined. No real figure comes near them.
 
