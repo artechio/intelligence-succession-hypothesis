@@ -1,0 +1,20 @@
+ECI rows without value, date or organisation: ['PaLM 2-L', 'Qwen2.5-Coder-14B', 'Yi-9B', 'DeepSeek-Coder-V2-Lite-Base', 'internlm-20b', 'PaLM 2-M', 'Qwen2.5-Coder-3B', 'PaLM 2-S', 'internlm-7b', 'vicuna-13b-v1.1', 'CodeQwen1.5-7B', 'chatglm2-6b', 'Qwen2.5-Coder-0.5B', 'open_llama_7b', 'RedPajama-INCITE-7B-Base', 'Qwen-1_8B']
+ECI: 276 models of 33 organisations in the file
+  A1: 19 organisations with a model in the 12 months
+      models / frontier models: Anthropic 14/9; Alibaba 18/6; OpenAI 18/6; Google DeepMind 14/5; Meta AI 10/5; DeepSeek 6/5; Z.ai (Zhipu AI) 6/5; Moonshot 5/4; xAI 5/3; Mistral AI 3/3; Thinking Machines 4/2; MiniMax 2/2; ByteDance 2/1; Mistral AI,Nvidia 2/1; Amazon 1/1; Google 1/1; Nvidia 1/1; Reflection 1/1; Tencent 1/1
+  A2: 4 organisations with 3 frontier models over 0.75 years: Alibaba, Anthropic, OpenAI, Z.ai (Zhipu AI)
+METR: 26 models of 3 organisations in the file
+  A1: 3 organisations with a model in the 12 months
+      models / frontier models: Anthropic 2/2; Google DeepMind 1/1; OpenAI 2/0
+  A2: 0 organisations with 3 frontier models over 0.75 years: none
+  models in the 12 months: claude_mythos_preview_early_inspect, claude_opus_4_6_inspect, gemini_3_1_pro, gpt_5_3_codex, gpt_5_4
+D: matched 20; METR models without the same model in the ECI: claude_mythos_preview_early_inspect, davinci_002, gpt2, gpt_3_5_turbo_instruct, gpt_5_1_codex_max_inspect, gpt_5_3_codex
+   release dates that differ:  [('claude_3_opus_inspect', 'Claude 3 Opus', -4), ('gpt_4_1106_inspect', 'GPT-4 Turbo (Nov 2023)', 80), ('o1_inspect', 'o1', 12)]
+  all matches: D1 n = 20, k = 4.54 +/- 0.34 ECI points per doubling, R2 = 0.977
+     D2 squared term 0.088, 95% interval -0.094 to 0.270; R2 = 0.978; local slope at the shortest / longest horizon 3.9 / 5.3
+     a steady doubling every 5 months would look like g = 0.09 a year on the ECI, 95% interval -0.10 to 0.28 (Q1's threshold: 0.105)
+  16 hours or less: D1 n = 20, k = 4.54 +/- 0.34 ECI points per doubling, R2 = 0.977
+     D2 squared term 0.088, 95% interval -0.094 to 0.270; R2 = 0.978; local slope at the shortest / longest horizon 3.9 / 5.3
+B: 62 frontier models of the 12 months (0 without interval): median standard error 1.31 ECI points
+   k judged (4.54): as ln C median 0.20, middle half 0.18 to 0.25
+   k = 5 (5.00): as ln C median 0.18, middle half 0.16 to 0.22
