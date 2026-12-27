@@ -36,6 +36,8 @@ QUANTITIES = ("S", "K", "H")
 LINK_MIN_MODELS = 5            # section 3.1: offset linking, for generations only
 LEVEL = 0.95
 CONSECUTIVE_MIN = 4            # validity check 5
+INDEX_MIN_SHARE = 0.8          # section 4.2: share of the known frontier models an edition must still have
+INDEX_FIRST_MONTH, INDEX_LAST_MONTH = 36, 66     # the edition used is from L + 36 to L + 66 months
 ROOT = Path(__file__).resolve().parents[2]
 # code and design files bound to the data freeze (section 5.3)
 CODE_FILES = ("00-preregistration/hypothesis.md", "03-data/scripts/prepare.py",
@@ -48,6 +50,8 @@ RAW_FILES = {
     "suite_versions": "suite_versions.csv",
     "series": "series.csv",
     "measurements": "measurements.csv",
+    "index_developers": "index_developers.csv",     # section 4.2; both files may be absent
+    "index_editions": "index_editions.csv",
 }
 
 COLUMNS = {
@@ -65,6 +69,9 @@ COLUMNS = {
     "measurements": ["record_id", "series_id", "period_start", "period_end", "value",
                      "range_low", "range_high", "rounding_step", "se_reported", "unit",
                      "published_date", "source_url", "notes"],
+    "index_developers": ["developer_id", "name", "parent_id", "inclusion_basis", "basis_date",
+                         "basis_source_url", "notes"],
+    "index_editions": ["edition_date", "developer_id", "model_id", "index_value"],
 }
 
 
@@ -757,6 +764,76 @@ def prepare(data_dir, series="primary", vintage="first", tags_allowed=tuple(TAGS
                              include_entrants=include_entrants,
                              secondary_calibrated=bool(raw["study"].get("secondary_points_per_doubling"))),
                 capability=cap, boundaries=bnd, linking=linking, log=log)
+
+
+def prepare_index(raw):
+    """Section 4.2: the ECI for its own list of developers, every value from one
+    edition. None without a list or without copies of the index. Reported only;
+    nothing here enters H1 or Q1 on the primary series.
+
+    The rules on designation, dates and exclusion are those of prepare() on the
+    secondary series; only the values are replaced. The edition is the newest one
+    up to L + 66 months that has at least 80% of the frontier models which it or an
+    earlier copy has. ln_c is the index times ln 2, so that a slope over ln 2 is in
+    index points a year (Q1 does not depend on the unit)."""
+    if not raw.get("index_developers") or not raw.get("index_editions"):
+        return None
+    own = dict(raw, developers=raw["index_developers"], series=[], measurements=[],
+               study=dict(raw["study"], secondary_points_per_doubling=1))
+    lock = parse_date(raw["study"]["lock_date"])
+    start, end = add_months(lock, INDEX_FIRST_MONTH), add_months(lock, INDEX_LAST_MONTH)
+    first = prepare(None, series="secondary", raw=own)
+    roots = developer_roots(own["developers"], [])
+    recorded, published = set(), {}
+    for r in raw["capability"]:
+        if r["series"] == "secondary" and r["developer_id"] in roots:
+            key = (roots[r["developer_id"]], r["model_id"])
+            recorded.add(key)
+            d = parse_date(r["published_date"])
+            if d is not None:
+                published[key] = min(d, published.get(key, d))
+    editions, no_record = {}, set()
+    for r in raw["index_editions"]:
+        d, v = parse_date(r["edition_date"]), num(r["index_value"], "index_editions.csv index_value")
+        if d is None or not math.isfinite(v):
+            raise SchemaError("index_editions.csv: a date and a finite value are required (%s)" % r["model_id"])
+        if r["developer_id"] not in roots:
+            continue
+        key = (roots[r["developer_id"]], r["model_id"])
+        if key not in recorded:
+            no_record.add(key)
+        elif key in published and d < published[key]:
+            raise SchemaError("index_editions.csv: %s is in the copy of %s, before its first figure in capability.csv" % (r["model_id"], d))
+        if key in editions.setdefault(d, {}):
+            raise SchemaError("index_editions.csv: %s occurs twice in the copy of %s" % (r["model_id"], d))
+        editions[d][key] = v
+    frontier = {(o["developer_id"], o["model_id"]) for o in first["capability"] if o["frontier"] and o["eligible"]}
+    usable = sorted(d for d in editions if lock < d <= end)
+    chosen, passed_over = None, []
+    for i in range(len(usable) - 1, -1, -1):
+        known = frontier & set().union(*(editions[d] for d in usable[:i + 1]))
+        if known and len(frontier & set(editions[usable[i]])) >= INDEX_MIN_SHARE * len(known):
+            chosen = usable[i]
+            break
+        passed_over.append(usable[i])
+    names = lambda keys: ["%s %s" % k for k in sorted(keys)]  # noqa: E731
+    out = dict(edition=chosen.isoformat() if chosen else None, passed_over=[d.isoformat() for d in passed_over],
+               copies=len(usable), developers=len(set(roots.values())), without_record=names(no_record),
+               left_out=[], capability=[], first_published=first["capability"], reason="")
+    if chosen is None:
+        out["reason"] = "no usable edition"
+        return out
+    out["left_out"] = names(frontier - set(editions[chosen]))
+    if chosen < start:
+        out["reason"] = "the last usable edition is from before L + %d months" % INDEX_FIRST_MONTH
+        return out
+    for o in first["capability"]:
+        key = (o["developer_id"], o["model_id"])
+        if key in editions[chosen]:
+            v = editions[chosen][key] * math.log(2)
+            out["capability"].append(dict(o, suite_version="one edition", chain="one edition", ln_c=v, ln_c_chain=v,
+                                          unit_id=o["developer_id"] + "|one edition"))
+    return out
 
 
 CAP_COLS = ["series", "developer_id", "suite_version", "chain", "unit_id", "model_id", "release_date",

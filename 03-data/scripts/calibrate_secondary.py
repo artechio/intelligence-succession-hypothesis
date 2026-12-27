@@ -29,8 +29,11 @@ whose estimand does not depend on the scale, and this is recorded.
 
     python 03-data/scripts/calibrate_secondary.py overlap.csv --study 03-data/raw/study.json
 
-The result is written into study.json (secondary_points_per_doubling and the
-fit details) and committed with the lock.
+The bend of the index against the horizon (section 4.2) is measured on the same
+models, if k is set.
+
+The result is written into study.json (secondary_points_per_doubling,
+secondary_bend and the fit details) and committed with the lock.
 """
 
 import argparse
@@ -40,10 +43,12 @@ from datetime import date
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 MIN_MODELS = 10
 MIN_R2 = 0.8
 MIN_MODELS_STABILITY = 5
+LEVEL = 0.95
 
 
 def fit(eci, horizon_minutes):
@@ -63,6 +68,27 @@ def fit(eci, horizon_minutes):
     if r2 < MIN_R2:
         return res, False, "R^2 %.3f below %.1f" % (r2, MIN_R2)
     return res, True, "calibrated"
+
+
+def bend(eci, horizon_minutes):
+    """How far the index may be bent against log2 of the time horizon (section 4.2):
+    a squared term is added to the fit. Returns the index value at the centre of the
+    models (reference), its slope there in points per doubling, and the change of the
+    slope per doubling, as a share of it, at both ends of the 95% interval."""
+    x, y = np.log2(np.asarray(horizon_minutes, float)), np.asarray(eci, float)
+    n = len(x)
+    if n < MIN_MODELS or len(np.unique(x)) < 3:
+        return None
+    x = x - x.mean()
+    X = np.column_stack([np.ones(n), x, x * x])
+    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    e = y - X @ coef
+    half = stats.t.ppf(0.5 + LEVEL / 2, n - 3) * np.sqrt(np.linalg.inv(X.T @ X)[2, 2] * (e @ e) / (n - 3))
+    if not coef[1] > 0:
+        return None
+    return dict(reference=float(coef[0]), slope=float(coef[1]),
+                change_low=float(2 * (coef[2] - half) / coef[1]), change=float(2 * coef[2] / coef[1]),
+                change_high=float(2 * (coef[2] + half) / coef[1]))
 
 
 def slope_only(eci, horizon_minutes):
@@ -115,6 +141,11 @@ def main():
         study["secondary_points_per_doubling"] = res["k"]
     else:
         study.pop("secondary_points_per_doubling", None)
+    b = bend([float(r["eci"]) for r in rows], [float(r["horizon_minutes"]) for r in rows]) if ok else None
+    if b:
+        study["secondary_bend"] = b
+    else:
+        study.pop("secondary_bend", None)
     with open(study_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(study, indent=2) + "\n")
     print(why, res)

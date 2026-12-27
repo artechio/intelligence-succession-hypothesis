@@ -954,32 +954,35 @@ def descriptive(cap, bnd):
     return out
 
 
-def report_descriptive(d):
-    """The text of section 4.1."""
+def report_descriptive(d, index=False):
+    """The text of section 4.1; index=True: the same tables for section 4.2, in index points."""
     f = lambda x, n=2: "—" if x is None else "%.*f" % (n, x)  # noqa: E731
     span = lambda m, n=2: "%s (%s to %s)" % (f(m["median"], n), f(m["lowest"], n), f(m["highest"], n)) if m["n"] else "—"  # noqa: E731
-    L = ["## What was observed (section 4.1; descriptive only)", "",
+    unit = "Index points" if index else "Doublings"
+    L = ["**What was observed on the index (descriptive only).** Measurement error is not shown, and few models can make a "
+         "speed look higher or lower than it is. A speed is in index points per year.", ""] if index else [
+         "## What was observed (section 4.1; descriptive only)", "",
          "This part is published whatever H1 and Q1 give. **It tests nothing and answers neither question.** The figures carry "
          "measurement error that is not shown here, few models can make a speed look higher or lower than it is, and a "
          "benchmark that drifts would show up as a change of speed. A speed is in doublings of the time horizon per year. "
          "**A doubling on one benchmark version need not equal a doubling on another,** so speeds on different versions "
-         "should not be compared as if they did.", "",
-         "**Speed in each study year.** *Industry:* all developers together, one slope with a level for each developer on each "
+         "should not be compared as if they did.", ""]
+    L += ["**Speed in each study year.** *Industry:* all developers together, one slope with a level for each developer on each "
          "version. *Each developer:* those with at least three frontier models in that year.", "",
-         "| Study year | Industry, doublings per year | Models used (developers) | Each developer: median (lowest to highest) | Developers |",
+         "| Study year | Industry, %s per year | Models used (developers) | Each developer: median (lowest to highest) | Developers |" % unit.lower(),
          "|---|---|---|---|---|"]
     used = lambda x: "%d (%d)" % (x["models"], x["developers"])  # noqa: E731
     L += ["| %d | %s | %s | %s | %d |" % (y["year"], f(y["industry"]["speed"]), used(y["industry"]), span(y["each"]), y["each"]["n"])
           for y in d["years"]]
     L += ["", "**Speed of the industry on each benchmark version,** and in the earlier and the later half of the time in which "
           "the version was used:", "",
-          "| Version | Years after L | Doublings per year | Models used (developers) | Earlier half | Models used | Later half | Models used |",
+          "| Version | Years after L | %s per year | Models used (developers) | Earlier half | Models used | Later half | Models used |" % unit,
           "|---|---|---|---|---|---|---|---|"]
     L += ["| %s | %.2f to %.2f | %s | %s | %s | %s | %s | %s |" % (
         v["version"], v["first"], v["last"], f(v["whole"]["speed"]), used(v["whole"]), f(v["earlier"]["speed"]), used(v["earlier"]),
         f(v["later"]["speed"]), used(v["later"])) for v in d["industry_versions"]]
     L += ["", "**Speed of each developer on each benchmark version:**", "",
-          "| Developer | Version | Frontier models | Years from first to last | Doublings per year |", "|---|---|---|---|---|"]
+          "| Developer | Version | Frontier models | Years from first to last | %s per year |" % unit, "|---|---|---|---|---|"]
     L += ["| %s | %s | %d | %.2f | %s |" % (v["developer"], v["version"], v["models"], v["years"], f(v["speed"])) for v in d["versions"]]
     L += ["", "**Time between frontier releases,** in months. It can change for commercial or safety reasons, without any "
           "change in how fast capability grows.", "",
@@ -987,10 +990,98 @@ def report_descriptive(d):
           "|---|---|---|---|---|"]
     L += ["| %s | %d | %s | %s | %s |" % (u, v["models"], span(v["months_between_releases"], 1), f(v["months_first_half"]["median"], 1),
                                        f(v["months_second_half"]["median"], 1)) for u, v in d["developers"].items()]
+    if index:
+        return L + [""]
     L += ["", "**AI share of research work (S),** where a usable figure exists:", "",
           "| Boundary (years after L) | Developers with a figure | Median (lowest to highest) |", "|---|---|---|"]
     L += ["| %d | %d | %s |" % (b["boundary"], b["n"], span(b)) for b in d["s"]]
     return L + [""]
+
+
+INDEX_LABEL = "on the index's scale, " + Q1_ASSUMPTION
+
+
+def straighten(cap, bend, change):
+    """Section 4.2: the index figures put on a scale whose slope is constant, if the
+    slope of the index changes by the share `change` per doubling around the reference
+    value. In doublings times ln 2. None if a figure lies beyond what such a scale can show."""
+    out = []
+    for o in cap:
+        x = (o["ln_c"] / math.log(2) - bend["reference"]) / bend["slope"]
+        if change:
+            if not 1 + change * x > 0:
+                if o["frontier"] and o["eligible"] and 0 < o["t"] <= T_END:
+                    return None
+                continue
+            x = math.log1p(change * x) / change
+        out.append(dict(o, ln_c=x * math.log(2)))
+    return out
+
+
+def index_analysis(raw):
+    """Section 4.2 (after the observer kept METR's horizon as the main measure,
+    2026-12-27): Q1 and the descriptive report on the ECI, for its own developers and
+    from one edition, and whether Q1's answer survives straightening the index at both
+    ends of its measured bend. Reported only: it decides nothing."""
+    idx = prep.prepare_index(raw)
+    if idx is None:
+        return dict(applies=False, reason="no developer list or no saved copies of the index")
+    cap, first = idx.pop("capability"), idx.pop("first_published")
+    out = dict(idx, applies=bool(cap), q1_first_published=run_q1(first))
+    if not cap:
+        out["reason"] = idx["reason"] or "no model with a value in the edition used"
+        return out
+    out.update(q1=run_q1(cap), descriptive=descriptive(cap, []))
+    old = {(o["developer_id"], o["model_id"]): o["ln_c"] for o in first}
+    out["moved"] = middle([abs(o["ln_c"] - old[o["developer_id"], o["model_id"]]) / math.log(2)
+                           for o in cap if o["frontier"] and o["eligible"]])
+    bend = raw["study"].get("secondary_bend")
+    if not bend:
+        out["bend"] = dict(applies=False, reason="the bend was not measured at the lock")
+        return out
+    ends = []
+    for c in (bend["change_low"], bend["change_high"]):
+        s = straighten(cap, bend, c)
+        ends.append(dict(change=c, **({k: v for k, v in run_q1(s).items() if k in ("outcome", "estimate", "lo", "hi")} if s else
+                                      dict(outcome="not possible", estimate=None, lo=None, hi=None))))
+    out["bend"] = dict(applies=True, ends=ends, holds=out["q1"]["outcome"] in ("supported", "contradicted")
+                       and all(e["outcome"] == out["q1"]["outcome"] for e in ends))
+    return out
+
+
+def report_index(x):
+    """The text of section 4.2."""
+    L = ["## Epoch's index, for its own developers (section 4.2; decides nothing)", "",
+         "The main measure of this study is METR's time horizon. This part repeats Q1 on another measure. **It is not a result "
+         "of Q1 and says nothing certain about capability itself:** the index has no natural unit, and its scale may be bent.", ""]
+    if x.get("edition"):
+        L += ["All values are from the edition of %s, the newest of %d saved copies that still has at least 80%% of the known frontier models%s. "
+              "Developers on the list: %d. Frontier models left out because this edition has no value for them: %s. "
+              "Models with a value but without a record in `capability.csv`: %s." % (
+                  x["edition"], x["copies"], " (newer copies passed over: %s)" % ", ".join(x["passed_over"]) if x["passed_over"] else "",
+                  x["developers"], ", ".join(x["left_out"]) or "none", ", ".join(x["without_record"]) or "none"), ""]
+    if not x["applies"]:
+        return L + ["**Not computed:** %s." % x["reason"], ""]
+    q, f = x["q1"], x["q1_first_published"]
+    name = lambda o: o if o in (NOT_ID, "not possible") else "%s, %s" % (o, INDEX_LABEL)  # noqa: E731
+    L += ["| Q1 on the index | Outcome | g [95% interval] | Developers |", "|---|---|---|---|",
+          "| One edition | **%s** | %s | %d |" % (name(q["outcome"]), fmt_interval(q), q["n_units"]),
+          "| First-published values, for comparison | %s | %s | %d |" % (name(f["outcome"]), fmt_interval(f), f["n_units"]), ""]
+    b = x["bend"]
+    if not b["applies"]:
+        L += ["**Does the answer survive a bent scale?** Not known: %s." % b["reason"], ""]
+    else:
+        L += ["**Does the answer survive a bent scale?** " + (
+            "Yes, at both ends of the bend measured at the lock." if b["holds"] else
+            "There is no answer to check." if q["outcome"] not in ("supported", "contradicted") else
+            "**No. Within the bend measured at the lock, the scale alone could change this answer.**"), "",
+            "| Index straightened for a slope that changes per doubling by | Outcome | g [95% interval] |", "|---|---|---|"]
+        L += ["| %+.1f%% | %s | %s |" % (100 * e["change"], e["outcome"], fmt_interval(e)) for e in b["ends"]]
+        L += [""]
+    m = x["moved"]
+    L += ["Between a model's first published value and this edition, the value moved by %s index points (median of %d frontier models; "
+          "largest %s)." % ("%.2f" % m["median"], m["n"], "%.2f" % m["highest"]) if m["n"] else "No frontier model after L.", ""]
+    return L + report_descriptive(x["descriptive"], index=True)
 
 
 def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
@@ -1033,6 +1124,8 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
                                         q1=run_q1(cap, by_version=True))
     sens["12_equal_scale_q1"] = dict(q1=run_q1(cap, equal_scale=True))
     res["sensitivity"] = sens
+    if data_dir is not None or raw is not None:
+        res["index"] = index_analysis(raw if raw is not None else prep.load_raw(data_dir))
     return res
 
 
@@ -1188,6 +1281,8 @@ def report(res, manifest_note):
         L.append("")
     if "descriptive" in res:
         L += report_descriptive(res["descriptive"])
+    if "index" in res:
+        L += report_index(res["index"])
     L += ["## Generations and intervals (section 4; descriptive only)", ""]
     for u, g in res["generations"].items():
         L.append("- %s (counted from the %s): %d doublings; intervals (years) %s; ratios %s" % (

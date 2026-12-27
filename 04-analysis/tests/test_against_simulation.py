@@ -254,6 +254,8 @@ def main():
         rawdir.mkdir(parents=True)
         (rawdir / "study.json").write_text(json.dumps(first_raw["study"]), encoding="utf-8")
         for kind in prep.COLUMNS:
+            if kind.startswith("index_"):                   # optional files (section 4.2), absent here
+                continue
             prep.write_csv(rawdir / prep.RAW_FILES[kind], prep.COLUMNS[kind], first_raw[kind])
         py = [sys.executable, "-I", "-B"]
         subprocess.run(py + [str(ROOT / "03-data/scripts/prepare.py"), "--data", str(tmp / "data"),

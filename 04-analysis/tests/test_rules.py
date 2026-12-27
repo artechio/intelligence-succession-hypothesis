@@ -6,6 +6,7 @@ entrants, sensitivity analyses, generations), several with hand-computed values.
     python 04-analysis/tests/test_rules.py
 """
 
+import json
 import math
 import sys
 import tempfile
@@ -1269,6 +1270,129 @@ def test_audit_q1_span_and_known_limits():
     pts = lambda c: [(t, c * math.expm1(.2 * (t - 2.5)) / .2, "a") for t in (.5, 1, 2, 3, 4, 5)]  # noqa: E731
     for c in (1e-6, 1, 1e6, 1e100):
         assert abs(conf.q1_fit(pts(c))[0] - 0.2) < 1e-5
+
+
+def index_raw(g=.3, devs=("X", "Y", "Z"), c=0.0):
+    """A list of its own, steady yearly acceleration g in index points, copies every six months.
+    c: a true bend of the index (share of the slope per doubling), reference 150, 5 points a doubling."""
+    raw = base_raw(("A",))
+    raw["index_developers"] = [row("index_developers", developer_id=d, name=d) for d in devs]
+    value = {}
+    for d, dev in enumerate(devs):
+        for j in range(18):
+            day = LOCK + timedelta(days=20 + 100 * j + 7 * d)
+            t = prep.study_time(day, B) - 2.5
+            x = 2 * math.expm1(g * t) / g + d + .1 * math.sin(3 * j + d)        # doublings
+            value[dev, "m%d" % j] = (day, 150 + 5 * (math.expm1(c * x) / c if c else x))
+            add_model(raw, dev, "m%d" % j, day, "", series="secondary", index_value=value[dev, "m%d" % j][1] + 1.5,
+                      version="method 1" if j < 9 else "method 2")
+    raw["suite_versions"] = [row("suite_versions", series="secondary", suite_version="method %d" % i, order=i) for i in (1, 2)]
+    raw["index_editions"] = [row("index_editions", edition_date=(prep.add_months(LOCK, m)).isoformat(), developer_id=d, model_id=k, index_value=v)
+                             for m in range(6, 67, 6) for (d, k), (day, v) in value.items() if day + timedelta(days=2) <= prep.add_months(LOCK, m)]
+    raw["study"]["secondary_bend"] = dict(reference=150.0, slope=5.0, change_low=-.001, change=0.0, change_high=.001)
+    return raw
+
+
+def test_index_uses_its_own_list_and_one_edition():
+    raw = index_raw()
+    x = conf.index_analysis(raw)
+    assert x["applies"] and x["edition"] == prep.add_months(LOCK, 66).isoformat() and x["developers"] == 3 and not x["left_out"]
+    assert x["q1"]["n_units"] == 3 and x["q1"]["outcome"] == "supported" and abs(x["q1"]["estimate"] - .3) < .05
+    assert x["q1"]["units"]["X"]["n_versions"] == 1                          # a method change starts no new version
+    assert abs(x["moved"]["median"] - 1.5) < 1e-9                            # first-published values were 1.5 points higher
+    speed = x["descriptive"]["years"][2]["industry"]["speed"]
+    assert 8 < speed < 12                                                    # index points a year: 2 doublings of 5 points in the middle year
+    # the registered analysis does not see any of it
+    p = prep.prepare(None, raw=raw)
+    assert p["capability"] == [] and prep.prepare(None, raw=raw, series="secondary")["capability"] == []
+    res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
+    assert res["q1"]["outcome"] == res["h1"]["outcome"] == conf.NOT_ID and res["index"]["q1"]["outcome"] == "supported"
+    text = conf.report(res, "")
+    assert "| One edition | **supported, on the index's scale, assuming no shared benchmark drift** |" in text
+    assert "Yes, at both ends" in text and "It is not a result of Q1" in text and "Industry, index points per year" in text
+    # the rules on designation and dates still hold: not designated, or known before L, is left out
+    n = x["q1"]["units"]["X"]["n_models"]
+    for r in raw["capability"]:
+        if r["developer_id"] == "X" and r["model_id"] == "m3":
+            r["designated_frontier"] = "0"
+        if r["developer_id"] == "X" and r["model_id"] == "m4":
+            r["announced_date"] = LOCK.isoformat()
+    assert conf.index_analysis(raw)["q1"]["units"]["X"]["n_models"] == n - 2
+    # read from files, the same result as in memory
+    raw = index_raw()
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "raw").mkdir()
+        (Path(tmp) / "raw" / "study.json").write_text(json.dumps(raw["study"]), encoding="utf-8")
+        for kind in prep.COLUMNS:
+            prep.write_csv(Path(tmp) / "raw" / prep.RAW_FILES[kind], prep.COLUMNS[kind], raw[kind])
+        disk = conf.analyse([], [], data_dir=tmp)["index"]
+    assert disk["q1"]["estimate"] == conf.index_analysis(raw)["q1"]["estimate"] and disk["bend"]["holds"]
+    # without the files, nothing is computed
+    empty = conf.index_analysis(base_raw())
+    assert not empty["applies"] and "Not computed" in "\n".join(conf.report_index(empty))
+
+
+def test_index_edition_rule():
+    month = lambda m: prep.add_months(LOCK, m).isoformat()  # noqa: E731
+    pick = lambda raw: prep.prepare_index(raw)  # noqa: E731
+    raw = index_raw()
+    full = raw["index_editions"]
+    late = [dict(r, edition_date=prep.add_months(LOCK, 67).isoformat(), index_value="999") for r in full if r["edition_date"] == month(66)]
+    raw["index_editions"] = full + late
+    assert pick(raw)["edition"] == month(66)                                 # a copy after L + 66 months does not count
+    last = [r for r in full if r["edition_date"] == month(66)]               # 54 frontier models
+    for keep, want in ((44, 66), (43, 60)):                                  # 80% of 54 is 43.2
+        raw["index_editions"] = [r for r in full if r["edition_date"] != month(66)] + last[:keep]
+        got = pick(raw)
+        assert got["edition"] == month(want) and len(got["left_out"]) == (54 - keep if want == 66 else 0), (keep, got["edition"], got["left_out"])
+    assert pick(raw)["passed_over"] == [month(66)]
+    for stop, ok in ((36, True), (30, False)):                               # the index ends early
+        raw["index_editions"] = [r for r in full if r["edition_date"] <= month(stop)]
+        got = pick(raw)
+        assert got["edition"] == month(stop) and bool(got["capability"]) == ok
+        assert all(o["t"] <= stop / 12 for o in got["capability"])
+    assert "before L + 36 months" in conf.index_analysis(raw)["reason"]
+    raw["index_editions"] = full + [dict(last[0])]
+    refused(lambda: pick(raw), "twice")
+    raw["index_editions"] = full + [dict(last[0], edition_date=LOCK.isoformat())]
+    refused(lambda: pick(raw), "before its first figure")
+    raw["index_editions"] = full + [dict(last[0], model_id="other", index_value="nan")]
+    refused(lambda: pick(raw), "finite")
+    raw["index_editions"] = full + [dict(last[0], model_id="other")]
+    assert pick(raw)["without_record"] == ["X other"]
+
+
+def test_index_bend():
+    import calibrate_secondary as cal
+    # straightening undoes the bend that was put in
+    for c in (-.03, .05):
+        raw = index_raw(g=.2, c=c)
+        cap = prep.prepare_index(raw)["capability"]
+        bend = dict(reference=150.0, slope=5.0)
+        flat = prep.prepare_index(index_raw(g=.2))["capability"]
+        got = conf.straighten(cap, bend, c)
+        assert all(abs(a["ln_c"] / math.log(2) - (b["ln_c"] / math.log(2) - 150) / 5) < 1e-8 for a, b in zip(got, flat))
+    # steady growth of 2 doublings a year on a scale whose slope grows 10% per doubling looks like g = 0.2
+    raw = index_raw(g=1e-6, c=.1)
+    raw["study"]["secondary_bend"].update(change_low=0.0, change_high=.1)
+    x = conf.index_analysis(raw)
+    assert x["q1"]["outcome"] == "supported" and abs(x["q1"]["estimate"] - .2) < .02
+    assert not x["bend"]["holds"] and abs(x["bend"]["ends"][1]["estimate"]) < .02 and x["bend"]["ends"][1]["outcome"] == "contradicted"
+    assert "the scale alone could change this answer" in "\n".join(conf.report_index(x))
+    raw["study"]["secondary_bend"].update(change_low=-1.0)                   # a figure such a scale cannot show
+    x = conf.index_analysis(raw)
+    assert x["bend"]["ends"][0]["outcome"] == "not possible" and not x["bend"]["holds"] and conf.report_index(x)
+    del raw["study"]["secondary_bend"]
+    x = conf.index_analysis(raw)
+    assert not x["bend"]["applies"] and "Not known" in "\n".join(conf.report_index(x))
+    # the bend measured at the lock: exact on error-free data, an interval around it otherwise
+    h = 2.0 ** np.arange(12)
+    d = np.arange(12) - 5.5
+    b = cal.bend(140 + 5 * d + .25 * d * d, h)
+    assert abs(b["reference"] - 140) < 1e-9 and abs(b["slope"] - 5) < 1e-9 and abs(b["change"] - .1) < 1e-9
+    assert abs(b["change_low"] - .1) < 1e-6 and abs(b["change_high"] - .1) < 1e-6
+    b = cal.bend(140 + 5 * d + np.random.default_rng(2).normal(0, 1, 12), h)
+    assert b["change_low"] < b["change"] < b["change_high"] and cal.bend(d[:9], h[:9]) is None
 
 
 if __name__ == "__main__":
