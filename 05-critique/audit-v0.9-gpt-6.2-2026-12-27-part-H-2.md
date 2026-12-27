@@ -11,7 +11,7 @@
   >
   > Same rules as before: a defect only if you reproduced it by running code. Do not repeat the first answer. Give only new results, with these sections: Coverage (table), Defects (numbered from 4), Not reproduced, Own tests (short), Completion.
 
-- **What is below:** the Markdown that ChatGPT's "Copy" button gives for the answer, unedited: 15,562 characters, SHA-256 `4c79865963ba4df32d6a620964ba2fc97b401654e4c412236bae8d6f38ea5f6d`.
+- **What is below:** the Markdown that ChatGPT's "Copy" button gives for the answer, unedited: 15,562 characters, SHA-256 `4c79865963ba4df32d6a620964ba2fc97b401654e4c412236bae8d6f38ea5f6d`. It covers everything after the first line "---", without the blank line that follows it and without the final newline.
 
 ---
 

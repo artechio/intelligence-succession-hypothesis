@@ -9,6 +9,8 @@ Part H, defects 4 and 5: speeds in two orders of developers; g of developer A (t
   others 1e-12 as fast: speed 5.618e-13 / 5.618e-13; A: (0.20000116945610252, '')
   others 1e-06 as fast: speed 5.618e-07 / 5.618e-07; A: (0.20000116945608734, '')
   others 1e-02 as fast: speed 0.005618 / 0.005618; A: (0.20000116945604607, '')
+Part G, defect 1, the critic's input: as_dates gives 1.0; the day before the boundary is 0.9972677595628415
+Part G, defect 2, true speed zero: the target should be undefined; realised gives -3.0
 Part G, defect 1: release times moved to the next day by as_dates
   0 of 20000000 random times; expected share: 1e-9 of all
 Bridge test, cases part H could not run (row H1-13, S and K figures of 3 replications)

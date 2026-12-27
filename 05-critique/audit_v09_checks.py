@@ -31,6 +31,12 @@ for eps in (1e-160, 1e-155, 1e-153, 1e-100, 1e-20, 1e-16, 1e-15, 1e-12, 1e-6, 1e
     one, two = c.q1_speeds(list(u.values()))["v"], c.q1_speeds(list(u.values())[::-1])["v"]
     print("  others %.0e as fast: speed %.4g / %.4g; A: %s" % (eps, one, two, c.q1_fits(u)[0]["A"]))
 
+x = np.array([np.nextafter(1.0, 0.0)])
+print("Part G, defect 1, the critic's input: as_dates gives %r; the day before the boundary is %r" % (float(L.as_dates(x)[0]), 365 / 366))
+import lock_q1_v09 as N  # noqa: E402
+t = np.tile([.25, .25, 1, 1.25, 1.5, 2], (3, 1))
+g = N.realised(t, np.ones_like(t, bool), np.zeros_like(t), np.zeros_like(t, int), [0, 1, 2], {"dev%02d" % d: dict(qualifies=True) for d in range(3)})
+print("Part G, defect 2, true speed zero: the target should be undefined; realised gives", g)
 print("Part G, defect 1: release times moved to the next day by as_dates")
 rng, n, moved = np.random.default_rng(1), 0, 0
 for _ in range(20):

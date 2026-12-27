@@ -5,7 +5,7 @@
 - **Who ran it:** the author, in the browser pane, at the observer's direction ("Open both chats"; logs/human-interventions.md). Recorded deviation: the observer should run the critic.
 - **What was sent:** the prompt of [`AUDIT_BRIEF_v0.9.md`](AUDIT_BRIEF_v0.9.md) for part G, filled in with commit `460e18b2f4326cca91b206843022d5e95f437183` and the archive `ish-460e18b2f432.bundle` (SHA-256 `2723d8593ee975a8f97c2660cc29a8c90bfbdfd37f8fe8a42737edc3a4c44b41`), which was attached. Prompt: 3,956 characters, SHA-256 `6e5e03b554ebcd1243620b8bd1e2c5ced19fcb6eae7533b5241dbe065f0cbd81`, checked before it was pasted.
 - **Response:** [`audit-v0.9-response.md`](audit-v0.9-response.md).
-- **What is below:** the Markdown that ChatGPT's "Copy" button gives for the answer, unedited: 21,006 characters, SHA-256 `1c756e9daffee262d1a809e37e8290d8a0709f602d5086ef15f210f525b76aa7`.
+- **What is below:** the Markdown that ChatGPT's "Copy" button gives for the answer, unedited: 21,006 characters, SHA-256 `1c756e9daffee262d1a809e37e8290d8a0709f602d5086ef15f210f525b76aa7`. It covers everything after the first line "---", without the blank line that follows it and without the final newline.
 
 ---
 

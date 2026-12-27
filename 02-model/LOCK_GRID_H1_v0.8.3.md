@@ -58,3 +58,5 @@ The same as in v0.8.1:
 ## Not changed after this commit
 
 No row, seed, number of runs, λ or rule changes after this commit. Corrections are added below as dated errata.
+
+**Note (2026-12-27): the hashes of `confirmatory.py` and `prepare.py` in the results file are those of the freeze commit `21e3650`.** Both files changed since (code audits, Q1's redesign, the report). [`check_outcome_path.py`](../04-analysis/tests/check_outcome_path.py) compares them: all 30 functions and constants of `confirmatory.py` that decide H1, and the calendar functions the grid uses, are identical. The fix that changes which records H1 sees was [tested separately](bridge_h1_periods_results.md).
