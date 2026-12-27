@@ -69,24 +69,26 @@ Two answers are therefore proposed, both always reported:
 
 [Plan](dev_eci/ECI_TEST_PLAN.md), published before the run; [results](dev_eci/ECI_TEST_RESULTS.md).
 
-- **The calculation works** on the index's own scale, also with few developers, noisy recent figures, or an index that ends after three years.
+- **The calculation works** on the index's own scale, also with few developers, noisy recent figures, or an index that ends after three years. This holds for errors that are independent between models. An error shared by all developers and as large as one model's own breaks it: 3.6% false "supported", and the interval misses on one side in 12%. The ECI's errors are probably partly shared, because Epoch reports the gap between neighbouring models as much more certain than either value; how much is unknown.
 - **Plain answers can be wrong about capability in nearly every run.** With no real speed-up and the scale bent as much as the data allow, the main case says "supported" in 92% of runs. With a real speed-up and the opposite bend it says "contradicted" in 31%.
-- **Bend-proof answers are safe but almost never come:** 0.0% of runs in the main case on a straight scale, against a mark of 25%.
+- **Bend-proof answers are safe but almost never come:** 0.0% of runs in the main case on a straight scale. That could have been worked out before the run: the bend's range is wider than any simulated distance from the threshold.
 - **If the scale were known to be straight,** the plain answer would be right in 52% of runs in the main case. The gain is real; what is missing is knowledge of the scale. By a rough reading it would take many times more models measured on both scales, and METR's page is no longer updated.
 
 ## 5. Options for the observer
 
+**What the study already does with the ECI.** It is the registered secondary series: H1 (if converted) and Q1 are run on it and reported without deciding. But only for the developers on METR's list (three at present), with first-published values and a new version at each method change; the analysis of the final snapshot keeps those versions. In that form it will rarely give an answer either.
+
 | | Option | Gives | Price |
 |---|---|---|---|
-| **A** | **METR stays the main measure. The ECI, by the rules of section 2, is added to what is always reported:** the descriptive report (pre-registration §4.1) on the ECI, and the plain and bend-proof Q1 answers beside each other, without a decision | A useful five-year record for up to 17 developers, with no claim it cannot support. H1's and Q1's calculations and tests stay valid | The formal answer still depends on METR and will probably be "not identifiable" |
-| B | Adopt this draft; Q1 decides "on the ECI's scale" | A formal answer in many cases | It is about the index. A reader could easily take it for an answer about capability. Needs a new lock grid and critic review |
+| **A** | **METR stays the main measure. The secondary analysis on the ECI is improved:** its own list of developers, the final edition as its main reading, the bend-proof reading beside the plain one, the descriptive report (pre-registration §4.1) also on the ECI, and the rule for an index that ends | A useful five-year record for up to 17 developers. H1's and Q1's calculations and tests stay valid | The formal answer still depends on METR and will probably be "not identifiable" |
+| B | Adopt this draft; Q1 decides "on the ECI's scale". The bend is stated with every result, with the size of bend that would change it. That is how the observer decided to treat shared drift (known limit 14) | A formal answer in many cases | It is about the index, and today's bend range is wide enough to turn most answers around. Needs a new lock grid and critic review |
 | C | Adopt this draft with the bend-proof answer as the decision | Safe answers | Almost never one; the same work as B |
 
-**The author recommends A.** It changes only what is reported, so by the approved rule it needs no new grid. It would need new report code with tests, and a critic's look at the text.
+**The author recommends A.** This is a judgement made after seeing the results; the marks in the plan only fixed what the draft may claim, not whether to adopt it. The reason: B would put a formal label on an answer that the measured range of the bend can reverse. A changes only what is reported, so by the approved rule it needs no new grid. It would need new report code with tests, and a critic's look at the text.
 
 **If A is chosen,** these are the author's choices to approve: the final edition instead of first-published values for the ECI, the rule for an index that ends (80%, 36 months), the ECI's own list of developers, and the straightening at both ends of the bend.
 
-**One more point about METR, whatever is chosen.** The list of developers at L has three names only for a lock up to 2027-02-19, unless METR measures more. After that H1 and Q1 on METR's horizon cannot be answered at all.
+**With option A the lock date matters.** The list of developers at L has three names only for a lock up to 2027-02-19, unless METR measures more. After that H1 and Q1 on METR's horizon cannot be answered at all.
 
 ## Limits
 

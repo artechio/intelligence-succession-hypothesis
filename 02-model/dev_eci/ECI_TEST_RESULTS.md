@@ -6,10 +6,12 @@
 
 | | Mark | Result | |
 |---|---|---|---|
-| 1 | The procedure works on the ECI's scale | No rate over the limit in 58 rows; the highest is 1.8% | met |
+| 1 | The procedure works on the ECI's scale | No rate over the limit in 58 rows; the highest is 1.8% | met, for errors independent between models (see part S) |
 | 2 | Plain answers are also right about true capability | Wrong in up to 100% of runs | **missed** |
 | 3 | Bend-proof answers are right about true capability | Wrong in at most 0.14% of runs | met, mostly because it hardly ever decides |
 | 4 | Bend-proof answers come often enough (main case, straight scale; mark 25%) | **0.0%** | **missed** |
+
+**Marks 2 and 4 needed no simulation** (*seen after the run, pointed out by Fable*). The bend's range is 0.38 wide in g, and no tested g is further than 0.145 from the threshold. So a plain answer can be reversed, and a bend-proof one can hardly occur, whatever the data. The runs confirm this; they did not discover it. What they add is mark 1, how often a plain answer comes and is right on a straight scale, part S and H1.
 
 ## Plain answers, main case ("cautious")
 
@@ -50,7 +52,7 @@ True capability without shared shocks. % of runs; "wrong" is against true capabi
 | 0.1 | 0.3% | 2.0% |
 | 0.2 (as large as one model's own error) | 3.6% | 12.3% |
 
-How large it is in the ECI is unknown.
+How large it is in the ECI is unknown. It is probably not zero: Epoch reports the gap between two neighbouring models as much more certain than either value, which means that part of the error is shared.
 
 ## H1
 
