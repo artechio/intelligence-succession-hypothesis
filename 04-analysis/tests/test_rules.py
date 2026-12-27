@@ -1061,6 +1061,9 @@ def test_audit_log_and_manifest():
         cols = prep.COLUMNS["suite_versions"]                 # a row with more fields than the header
         prep.write_text(Path(t) / "x.csv", ",".join(cols) + "\n" + ",".join("1" for _ in range(len(cols) + 1)) + "\n")
         refused(lambda: prep.read_csv(Path(t) / "x.csv", "suite_versions"), "more fields")
+        for again in (cols[0], " " + cols[0]):                  # audit of v0.9, part H, defect 6
+            (Path(t) / "y.csv").write_text(",".join(cols + [again]) + "\n" + ",".join(["1"] * len(cols) + ["2"]) + "\n", encoding="utf-8")
+            refused(lambda: prep.read_csv(Path(t) / "y.csv", "suite_versions"), "occurs twice")
         nested = "processed/nested/c", "processed/nested/MANIFEST.json"
         prep.write_text(Path(t) / nested[1], "1")             # only the manifest itself is left out (review of v0.9)
         for f in nested:
@@ -1157,6 +1160,11 @@ def test_descriptive_report():
     # two developers with 2 and 4 doublings a year at the same dates: 3 together, whatever their levels
     pair = conf.industry_speed([[(t, 2 * t * ln2, "1") for t in a], [(t, (50 + 4 * t) * ln2, "1") for t in a]])
     assert abs(pair["speed"] - 3) < 1e-9 and (pair["models"], pair["developers"]) == (8, 2)
+    two_models = conf.industry_speed([[(.1, 0, "v"), (.5, ln2, "v")]])                       # audit v0.9, part H, defect 3
+    assert two_models["speed"] is None and two_models["models"] == 2
+    assert conf.industry_speed([[(.1, 0, "v"), (.5, ln2, "v")], [(.1, 0, "v"), (.5, ln2, "v")]])["speed"] is not None
+    text = [dict(o, boundary=str(o["boundary"]), s="" if o["s"] is None else repr(o["s"])) for o in bnd]
+    assert conf.descriptive(cap, text) == d                                                  # as read from the CSV file (defect 2)
     years = d["years"]
     assert [y["each"]["n"] for y in years] == [1, 0, 1, 1, 0] and years[1]["industry"]["speed"] is None
     # a model released exactly one year after L belongs to year 2, as in H1; year 5 includes its end
@@ -1175,6 +1183,19 @@ def test_descriptive_report():
     assert "| 4 | 3.00 | 3 (1) | 3.00 (3.00 to 3.00) | 1 |" in text and "| A | 2 | 6 | 1.50 |" in text
     assert "| 2 | 2.25 to 3.75 |" in text and "It tests nothing and answers neither question" in text
     assert "| 5 | — | 0 (0) | — | 0 |" in conf.report(conf.analyse([], []), "")
+
+
+def test_outcome_path_checker_is_not_fooled():
+    """Code audit of v0.9, part H, defect 1, and other ways to replace a deciding function."""
+    import check_outcome_path as chk
+    was = Path(conf.__file__).read_text(encoding="utf-8")
+    ok = lambda now: not any(chk.compare(was, now, ("run_h1", "run_q1"))[k] for k in (1, 3, 4))  # noqa: E731
+    assert ok(was) and ok(was + "\n# a comment\nNEW = 3\n\n\ndef unused():\n    return NEW\n")
+    for line in ('globals().update(decide_q1=lambda *a: "contradicted")', 'decide_q1 = lambda *a: "contradicted"',
+                 'def decide_q1(*a):\n    return "contradicted"', "from math import floor as decide_q1", "SESOI_Q1 = .2",
+                 'X = globals().update(SESOI_Q1=.2)', "np.median = max", "if True:\n    SESOI_Q1 = .2",
+                 'def f(x=globals().update(SESOI_Q1=.2)):\n    pass'):
+        assert not ok(was + "\n" + line + "\n"), line
 
 
 def test_q1_drift():

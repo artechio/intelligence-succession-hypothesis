@@ -268,6 +268,11 @@ def main():
         assert got["q1"]["outcome"] == want["q1"]["outcome"]
         assert same(got["h1"].get("estimate"), want["h1"]["estimate"])
         assert same(got["q1"].get("estimate"), want["q1"]["estimate"])
+        # everything the command line reports equals the analysis in memory, not only H1 and Q1
+        # (code audit of v0.9, part H, defect 2: the descriptive report lost S when read from CSV)
+        full = json.loads(json.dumps(conf.analyse(mem["capability"], mem["boundaries"], raw=first_raw), default=str))
+        assert any(b["n"] for b in full["descriptive"]["s"])
+        assert {k: got[k] for k in full} == full, [k for k in full if got[k] != full[k]]
         if "condition_number" in want["h1"]:
             text = (tmp / "out" / "confirmatory_results.md").read_text(encoding="utf-8")
             assert "scaled condition number %.3g; above 1e+08" % want["h1"]["condition_number"] in text

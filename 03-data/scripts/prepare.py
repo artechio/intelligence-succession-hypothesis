@@ -153,6 +153,9 @@ def read_csv(path, kind):
         missing = [c for c in COLUMNS[kind] if c not in (reader.fieldnames or [])]
         if missing:
             raise SchemaError("%s: missing columns %s" % (path.name, missing))
+        names = [n.strip() for n in reader.fieldnames]          # the last of two equal columns used to win silently
+        if len(set(names)) < len(names):                        # (code audit of v0.9, part H, defect 6)
+            raise SchemaError("%s: a column name occurs twice" % path.name)
         rows = list(reader)
         if any(None in row for row in rows):
             raise SchemaError("%s: a row has more fields than the header" % path.name)

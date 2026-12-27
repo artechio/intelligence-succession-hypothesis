@@ -902,9 +902,11 @@ def middle(values):
 def industry_speed(groups):
     """Doublings per year of all developers together: one slope of ln C on t, with a level
     for each developer on each suite version. groups: one list of points per developer.
-    Counts only what tells something about the slope: two or more release dates."""
+    Counts only what tells something about the slope: two or more release dates. As in
+    seg_slope, no speed from fewer than three models or without a residual degree of
+    freedom (code audit of v0.9, part H, defect 3)."""
     sxx = sxy = 0.0
-    n, devs = 0, 0
+    n, devs, levels = 0, 0, 0
     for pts in groups:
         used = 0
         for v in {str(p[2]) for p in pts}:
@@ -912,8 +914,10 @@ def industry_speed(groups):
             if len(np.unique(t)) >= 2:
                 x = t - t.mean()
                 sxx, sxy, used = sxx + float(x @ x), sxy + float(x @ (y - y.mean())), used + len(t)
+                levels += 1
         n, devs = n + used, devs + int(used > 0)
-    return dict(speed=sxy / sxx / math.log(2) if sxx > 0 else None, models=n, developers=devs)
+    enough = n >= MIN_MODELS_WINDOW and n - levels - 1 >= 1
+    return dict(speed=sxy / sxx / math.log(2) if enough and sxx > 0 else None, models=n, developers=devs)
 
 
 def descriptive(cap, bnd):
@@ -944,8 +948,9 @@ def descriptive(cap, bnd):
     for y in range(1, int(T_END) + 1):
         during = [[p for p in ms if min(int(p[0]) + 1, int(T_END)) == y] for ms in models.values()]
         out["years"].append(dict(year=y, industry=industry_speed(during), each=middle([speed(ms) for ms in during])))
+    table = boundary_table(bnd)         # records read from the CSV file are text (code audit of v0.9, part H, defect 2)
     for b in range(1, int(T_END) + 1):
-        out["s"].append(dict(boundary=b, **middle([o["s"] for o in bnd if o["boundary"] == b])))
+        out["s"].append(dict(boundary=b, **middle([row[b]["s"] for row in table.values() if b in row])))
     return out
 
 

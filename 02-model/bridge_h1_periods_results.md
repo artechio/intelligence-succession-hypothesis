@@ -17,6 +17,8 @@ Real revisions: the extra figure was used in 1312 of 2624 comparisons; the wrong
 
 ## Reading (written by the author)
 
-With the fix, figures for other periods that end on the same day never changed what H1 receives or gives. So H1's grid (v0.8.3) also applies to data with such figures. Before the fix they could only take figures away: H1 lost its estimate in every comparison in which it had one and the extra figure won. The test added such a figure to *every* S and K figure, so this says nothing about how often it would happen with real data.
+With the fix, figures for other periods that end on the same day never changed what H1 receives or gives in the cases tested. For those, H1's grid (v0.8.3) applies as if the figures were not there. In these cases the old code only took figures away: H1 lost its estimate in every comparison in which it had one and the extra figure won. The test added such a figure to *every* S and K figure, so this says nothing about how often it would happen with real data.
+
+*Changed after the code audit of v0.9 (part H), which found the first wording stronger than a finite test allows. The auditor read this test but could not run it. The author then ran the cases it had asked for, [several competing figures and a single one](../05-critique/audit_v09_checks.py): 966 comparisons, 0 differences.*
 
 This is the second run. The [first](bridge_h1_periods_run1.md) was not valid because of a mistake in the test. No error rate is measured here, and the author wrote and ran the test; it is not an independent audit.

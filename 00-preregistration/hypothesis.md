@@ -291,7 +291,7 @@ A series that passes is not thereby accurate. The check concerns definition and 
 - **Time between frontier releases,** for each developer, and in the earlier and the later half of the intervals;
 - **AI share of research work (S):** how many developers have a usable figure at each boundary, median and range.
 
-**How a speed is computed.** It is the least-squares slope of ln C on the release date, with a level per suite version, divided by ln 2: the slope that H1 uses (section 6.1), from at least three models. The industry's speed is one such slope for all developers together, with a level for each developer on each version.
+**How a speed is computed.** It is the least-squares slope of ln C on the release date, with a level per suite version, divided by ln 2: the slope that H1 uses (section 6.1), from at least three models. The industry's speed is one such slope for all developers together, also from at least three models, with a level for each developer on each version.
 
 **What it may not be used for.**
 - It has no test, no interval and no outcome. It answers neither H1 nor Q1, and no text may use it to say that ISH is supported or contradicted.
@@ -1020,6 +1020,8 @@ The first two are readings of the measured association, without an error rate. N
 - [x] Observer decides how the study handles shared benchmark drift (options in that response): accepted as a known limit, stated with every Q1 result, with the size of drift that would change the answer (2026-12-25; sections 6.2, 6.3, 7.3)
 - [x] Observer approves the descriptive report that is always published (section 4.1), and accepts that the study will probably give no formal answer (known limits 5 and 6): "Accept", 2026-12-27
 - [ ] Observer approves the author's additions made in that response: how a run with an undefined target counts, and the reason given for the weighting (section 2); no minimum average speed (section 6.2); the rule for later grids (section 6.6); the design of the drift figure (section 6.2); stating Q1's result on the secondary series and any disagreement (section 7.3)
+- [x] Second part of the code audit by the critic (GPT-6.2, 2026-12-27): grid programs and the code changed since the first one ([brief](../05-critique/AUDIT_BRIEF_v0.9.md), [response](../05-critique/audit-v0.9-response.md)); eight defects, four fixed, none shown to change an H1 or Q1 outcome on realistic data. *Not complete:* see the response
+- [ ] Observer decides on the audit's defects H4 and H5 in Q1's calculation (known limit 11: proposed addition)
 - [ ] Observer accepts or rejects each known limit of the final design (seventh re-review; proposed list: [`KNOWN_LIMITS.md`](KNOWN_LIMITS.md)). 17 of 18 accepted (2026-12-25 and 2026-12-27); open: item 9, the unfinished code audit
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
