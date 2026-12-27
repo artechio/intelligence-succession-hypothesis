@@ -36,7 +36,7 @@ def coverage(rows, name):
     by = defaultdict(list)
     for o, d, v in rows:
         by[o].append((d, v))
-    recent, good, front = {}, [], []
+    recent, good, front, spans = {}, [], [], {}
     for o, r in by.items():
         r.sort(key=lambda x: (x[0], -x[1]))
         best, rec = -np.inf, []
@@ -50,12 +50,16 @@ def coverage(rows, name):
         if n:
             recent[o] = n, len(f)
             front += top
+        if len(f) >= 3:
+            spans[o] = (max(f) - min(f)).days / 365.25
         if len(f) >= 3 and (max(f) - min(f)).days >= 0.75 * 365.25:
             good.append(o)
     print("%s: %d models of %d organisations in the file" % (name, len(rows), len(by)))
     print("  A1: %d organisations with a model in the 12 months" % len(recent))
     print("      models / frontier models: " + "; ".join("%s %d/%d" % (o, *recent[o]) for o in sorted(recent, key=lambda o: (-recent[o][1], -recent[o][0], o))))
     print("  A2: %d organisations with 3 frontier models over 0.75 years: %s" % (len(good), ", ".join(sorted(good)) or "none"))
+    print("      after the run: years between first and last, for those with 3 frontier models: "
+          + ("; ".join("%s %.2f" % (o, spans[o]) for o in sorted(spans, key=lambda o: -spans[o])) or "none"))
     return set(front)
 
 
@@ -89,7 +93,8 @@ def main(eci_file, metr_file):
     dates = {r["Model"]: date.fromisoformat(r["date"]) for r in eci}
     print("   release dates that differ: ", [(k, m, (dates[m] - rel[k]).days) for k, m in MATCH.items() if dates[m] != rel[k]] or "none")
     k_used = None
-    for name, ms in (("all matches", list(MATCH)), ("16 hours or less", [m for m in MATCH if p50[m] <= 960])):
+    for name, ms in (("all matches", list(MATCH)), ("16 hours or less", [m for m in MATCH if p50[m] <= 960]),
+                     ("after the run: without the match whose dates differ by 80 days", [m for m in MATCH if m != "gpt_4_1106_inspect"])):
         x, y = np.log2([p50[m] for m in ms]), np.array([val[MATCH[m]] for m in ms])
         b, h, r2 = fit(x, y, 1)
         q, hq, r2q = fit(x - x.mean(), y, 2)
