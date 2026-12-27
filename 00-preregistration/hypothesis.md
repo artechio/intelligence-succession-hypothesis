@@ -286,7 +286,7 @@ A series that passes is not thereby accurate. The check concerns definition and 
 **Why.** In the case closest to today, H1 and Q1 both give no answer in 93–95% of simulated runs (section 6.7). This part is published whatever they give, so that five years of data are useful in any case.
 
 **What it contains,** from the same data as H1 and Q1 (frontier models released after L):
-- **Speed in each study year,** in doublings of C per year: for the industry, and median and range over the developers with at least three frontier models in that year;
+- **Speed in each study year,** in doublings of C per year: for the industry, and median and range over the developers with at least three frontier models in that year. Years 2 to 5 are H1's windows 1 to 4;
 - **Speed on each benchmark version:** for the industry, also in the earlier and the later half of the time in which the version was used, and for each developer;
 - **Time between frontier releases,** for each developer, and in the earlier and the later half of the intervals;
 - **AI share of research work (S):** how many developers have a usable figure at each boundary, median and range.

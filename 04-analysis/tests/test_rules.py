@@ -1159,6 +1159,10 @@ def test_descriptive_report():
     assert abs(pair["speed"] - 3) < 1e-9 and (pair["models"], pair["developers"]) == (8, 2)
     years = d["years"]
     assert [y["each"]["n"] for y in years] == [1, 0, 1, 1, 0] and years[1]["industry"]["speed"] is None
+    # a model released exactly one year after L belongs to year 2, as in H1; year 5 includes its end
+    assert years[0]["industry"]["models"] == 3 and years[1]["industry"]["models"] == 0
+    edge = [dict(cap[0], t=t, ln_c=t) for t in (4.0, 4.5, 5.0)]
+    assert [y["industry"]["models"] for y in conf.descriptive(edge, [])["years"]] == [0, 0, 0, 0, 3]
     assert [round(years[k]["industry"]["speed"], 9) for k in (0, 2, 3)] == [2, 1, 3] and abs(years[3]["each"]["median"] - 3) < 1e-9
     r = d["developers"]["A"]
     assert r["models"] == 10 and r["months_between_releases"] == dict(n=9, median=3.0, lowest=3.0, highest=15.0)

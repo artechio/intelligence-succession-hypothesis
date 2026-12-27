@@ -28,6 +28,7 @@ The target is the same fit on the true ln C (without a link). For L1 this is acc
 - **Feedback λ:** 0, 0.3, 0.9, 1.2 (500 runs each), and the threshold, 0.6701 (2,000 runs), where every decision about a population at the threshold is hard and errors show best.
 - **Industry shocks** at the threshold (λ = 0.7044; 2,000 runs), with 10 and 20 developers.
 - **Broken link:** the scale seen by the shared models differs from the one that applies to the new models, by a random 10% or 20% (standard deviation) at each change. The method cannot notice this. 20% is the size of a real change: METR reports that progress since 2023 is "20% more rapid" on Time Horizon 1.1. *(Corrected before the run: a clause here said that the two versions agree over the whole history. METR's overall trend uses the old figures for models before 2023, so it does not show that.)* On the seven models with both figures, the fit below gives b = 1.27; on the five newest of them 1.06. So the link depends on which models are scored again.
+  *Note added after the run (2026-12-27):* the reason given here for 20% is wrong. A version on which progress looks 20% faster has another scale, and the link corrects for that. It is not an error of the link. Only the difference between 1.27 and 1.06 hints at one, and it may be chance. Read the 20% rows as a stress case. Neither rule uses them.
 - The registered Q1 is run on the same data for comparison.
 
 ## What counts as "helps enough" (fixed now; the author's rule)

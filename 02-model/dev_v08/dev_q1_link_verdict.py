@@ -37,4 +37,8 @@ print("Broken link at the threshold: false supported / false contradicted / the 
 for r in pick(broken=(.1, .2), lam=0.6701):
     print("  %s every %s, off by %.0f%%: " % (r["cell"][0], r["cell"][2], 100 * r["cell"][5]) + "; ".join(
         "%s %s" % (k, " / ".join("%.1f%%" % (100 * b / r["cell"][-1]) for b in r["counts"][k]["bad"])) for k in ("L1", "L2")))
+import numpy as np  # noqa: E402
+import dev_q1_link as d  # noqa: E402
+old, new = np.log([5.4, 8.5, 56, 86, 94, 138, 289]), np.log([3.5, 3.6, 60, 101, 121, 214, 320])      # METR, see the results page
+print("Scale on METR's seven models: %.2f; on the five newest: %.2f" % (d.tls(old, new)[1], d.tls(old[2:], new[2:])[1]))
 print("No target:", {k: sum(r["counts"][k]["no_target"] for r in rows) for k in ("registered", "L1", "L2")})

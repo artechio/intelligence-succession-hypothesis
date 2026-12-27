@@ -14,7 +14,7 @@ The case closest to today: 10 developers, "today" data, a new version every 1–
 | L1 (one level) | 14.4% | 0.2% | 25% |
 | L2 (a level per version) | 18.1% | 0.1% | 25% |
 
-With 30 shared models, about twice as many as METR scored again, L2 reaches 24.9%, still below 25%.
+With 30 shared models, about twice as many as METR scored again, L2 reaches 24.9%: at the bar, within the error of the run. Whether 14 or 30 is realistic depends on METR.
 
 **When it would help more.** If the figures were three times as precise (error 0.1 instead of 0.3 in ln C), L2 would decide correctly in 52% of runs, against 16% for the registered Q1. Shared models over a narrow range ("recent") do not help with today's data.
 
@@ -33,9 +33,21 @@ If the shared models show a scale that is off for the new models, by a random 10
 | precise, 1–2 years | 10% | 3.2% / 2.5% | 3.8% / 2.6% |
 | precise, 1–2 years | 20% | 9.5% / 8.1% | 11.3% / 8.2% |
 
-The interval misses its target far more often than that: in up to 30% of runs on one side (precise, 1–2 years, 20%). **More precise data make this worse, not better,** because the interval gets narrower around a wrong value.
+The interval misses its target far more often than that: in up to 33% of runs on one side (precise, a new version every 0.5–1 year, 20%). **More precise data make this worse, not better,** because the interval gets narrower around a wrong value.
 
-**This is not far-fetched.** METR gives old and new figures for seven models. The fit gives a scale of 1.27 on all seven, and 1.06 on the five newest. With so few models that difference may be chance, but nobody could tell which value applies to the next models.
+**Whether it happens is unknown; the 20% rows are a stress case.** METR gives old and new figures for seven models (below). The fit gives a scale of 1.27 on all seven, and 1.06 on the five newest. With so few models that difference may be chance, but nobody could tell which value applies to the next models.
+
+| Model | Time Horizon 1, minutes | Time Horizon 1.1, minutes |
+|---|---|---|
+| GPT-4 0314 | 5.4 | 3.5 |
+| GPT-4 1106 | 8.5 | 3.6 |
+| Claude Sonnet 3.7 | 56 | 60 |
+| Claude Opus 4 | 86 | 101 |
+| o3 | 94 | 121 |
+| GPT-5 | 138 | 214 |
+| Claude Opus 4.5 | 289 | 320 |
+
+*Read from [METR's post](https://metr.org/blog/2026-1-29-time-horizon-1-1/) by an automated fetch on 2026-12-27; not checked against METR's data files. `dev_q1_link_verdict.py` computes the two scales.*
 
 ## What follows
 

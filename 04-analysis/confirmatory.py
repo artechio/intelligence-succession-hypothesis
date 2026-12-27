@@ -942,7 +942,7 @@ def descriptive(cap, bnd):
                                              earlier=industry_speed([[p for p in ms if p[0] <= mid] for ms in on]),
                                              later=industry_speed([[p for p in ms if p[0] > mid] for ms in on])))
     for y in range(1, int(T_END) + 1):
-        during = [[p for p in ms if y - 1 < p[0] <= y] for ms in models.values()]
+        during = [[p for p in ms if min(int(p[0]) + 1, int(T_END)) == y] for ms in models.values()]
         out["years"].append(dict(year=y, industry=industry_speed(during), each=middle([speed(ms) for ms in during])))
     for b in range(1, int(T_END) + 1):
         out["s"].append(dict(boundary=b, **middle([o["s"] for o in bnd if o["boundary"] == b])))
