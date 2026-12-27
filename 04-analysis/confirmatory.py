@@ -19,6 +19,7 @@ code against the manifest (section 5.3), and runs:
     after the review of v0.9 (observer's decision, 2026-12-25; report only):
          Q1's outcome named with its assumption, "assuming no shared benchmark
          drift", and how large a drift would change it (sections 6.2, 6.3)
+    4.1  what was observed, published whatever H1 and Q1 give (descriptive only)
     4    generations and intervals (descriptive only)
 
     python 04-analysis/confirmatory.py --approved-manifest SHA256 --data 03-data --out 04-analysis/results
@@ -892,6 +893,101 @@ def q1_drift(cap, q1):
     return dict(applies=True, rows=rows)
 
 
+def middle(values):
+    """Number, median, smallest and largest of the values."""
+    v = [x for x in values if x is not None]
+    return dict(n=len(v), median=float(np.median(v)) if v else None, lowest=min(v, default=None), highest=max(v, default=None))
+
+
+def industry_speed(groups):
+    """Doublings per year of all developers together: one slope of ln C on t, with a level
+    for each developer on each suite version. groups: one list of points per developer.
+    Counts only what tells something about the slope: two or more release dates."""
+    sxx = sxy = 0.0
+    n, devs = 0, 0
+    for pts in groups:
+        used = 0
+        for v in {str(p[2]) for p in pts}:
+            t, y = (np.array([p[k] for p in pts if str(p[2]) == v], dtype=float) for k in (0, 1))
+            if len(np.unique(t)) >= 2:
+                x = t - t.mean()
+                sxx, sxy, used = sxx + float(x @ x), sxy + float(x @ (y - y.mean())), used + len(t)
+        n, devs = n + used, devs + int(used > 0)
+    return dict(speed=sxy / sxx / math.log(2) if sxx > 0 else None, models=n, developers=devs)
+
+
+def descriptive(cap, bnd):
+    """Section 4.1: what was observed, published whatever H1 and Q1 give. Speeds are in
+    doublings of C per year: the slope of ln C over ln 2, with a level per suite version
+    (seg_slope), from at least three frontier models, or of all
+    developers together (industry_speed). No interval, no test."""
+    out = dict(developers={}, industry_versions=[], versions=[], years=[], s=[])
+    speed = lambda pts: None if seg_slope(pts) is None else seg_slope(pts) / math.log(2)  # noqa: E731
+    models = {u: [p for p in ms if 0 < p[0] <= T_END] for u, (_, ms) in sorted(models_by(cap).items())}
+    models = {u: ms for u, ms in models.items() if ms}
+    for u, ms in models.items():
+        dates = sorted({p[0] for p in ms})
+        gaps = [12 * (b - a) for a, b in zip(dates, dates[1:])]
+        half = len(gaps) // 2
+        out["developers"][u] = dict(models=len(ms), first=dates[0], last=dates[-1], months_between_releases=middle(gaps),
+                                    months_first_half=middle(gaps[:half]), months_second_half=middle(gaps[len(gaps) - half:]))
+        for v in sorted({str(p[2]) for p in ms}):
+            on = [p for p in ms if str(p[2]) == v]
+            out["versions"].append(dict(developer=u, version=v, models=len(on), years=on[-1][0] - on[0][0], speed=speed(on)))
+    for v in sorted({str(p[2]) for ms in models.values() for p in ms}):
+        on = [[p for p in ms if str(p[2]) == v] for ms in models.values()]
+        first, last = min(p[0] for ms in on for p in ms), max(p[0] for ms in on for p in ms)
+        mid = (first + last) / 2
+        out["industry_versions"].append(dict(version=v, first=first, last=last, whole=industry_speed(on),
+                                             earlier=industry_speed([[p for p in ms if p[0] <= mid] for ms in on]),
+                                             later=industry_speed([[p for p in ms if p[0] > mid] for ms in on])))
+    for y in range(1, int(T_END) + 1):
+        during = [[p for p in ms if y - 1 < p[0] <= y] for ms in models.values()]
+        out["years"].append(dict(year=y, industry=industry_speed(during), each=middle([speed(ms) for ms in during])))
+    for b in range(1, int(T_END) + 1):
+        out["s"].append(dict(boundary=b, **middle([o["s"] for o in bnd if o["boundary"] == b])))
+    return out
+
+
+def report_descriptive(d):
+    """The text of section 4.1."""
+    f = lambda x, n=2: "—" if x is None else "%.*f" % (n, x)  # noqa: E731
+    span = lambda m, n=2: "%s (%s to %s)" % (f(m["median"], n), f(m["lowest"], n), f(m["highest"], n)) if m["n"] else "—"  # noqa: E731
+    L = ["## What was observed (section 4.1; descriptive only)", "",
+         "This part is published whatever H1 and Q1 give. **It tests nothing and answers neither question.** The figures carry "
+         "measurement error that is not shown here, few models can make a speed look higher or lower than it is, and a "
+         "benchmark that drifts would show up as a change of speed. A speed is in doublings of the time horizon per year. "
+         "**A doubling on one benchmark version need not equal a doubling on another,** so speeds on different versions "
+         "should not be compared as if they did.", "",
+         "**Speed in each study year.** *Industry:* all developers together, one slope with a level for each developer on each "
+         "version. *Each developer:* those with at least three frontier models in that year.", "",
+         "| Study year | Industry, doublings per year | Models used (developers) | Each developer: median (lowest to highest) | Developers |",
+         "|---|---|---|---|---|"]
+    used = lambda x: "%d (%d)" % (x["models"], x["developers"])  # noqa: E731
+    L += ["| %d | %s | %s | %s | %d |" % (y["year"], f(y["industry"]["speed"]), used(y["industry"]), span(y["each"]), y["each"]["n"])
+          for y in d["years"]]
+    L += ["", "**Speed of the industry on each benchmark version,** and in the earlier and the later half of the time in which "
+          "the version was used:", "",
+          "| Version | Years after L | Doublings per year | Models used (developers) | Earlier half | Models used | Later half | Models used |",
+          "|---|---|---|---|---|---|---|---|"]
+    L += ["| %s | %.2f to %.2f | %s | %s | %s | %s | %s | %s |" % (
+        v["version"], v["first"], v["last"], f(v["whole"]["speed"]), used(v["whole"]), f(v["earlier"]["speed"]), used(v["earlier"]),
+        f(v["later"]["speed"]), used(v["later"])) for v in d["industry_versions"]]
+    L += ["", "**Speed of each developer on each benchmark version:**", "",
+          "| Developer | Version | Frontier models | Years from first to last | Doublings per year |", "|---|---|---|---|---|"]
+    L += ["| %s | %s | %d | %.2f | %s |" % (v["developer"], v["version"], v["models"], v["years"], f(v["speed"])) for v in d["versions"]]
+    L += ["", "**Time between frontier releases,** in months. It can change for commercial or safety reasons, without any "
+          "change in how fast capability grows.", "",
+          "| Developer | Frontier models | Median (shortest to longest) | Earlier half of the intervals, median | Later half, median |",
+          "|---|---|---|---|---|"]
+    L += ["| %s | %d | %s | %s | %s |" % (u, v["models"], span(v["months_between_releases"], 1), f(v["months_first_half"]["median"], 1),
+                                       f(v["months_second_half"]["median"], 1)) for u, v in d["developers"].items()]
+    L += ["", "**AI share of research work (S),** where a usable figure exists:", "",
+          "| Boundary (years after L) | Developers with a figure | Median (lowest to highest) |", "|---|---|---|"]
+    L += ["| %d | %d | %s |" % (b["boundary"], b["n"], span(b)) for b in d["s"]]
+    return L + [""]
+
+
 def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
     h1, recs = run_h1(cap, bnd, bias=True)
     res = dict(h1=h1, h1_windows=[{k: v for k, v in r.items()} for r in recs], q1=run_q1(cap),
@@ -902,6 +998,7 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
     if not sensitivity:
         return res
     res["q1_drift"] = q1_drift(cap, res["q1"])
+    res["descriptive"] = descriptive(cap, bnd)
     sens = {}
     sens["1_no_window_fe"] = run_h1(cap, bnd, window_fe=False)[0]
     sens["2_with_dlnH"] = run_h1(cap, bnd, extra_h=True)[0]
@@ -1084,6 +1181,8 @@ def report(res, manifest_note):
                 "yes" if x["in_gate"] else "no", x["windows_in_regression"], tags,
                 fmt_interval(x) if x["estimate"] is not None else (x["reason"] or "—")))
         L.append("")
+    if "descriptive" in res:
+        L += report_descriptive(res["descriptive"])
     L += ["## Generations and intervals (section 4; descriptive only)", ""]
     for u, g in res["generations"].items():
         L.append("- %s (counted from the %s): %d doublings; intervals (years) %s; ratios %s" % (

@@ -1128,6 +1128,51 @@ def test_audit_report_contents():
         assert len(conf.generations(g)["A|1"]["crossings"]) == 1
 
 
+def test_descriptive_report():
+    """Section 4.1, on data whose speeds are known: 2 doublings a year on version 1, then
+    1 and 3 in the two halves of version 2."""
+    ln2, cap = math.log(2), []
+    def add(dev, v, dates, level):  # noqa: E306
+        for t, y in zip(dates, level):
+            cap.append(dict(developer_id=dev, model_id="%s%.2f" % (dev, t), unit_id=dev + "|" + v, suite_version=v, t=t,
+                            release_date="%.2f" % t, ln_c=y * ln2, ln_c_chain=y * ln2, frontier=1, eligible=1))
+    a = [.25, .5, .75, 1.0]
+    b = [2.25, 2.5, 2.75, 3.25, 3.5, 3.75]
+    add("A", "1", a, [2 * t for t in a])
+    add("A", "2", b, [7 + t for t in b[:3]] + [3 * t for t in b[3:]])
+    cap.append(dict(cap[0], t=.6, ln_c=99, model_id="not frontier", frontier=0))
+    cap.append(dict(cap[0], t=-.5, ln_c=99, model_id="before L"))
+    cap.append(dict(cap[0], developer_id="B", t=.5, model_id="only one"))
+    bnd = [dict(developer_id=d, boundary=1, s=s, se_s=.01, ln_k=1, ln_h=None) for d, s in (("A", .2), ("B", .4), ("C", None))]
+    before = [dict(o) for o in cap]
+    d = conf.descriptive(cap, bnd)
+    assert cap == before
+    v1, v2 = [v for v in d["versions"] if v["developer"] == "A"]
+    assert (v1["models"], v1["years"], v2["models"], v2["years"]) == (4, .75, 6, 1.5)
+    assert abs(v1["speed"] - 2) < 1e-9
+    one, two = d["industry_versions"]
+    assert (one["first"], one["last"], two["first"], two["last"]) == (.25, 1.0, 2.25, 3.75)     # B's only model tells no speed
+    assert one["whole"]["models"] == 4 and one["whole"]["developers"] == 1 and abs(one["whole"]["speed"] - 2) < 1e-9
+    assert abs(two["earlier"]["speed"] - 1) < 1e-9 and abs(two["later"]["speed"] - 3) < 1e-9 and two["later"]["models"] == 3
+    # two developers with 2 and 4 doublings a year at the same dates: 3 together, whatever their levels
+    pair = conf.industry_speed([[(t, 2 * t * ln2, "1") for t in a], [(t, (50 + 4 * t) * ln2, "1") for t in a]])
+    assert abs(pair["speed"] - 3) < 1e-9 and (pair["models"], pair["developers"]) == (8, 2)
+    years = d["years"]
+    assert [y["each"]["n"] for y in years] == [1, 0, 1, 1, 0] and years[1]["industry"]["speed"] is None
+    assert [round(years[k]["industry"]["speed"], 9) for k in (0, 2, 3)] == [2, 1, 3] and abs(years[3]["each"]["median"] - 3) < 1e-9
+    r = d["developers"]["A"]
+    assert r["models"] == 10 and r["months_between_releases"] == dict(n=9, median=3.0, lowest=3.0, highest=15.0)
+    assert r["months_first_half"]["n"] == r["months_second_half"]["n"] == 4 and r["months_second_half"]["median"] == 3
+    assert d["developers"]["B"]["months_between_releases"]["n"] == 0
+    assert d["s"][0] == dict(boundary=1, n=2, median=(.2 + .4) / 2, lowest=.2, highest=.4) and d["s"][1]["n"] == 0
+    res = conf.analyse(cap, bnd)
+    assert res["q1"]["outcome"] == conf.NOT_ID                              # published without an answer
+    text = conf.report(res, "")
+    assert "| 4 | 3.00 | 3 (1) | 3.00 (3.00 to 3.00) | 1 |" in text and "| A | 2 | 6 | 1.50 |" in text
+    assert "| 2 | 2.25 to 3.75 |" in text and "It tests nothing and answers neither question" in text
+    assert "| 5 | — | 0 (0) | — | 0 |" in conf.report(conf.analyse([], []), "")
+
+
 def test_q1_drift():
     """Review of v0.9, finding 2: the drift figure takes out an error of known size
     and finds the size at which the answer changes. It uses run_q1 itself."""

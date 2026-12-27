@@ -279,6 +279,25 @@ A series that passes is not thereby accurate. The check concerns definition and 
 - **Crossing time:** the release date of the first model whose C reaches the next doubling. If one release crosses several doublings, each crossing gets that date and the interval between them is reported as zero.
 - **Interval Tₙ** and **interval ratio qₙ = Tₙ₊₁ / Tₙ** are reported **descriptively only**. They are not tested. *(An interval-based test was simulated for v0.3 and performed poorly. That result applies to that implementation only; it does not show that no interval-based test can work.)*
 
+### 4.1 What was observed: a report that is always published
+
+*Drafted on 2026-12-27 at the observer's request; its design is the author's proposal, not yet approved by the observer.*
+
+**Why.** In the case closest to today, H1 and Q1 both give no answer in 93–95% of simulated runs (section 6.7). This part is published whatever they give, so that five years of data are useful in any case.
+
+**What it contains,** from the same data as H1 and Q1 (frontier models released after L):
+- **Speed in each study year,** in doublings of C per year: for the industry, and median and range over the developers with at least three frontier models in that year;
+- **Speed on each benchmark version:** for the industry, also in the earlier and the later half of the time in which the version was used, and for each developer;
+- **Time between frontier releases,** for each developer, and in the earlier and the later half of the intervals;
+- **AI share of research work (S):** how many developers have a usable figure at each boundary, median and range.
+
+**How a speed is computed.** It is the least-squares slope of ln C on the release date, with a level per suite version, divided by ln 2: the slope that H1 uses (section 6.1), from at least three models. The industry's speed is one such slope for all developers together, with a level for each developer on each version.
+
+**What it may not be used for.**
+- It has no test, no interval and no outcome. It answers neither H1 nor Q1, and no text may use it to say that ISH is supported or contradicted.
+- The measurement error of the figures is not shown in it, and shared benchmark drift (section 6.6) would show up in it as a change of speed.
+- Doublings on different benchmark versions may differ in size. Speeds in different years may therefore differ because the version changed.
+
 ---
 
 ## 5. Which data counts
@@ -999,6 +1018,7 @@ The first two are readings of the measured association, without an error rate. N
 - [x] Critic review of the redesigned Q1 and its grid: request major changes ([review](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md), [response](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview-response.md), 2026-12-25)
 - [x] Shared benchmark drift measured (finding 2): harmful when it speeds up (section 6.6, [results](../02-model/dev_v08/Q1_DRIFT_RESULTS.md))
 - [x] Observer decides how the study handles shared benchmark drift (options in that response): accepted as a known limit, stated with every Q1 result, with the size of drift that would change the answer (2026-12-25; sections 6.2, 6.3, 7.3)
+- [ ] Observer decides on the descriptive report that is always published (section 4.1; drafted 2026-12-27)
 - [ ] Observer approves the author's additions made in that response: how a run with an undefined target counts, and the reason given for the weighting (section 2); no minimum average speed (section 6.2); the rule for later grids (section 6.6); the design of the drift figure (section 6.2); stating Q1's result on the secondary series and any disagreement (section 7.3)
 - [ ] Observer accepts or rejects each known limit of the final design (seventh re-review; proposed list: [`KNOWN_LIMITS.md`](KNOWN_LIMITS.md))
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
@@ -1046,6 +1066,7 @@ v0.7's lock grid was not met (HO-1, Q1-15, HO-4), and the GPT-6.2 re-review of v
 | H1 tested in the v0.8 grid, through the frozen simulator's own copy of the procedure | **H1 tested again in a grid of its own (v0.8.1), through the registered analysis code** (section 6.6). Observer's decision. | Fifth re-review of v0.8, finding 1: the solver changed after the grid |
 | Q1 tested in the v0.8 grid, on continuous release times, four rows at reduced power | **Q1 tested again in a grid of its own (v0.8.2)**, through the registered analysis code, on calendar dates, every row at full size (section 6.6). Observer's decision. | Sixth re-review of v0.8, finding 1 |
 | Q1's fit weighted a benchmark version by its scale squared | **Figures are divided by the industry's average speed on the version, in the fit and in the target (v0.9)** (sections 2, 6.2). Observer's decision. New grid met, 59 of 59 rows. | Held-out row CH-8 (section 6.6) |
+| Nothing registered for the case that neither question is answered | **A descriptive report that is always published** (section 4.1). Author's draft; report only. | Advice of GPT-6.3 Astra on the known limits |
 | Q1's outcome reported without its assumption about the benchmark | **"…, assuming no shared benchmark drift", and how much drift would change it** (sections 6.2, 6.3, 7.3). Observer's decision. Report only; no new grid. | Review of v0.9, finding 2 |
 | No new held-out scenarios after the changes to H1 and Q1 | **Eight scenarios from the critic, required to pass (v0.8.4). Q1 fails one** (section 6.6) | Seventh re-review of v0.8, finding 3 |
 | H1's conclusions did not say whether the attribution assumption was checked | "Not verified" unless an independent source checked S (section 7.3). *Author's proposal, not yet approved* | Seventh re-review of v0.8, finding 4 |
