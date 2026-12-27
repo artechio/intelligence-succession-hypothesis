@@ -130,7 +130,7 @@ So a negative result on either does not refute ISH as a long-run claim, and a po
 - **Q1** (section 6.2, new in v0.6). Within a developer's Q1 fit, each version has its own intercept **and its own scale**; only g is shared. A change of version may shift the level of ln C and stretch or shrink its changes, without affecting g.
 
 **The equal-scale assumption.** An intercept alone assumes that a **change** in ln C means the same on every version: a doubling of the time horizon is a doubling on any version. The horizon is measured in minutes of human working time, which makes this plausible but not certain.
-- It cannot be checked with the data expected. Few models are measured on two versions, and their values on both carry error.
+- It cannot be checked well enough with the data expected. Few models are measured on two versions (METR scored 14 again for Time Horizon 1.1), and their values on both carry error. Using them to link the versions was tested on 2026-12-27 and [does not help Q1 enough](../02-model/dev_v08/Q1_LINK_RESULTS.md).
 - **Q1 no longer relies on it** (v0.6). The v0.5 lock grid showed that Q1's decisions were unreliable when versions changed the scale (section 6.6). The price is power: once the suite changes, Q1 uses only curvature within versions.
 - **H1 still relies on it,** but only inside windows that span a change of version. The lock grid tests H1 with versions that change the scale by up to 30% (rows H1-11 and H1-16).
 - Sensitivity analysis 10 treats each developer-version as a separate unit. Sensitivity analysis 12 runs Q1 with equal scale.

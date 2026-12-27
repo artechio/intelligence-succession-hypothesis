@@ -1227,6 +1227,18 @@ def test_q1_drift():
     assert "| Q1 (g ≥ 0.105) | **not identifiable** |" in none and "How much shared drift" not in none and "Q1's assumption" in none
 
 
+def test_q1_returns_a_steady_acceleration_whatever_the_scales():
+    """The meaning of the threshold (section 6.3): with error-free figures and the same
+    yearly acceleration g throughout, Q1 gives g for every developer, although the
+    versions have different levels and scales (known limit 3)."""
+    scale = (1, 1.4, .7)
+    for g in (.05, .105, .3):
+        units = {"d%d" % d: [(k * .25 + .05 * d, 7 * (k // 7) + scale[k // 7] * (1 + d) * math.expm1(g * (k * .25 + .05 * d - 2.5)) / g,
+                              "v%d" % (k // 7)) for k in range(19)] for d in range(4)}
+        fits, _ = conf.q1_fits(units)
+        assert all(abs(x - g) < 1e-4 for x, _ in fits.values()), (g, fits)
+
+
 def test_audit_q1_span_and_known_limits():
     """Part D, defects 1 to 3. No two calendar days are exactly 0.75 study years
     apart: whole days in years of 365 and 366 days would have to add up to it.

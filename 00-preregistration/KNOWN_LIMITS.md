@@ -9,9 +9,13 @@ The seventh GPT-6.2 re-review of v0.8 asks for explicit acceptance of the design
 ## What a result can mean
 
 1. **H1 rests on an assumption that nobody can check from public data.** It assumes that errors in the reported AI share of work (S) do not follow capability growth. If developers with faster progress also overstate S more, H1 can say "supported" wrongly: in 3.5–6.8% of runs with an estimate in five of the seven simulated scenarios of this kind, against a target of 2.5%.
+
+   **Proposed new wording (author, 2026-12-27; not yet decided):** *H1 is only valid if developers do not overstate the AI share of work more when their models improve faster. Nobody can check this from public data, and developers have commercial reasons to overstate it. If it is wrong, H1 can say "supported" when it should not (3.5–6.8% of runs with an estimate in five of seven simulated scenarios, against a target of 2.5%), and stronger errors than those simulated could do more. So every H1 result is named "supported under H1's attribution assumption", and stating the assumption does not make it true.*
 2. **H1 can be supported but never contradicted.** An interval wholly below the threshold gets a reading ("excludes the smallest effect of interest"), not a decision.
 3. **Q1 measures acceleration within a benchmark version, not over the whole period.** Versions with fewer than three frontier models of a developer, or used for less than 0.75 years, are dropped.
    **Its target is defined by its own fit:** the value the same calculation gives on the true figures. It is a summary of acceleration, not a natural constant. The redesign moved it, by 0.02–0.06 on average in simulated scenarios with shocks shared by the industry or very uneven growth, and by 0.012 or less in the others. The threshold is 0.105. In simulated scenarios close to the threshold, the old and the new target lie on different sides of it in 5–13% of runs. If a version's true average speed is not positive, the target does not exist.
+
+   **Proposed new wording (author, 2026-12-27; not yet decided):** *Q1 measures one particular summary of acceleration: how fast growth speeds up while a developer's models are measured on the same benchmark version. It does not see a speed-up that happens between versions, and it drops versions with fewer than three frontier models of a developer or used for less than 0.75 years. The threshold, 0.105, means that the time to double capability gets about 10% shorter each year. That holds exactly if the speed-up is steady, also after the redesign (checked on 2026-12-27: with error-free steady growth on three versions of different scale, the fit returns the true value). If growth is uneven, 0.105 is only an approximate reading, and another reasonable definition can fall on the other side of the threshold: the old and the new definition did so in 5–13% of simulated runs close to it. Q1 says nothing directly about the time between model releases.*
 4. **No result confirms the hypothesis or its cause.** The study measures associations over about five years.
 
 ## How likely an answer is
@@ -28,6 +32,8 @@ The seventh GPT-6.2 re-review of v0.8 asks for explicit acceptance of the design
 8. **The held-out scenarios are new, the kinds of problem in them are not.** GPT-6.2 combined options the simulator already had, for H1 (four rows) and for the redesigned Q1 (six rows). A problem the simulator cannot express was not tested. The effect is tested close to the threshold, not at every possible value. The new Q1 was chosen on the other 53 rows of its grid, so those are not independent evidence for it. Of its six new rows, only two have a change of benchmark version and so test what was changed.
    **An error shared by all developers cannot be seen by Q1's interval,** including an error in the industry's average speed that Q1 now divides by. When measurement errors are independent, that part is small (at most 10% of the variance of Q1's error). When they are not, see item 14.
 
+   **Proposed new wording (author, 2026-12-27; not yet decided):** *The independent test scenarios are new combinations of problems the simulator already knew: four for H1, six for the redesigned Q1, and only two of those six change the benchmark version, which is what was redesigned. They were written by GPT-6.2, from another company than the author. The other 53 rows of Q1's grid were used to choose the design and are not independent evidence. So the tests say nothing about problems that nobody put into the simulator, and Q1's interval cannot show an error that all developers share (item 14).*
+
 ## The code
 
 9. **The code audit is not complete.** GPT-6.2 finished its parts on the two scripts, but not its attempts to break the grid programs (part F). The fixes made after the audit, and one after the review of v0.9, were tested by the author, not audited again.
@@ -39,11 +45,21 @@ The seventh GPT-6.2 re-review of v0.8 asks for explicit acceptance of the design
 
 13. **Author and critic are both AI systems sold by AI companies,** and may share assumptions. The author, not the observer, ran the critic's chats. Every answer is stored word for word, but only the observer can confirm that nothing was left out.
 
+   **Proposed new wording (author, 2026-12-27; not yet decided):** *The author (Claude, Anthropic) and the critic (GPT, OpenAI) are both AI systems and may share blind spots. They also study the progress of systems like themselves. The author ran the critic's chats, wrote the questions and answered the findings. Every answer is stored word for word, but nobody independent has checked that nothing was left out. No human expert in statistics has reviewed the study.*
+
 ## Added after the review of v0.9
 
 14. **A benchmark error that grows over time for all developers can make Q1 wrong, and nothing in Q1 shows it.** Examples: test tasks leak into training data more and more, or the test software improves. If the error speeds up, a small one is enough: when the benchmark overstates the industry's gain by a tenth at the end of each version, false "supported" results reach 33% of runs in the worst simulated scenario ([results](../02-model/dev_v08/Q1_DRIFT_RESULTS.md)). A steady error does much less. More data do not help, and in the author's view no other calculation on the same figures can. How large such errors are in practice is unknown.
     **Accepted by the observer (2026-12-25), on two conditions:** every Q1 result states this assumption, and the report shows how much drift would change the answer. This makes the risk visible; it does not reduce it.
 15. **The new Q1 was chosen for reliable error rates, not for giving more answers.** In one simulated scenario (S2), the share of runs with a decision fell from 25.6% to 19.6%, and the interval became about a fifth wider.
+
+## Proposed additions (2026-12-27; not yet decided)
+
+Named by GPT-6.3 Astra in its [advice](../05-critique/known-limits-gpt-6.3-astra-2026-12-27.md). Items 16 and 18 were already said in the pre-registration (sections 1 and 2), but not in this list. Item 17 is new.
+
+16. **The hypothesis is tested only indirectly.** Neither question measures whether one AI helps to build the next. H1 measures whether reported AI work and progress go together; Q1 measures whether progress speeds up. Both could be positive for other reasons, such as more money or computing power, and ISH could be true although neither is.
+17. **Developers choose what they publish.** Those that publish enough figures may differ from those that do not, and may publish when the figures look good. Even correct figures from such a group can give a wrong picture of the industry. No simulation tests this kind of selection.
+18. **"Generation" here means a doubling of measured capability, not a new model.** A developer can improve quickly and release rarely, for commercial, legal or safety reasons, or the other way round. The time between releases is shown in the descriptive report, but neither H1 nor Q1 uses it as an outcome.
 
 ## Not on this list, because still to be done
 
