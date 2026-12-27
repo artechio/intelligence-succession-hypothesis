@@ -1,6 +1,6 @@
 # Known limits, for the observer to accept or reject before the lock
 
-**Status:** proposed by the author on 2026-12-25, extended the same day after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md); **item 14 accepted by the observer on 2026-12-25; the others not yet decided.**
+**Status:** proposed by the author on 2026-12-25, extended the same day after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md); **item 14 accepted by the observer on 2026-12-25; the others not yet decided.** Item 5 extended on 2026-12-27.
 
 **New or changed after that review:** items 3, 6, 8, 9, 14 and 15.
 
@@ -16,7 +16,8 @@ The seventh GPT-6.2 re-review of v0.8 asks for explicit acceptance of the design
 
 ## How likely an answer is
 
-5. **H1 will most likely be "not identifiable":** no public S series meets the rules today. Even with very precise data, the v0.7 simulations reached "supported" in at most 4.2% of runs when the true effect was above the threshold (β = 0.72).
+5. **H1 will most likely be "not identifiable":** no public S series meets the rules today. Even with very precise data, the v0.7 simulations reached "supported" in at most 4.2% of runs when the true effect was above the threshold (β = 0.72). With the final design it is 3.8% in the same case.
+   **Neither question is likely to be answered.** In the case closest to today (no S data, ten developers, a new benchmark version every 1–2 years), neither H1 nor Q1 decides in 93–95% of simulated runs, whatever the true effect. When Q1 does decide there, a tenth to more than a third of its decisions are wrong ([calculation of 2026-12-27](../02-model/dev_v08/FEASIBILITY_RESULTS.md)).
 6. **Q1 will most likely give no answer if the benchmark changes often.** In four simulated scenarios with frequent changes, it could be estimated in only 0.1–0.9% of runs. If the industry's average speed on any benchmark version used is zero or negative, Q1 gives no answer for anybody, even if only one developer used that version. This was rare in simulation (29 of 75,368 runs). A speed just above zero is accepted and gives that version a very large weight.
 
 ## What the simulations show
