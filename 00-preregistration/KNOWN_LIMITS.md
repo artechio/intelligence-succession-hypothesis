@@ -1,6 +1,6 @@
 # Known limits, for the observer to accept or reject before the lock
 
-**Status:** proposed by the author on 2026-12-25, extended the same day after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md); **item 14 accepted by the observer on 2026-12-25, items 5 and 6 on 2026-12-27; the others not yet decided.** Items 5 and 6 were extended on 2026-12-27, before they were accepted.
+**Status:** proposed by the author on 2026-12-25, extended the same day after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md); **item 14 accepted by the observer on 2026-12-25, items 2, 4, 5, 6, 7, 11, 12 and 15 on 2026-12-27; items 1, 3, 8, 9, 10 and 13 not yet decided.** Items 5 and 6 were extended on 2026-12-27, before they were accepted.
 
 **New or changed after that review:** items 3, 6, 8, 9, 14 and 15.
 
