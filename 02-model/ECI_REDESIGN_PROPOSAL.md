@@ -6,6 +6,8 @@
 
 **In short.** The rules below would work, and Q1's calculation suits the index. But the [tests](dev_eci/ECI_TEST_RESULTS.md) show that, as long as the bend is this uncertain, the answers would be about the index, not about capability. **The author does not recommend adopting this draft as the main design,** and proposes a smaller step instead (section 5).
 
+> **Correction, 2026-12-27, after the decision.** Three statements below are wrong: that the present rules start a new version for the ECI at each method change and so would drop most of its data (section 2), and that the secondary analysis therefore rarely gives an answer (section 5). Epoch scores all models again when it changes the method, and the present script then uses each model's figure on the newest method. A test shows it (`test_index_first_values_survive_a_method_change`). What remains true of today's secondary analysis: it covers only METR's list of developers, and it says nothing about the bend. The simulations do not depend on this.
+
 ## 1. What would change
 
 | | Now | Draft |

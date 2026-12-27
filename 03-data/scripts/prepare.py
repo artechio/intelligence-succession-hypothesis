@@ -784,7 +784,7 @@ def prepare_index(raw):
     start, end = add_months(lock, INDEX_FIRST_MONTH), add_months(lock, INDEX_LAST_MONTH)
     first = prepare(None, series="secondary", raw=own)
     roots = developer_roots(own["developers"], [])
-    recorded, published = set(), {}
+    recorded, published, earliest = set(), {}, {}
     for r in raw["capability"]:
         if r["series"] == "secondary" and r["developer_id"] in roots:
             key = (roots[r["developer_id"]], r["model_id"])
@@ -792,6 +792,9 @@ def prepare_index(raw):
             d = parse_date(r["published_date"])
             if d is not None:
                 published[key] = min(d, published.get(key, d))
+                if r["index_value"]:                    # the model's very first value, whatever later methods gave
+                    earliest[key] = min((r["published_date"], r["record_id"], r["suite_version"], capability_ln(r, "secondary", own["study"])),
+                                        earliest.get(key, ("9999-12-31", "", "", 0.0)))
     editions, no_record = {}, set()
     for r in raw["index_editions"]:
         d, v = parse_date(r["edition_date"]), num(r["index_value"], "index_editions.csv index_value")
@@ -819,7 +822,9 @@ def prepare_index(raw):
     names = lambda keys: ["%s %s" % k for k in sorted(keys)]  # noqa: E731
     out = dict(edition=chosen.isoformat() if chosen else None, passed_over=[d.isoformat() for d in passed_over],
                copies=len(usable), developers=len(set(roots.values())), without_record=names(no_record),
-               left_out=[], capability=[], first_published=first["capability"], reason="")
+               left_out=[], capability=[], reason="",
+               first_published=[dict(o, suite_version=e[2], chain=e[2], ln_c=e[3], ln_c_chain=e[3], unit_id=o["developer_id"] + "|" + e[2])
+                                for o in first["capability"] for e in [earliest[o["developer_id"], o["model_id"]]]])
     if chosen is None:
         out["reason"] = "no usable edition"
         return out

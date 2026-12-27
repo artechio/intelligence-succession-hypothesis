@@ -1053,7 +1053,8 @@ def report_index(x):
     """The text of section 4.2."""
     L = ["## Epoch's index, for its own developers (section 4.2; decides nothing)", "",
          "The main measure of this study is METR's time horizon. This part repeats Q1 on another measure. **It is not a result "
-         "of Q1 and says nothing certain about capability itself:** the index has no natural unit, and its scale may be bent.", ""]
+         "of Q1 and says nothing certain about capability itself:** the index has no natural unit, and its scale may be bent. The "
+         "intervals assume that errors are independent between models; the index's errors are probably partly shared.", ""]
     if x.get("edition"):
         L += ["All values are from the edition of %s, the newest of %d saved copies that still has at least 80%% of the known frontier models%s. "
               "Developers on the list: %d. Frontier models left out because this edition has no value for them: %s. "
@@ -1066,7 +1067,7 @@ def report_index(x):
     name = lambda o: o if o in (NOT_ID, "not possible") else "%s, %s" % (o, INDEX_LABEL)  # noqa: E731
     L += ["| Q1 on the index | Outcome | g [95% interval] | Developers |", "|---|---|---|---|",
           "| One edition | **%s** | %s | %d |" % (name(q["outcome"]), fmt_interval(q), q["n_units"]),
-          "| First-published values, for comparison | %s | %s | %d |" % (name(f["outcome"]), fmt_interval(f), f["n_units"]), ""]
+          "| Each model's very first value, one version per method, for comparison | %s | %s | %d |" % (name(f["outcome"]), fmt_interval(f), f["n_units"]), ""]
     b = x["bend"]
     if not b["applies"]:
         L += ["**Does the answer survive a bent scale?** Not known: %s." % b["reason"], ""]

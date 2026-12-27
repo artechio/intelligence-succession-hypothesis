@@ -1332,6 +1332,24 @@ def test_index_uses_its_own_list_and_one_edition():
     assert not empty["applies"] and "Not computed" in "\n".join(conf.report_index(empty))
 
 
+def test_index_first_values_survive_a_method_change():
+    """When every model is scored again by a new method, the registered secondary analysis
+    puts all of them on the newest method (one observation per model, section 3.1). The
+    comparison of section 4.2 must use each model's very first value instead."""
+    raw = index_raw()
+    change = prep.add_months(LOCK, 30)
+    for r in list(raw["capability"]):
+        if r["suite_version"] == "method 1":
+            raw["capability"].append(dict(r, record_id=r["record_id"] + "_again", suite_version="method 2",
+                                          published_date=change.isoformat(), index_value=repr(float(r["index_value"]) + 40)))
+    own = dict(raw, developers=raw["index_developers"])
+    assert {o["suite_version"] for o in prep.prepare(None, raw=own, series="secondary")["capability"]} == {"method 2"}
+    x, plain = conf.index_analysis(raw), conf.index_analysis(index_raw())
+    assert x["moved"] == plain["moved"] and abs(x["moved"]["highest"] - 1.5) < 1e-9
+    assert x["q1_first_published"]["units"]["X"]["n_versions"] == 2
+    assert x["q1_first_published"]["estimate"] == plain["q1_first_published"]["estimate"] is not None
+
+
 def test_index_edition_rule():
     month = lambda m: prep.add_months(LOCK, m).isoformat()  # noqa: E731
     pick = lambda raw: prep.prepare_index(raw)  # noqa: E731

@@ -4,6 +4,8 @@ By the author, 2026-12-27. **Exploratory.** [Plan](ECI_CHECK_PLAN.md), committed
 
 **In short.** The ECI covers far more developers than METR and is precise enough. It misses two of the six marks: its method changes too often for the present rules, and four organisations, not five, had enough frontier models within one year (narrowly). There is also a problem that the marks do not catch: **the data cannot show that the ECI is a straight enough scale for Q1.** METR's own file covers only three developers, the minimum for H1 and Q1.
 
+> **Correction, 2026-12-27, after the decision on the main measure.** Mark C was missed as defined, but its reason was wrong. A method change does not split the ECI's data under the present rules: Epoch scores all models again, and the script then uses each model's figure on the newest method. So point 1 of "What would have to change" is mostly how the script already works. The scale problem and the other marks are not affected.
+
 | | Question | Mark | Result | |
 |---|---|---|---|---|
 | A1 | Organisations with a model in 12 months | ≥ 10 | 19 (METR's file: 3) | met |

@@ -158,7 +158,7 @@ So a negative result on either does not refute ISH as a long-run claim, and a po
   - It is public, downloadable as CSV with release dates, and licensed CC BY.
   - It has a different publisher and a broader task base than the primary series.
   - METR's own new index (MCI) was not chosen: it shares the primary series' publisher, so it would add less independent evidence.
-- ***Note (2026-12-27).*** *Checked on Epoch's pages: METR's time horizons are one of the ECI's 60 inputs, so the ECI is less independent of the primary series than "why it was chosen" says, and the R² rule for k below is partly built in. Epoch changed its method on 2026-11-04 and 2026-12-21; under the version rule each change starts a new version, which makes Q1 on the ECI unlikely to be identifiable at that pace ([check](../04-analysis/exploratory/ECI_CHECK_RESULTS.md)). Section 4.2 therefore adds an analysis from one edition of the index.*
+- ***Note (2026-12-27).*** *Checked on Epoch's pages: METR's time horizons are one of the ECI's 60 inputs, so the ECI is less independent of the primary series than "why it was chosen" says, and the R² rule for k below is partly built in. Epoch changed its method on 2026-11-04 and 2026-12-21; a change starts a new version ([check](../04-analysis/exploratory/ECI_CHECK_RESULTS.md)). **Corrected the same day:** this note first said that Q1 on the ECI is therefore unlikely to be identifiable. That is wrong if Epoch scores all models again, as it does: each model then has a figure on the newest method, and "one observation per model" (above) uses that one. **Open:** the point on revisions below says that a model's first-published value is the one in the first snapshot that contains it; the script uses the first value on the newest method. The two disagree for the secondary series after a method change. The observer decides which holds; H1 and Q1 on the primary series are not affected.*
 - **Coverage is to be checked at lock.** The author has not yet confirmed that the ECI scores every listed developer's frontier models; that is checked at lock and recorded.
 - **Its inputs are not all independent.** Some benchmark scores are reported by developers (Epoch supplements them with its own runs), and developers can optimise for benchmarks. Epoch's method page says so.
 - **Disclosed ties of both publishers.** The tag `[I]` follows the literature review's rule: tags do not record funding or other ties, and the text discloses them.
@@ -303,18 +303,18 @@ A series that passes is not thereby accurate. The check concerns definition and 
 
 *Observer's decision, 2026-12-27: METR's time horizon stays the main measure ("Keep METR as main"). The rules in this section are the author's proposal ([draft and tests](../02-model/ECI_REDESIGN_PROPOSAL.md)) and are not yet approved.*
 
-**Why.** The analyses of the secondary series (section 6.5, 7 and 9b) use METR's list of developers and start a new version at each method change of the ECI. With three developers and two method changes in seven weeks, they will rarely show anything. This part uses the ECI in the form in which it says most. **It decides nothing:** it is not a result of H1 or Q1.
+**Why.** The analyses of the secondary series (section 6.5, 7 and 9b) cover only METR's list, three developers at present, and do not show what a bent scale would do to the answer. This part uses the ECI for all developers it covers and says how far its scale can be trusted. **It decides nothing:** it is not a result of H1 or Q1.
 
 - **Developers.** Every organisation with a model released in the 12 months before L that has a value in the last copy of the ECI before L, recorded at L in `index_developers.csv`. Subsidiaries count with their parent. A model by two organisations counts for the one named first.
 - **Models.** The rules of sections 3.1 and 5.1 hold: designated as frontier from release documents before any figure was public, released and first evaluated after L.
 - **Values.** All from **one edition** of the index, so a method change starts no new version. It is the newest saved copy dated up to L + 66 months that has a value for at least 80% of the frontier models which it or an earlier copy has. If that copy is from before L + 36 months, nothing is computed. This also covers an index that ends or is rebuilt. Models without a value in that edition are listed.
 - **What is reported.** Always next to each other:
   1. Q1's calculation (section 6.2), with the outcome named "on the index's scale, assuming no shared benchmark drift";
-  2. **whether that outcome survives a bent scale.** The ECI may be bent against METR's horizon. At L the bend is measured on the models that have both measures, by adding a squared term to the fit of k (section 3.1). The index is then straightened for each end of the 95% interval, on a scale whose slope changes by the same share with every doubling, and Q1's calculation is run again. It "survives" only if both ends give the same decision;
-  3. the same calculation with first-published values;
+  2. **whether that outcome survives a bent scale.** The ECI may be bent against METR's horizon. At L the bend is measured on the models that have both measures, by adding a squared term to the fit of k (section 3.1). The index is then straightened for each end of the 95% interval, on a scale whose slope changes by the same share with every doubling, and Q1's calculation is run again. It "survives" only if both ends give the same decision. If a figure lies beyond what the straightened scale can show, that end counts as "not possible" and the outcome does not survive. If k could not be set at L, the bend is not measured, and the report says "not known";
+  3. the same calculation with each model's very first value, one version per method;
   4. how far the values moved between first publication and that edition;
   5. the tables of section 4.1, in index points per year.
-- **What it may not be used for.** It is not used to say that capability growth did or did not speed up, or that ISH is supported or contradicted. With the bend as measured on 2026-12-27, the scale alone could reverse nearly any answer ([tests](../02-model/dev_eci/ECI_TEST_RESULTS.md)). A write-up that mentions item 1 gives item 2 in the same sentence.
+- **What it may not be used for.** It is not used to say that capability growth did or did not speed up, or that ISH is supported or contradicted. With the bend as measured on 2026-12-27, the scale alone could reverse nearly any answer, and the intervals hold only for errors that are independent between models ([tests](../02-model/dev_eci/ECI_TEST_RESULTS.md)). A write-up that mentions item 1 gives item 2 in the same sentence.
 
 ---
 
@@ -965,7 +965,7 @@ The first two are readings of the measured association, without an error rate. N
   - Time horizons are still published, but the series may change suite again, become sparser, or stop within the study period.
   - If METR stops measuring new frontier models, windows without three frontier models are dropped, and H1 or Q1 may become "not identifiable".
   - The secondary series is reported either way; it does **not** replace the primary.
-  - ***Note (2026-12-27; decided the same day, see the last point).*** *METR's [time-horizon page](https://metr.org/time-horizons/) has said since 2026-09-08 that it is "no longer actively updated". The author missed this when the observer was asked to keep the series on 2026-12-20. What the author read on METR's pages:*
+  - ***Note (2026-12-27; main measure decided the same day, see the last point; two rules still need a reading).*** *METR's [time-horizon page](https://metr.org/time-horizons/) has said since 2026-09-08 that it is "no longer actively updated". The author missed this when the observer was asked to keep the series on 2026-12-20. What the author read on METR's pages:*
     - *The last model added to that page is from 2026-05-08. The page gives no reason and names no replacement.*
     - *The [November update](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) still computes 50% horizons, on the old and new suites combined. Its table gives two models, with very wide intervals (GPT-6 Astra: 40 hours, 95% interval 13–2645). Others appear in figures, which the author has not read.*
     - *The 15 models it typically ran on both suites all come from two developers, OpenAI and Anthropic. H1 and Q1 each need at least three.*
@@ -1055,6 +1055,8 @@ The first two are readings of the measured association, without an error rate. N
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [x] Observer decides whether METR's time horizon stays the primary series, after its page stopped being updated (section 9, note of 2026-12-27; options in the [draft redesign](../02-model/ECI_REDESIGN_PROPOSAL.md)): it stays ("Keep METR as main", 2026-12-27)
 - [ ] Observer approves the rules for the ECI's own analysis (section 4.2), which decides nothing
+- [ ] Two readings needed because METR's horizon stays (section 9, note of 2026-12-27): whether horizons computed on the old and new suites combined belong to the registered series, and whether they count for the list of developers
+- [ ] Which value the secondary analyses use after an ECI method change: the first ever, or the first on the newest method (section 3.1, note of 2026-12-27)
 - [ ] At L: record the ECI's list of developers, and measure its bend with k (section 4.2)
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
 - [x] Data-schema file and preparation script written ([`03-data/SCHEMA.md`](../03-data/SCHEMA.md), [`prepare.py`](../03-data/scripts/prepare.py)) — [ ] not yet independently reviewed
