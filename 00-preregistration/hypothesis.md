@@ -1020,7 +1020,7 @@ The first two are readings of the measured association, without an error rate. N
 - [x] Observer decides how the study handles shared benchmark drift (options in that response): accepted as a known limit, stated with every Q1 result, with the size of drift that would change the answer (2026-12-25; sections 6.2, 6.3, 7.3)
 - [x] Observer approves the descriptive report that is always published (section 4.1), and accepts that the study will probably give no formal answer (known limits 5 and 6): "Accept", 2026-12-27
 - [ ] Observer approves the author's additions made in that response: how a run with an undefined target counts, and the reason given for the weighting (section 2); no minimum average speed (section 6.2); the rule for later grids (section 6.6); the design of the drift figure (section 6.2); stating Q1's result on the secondary series and any disagreement (section 7.3)
-- [ ] Observer accepts or rejects each known limit of the final design (seventh re-review; proposed list: [`KNOWN_LIMITS.md`](KNOWN_LIMITS.md))
+- [ ] Observer accepts or rejects each known limit of the final design (seventh re-review; proposed list: [`KNOWN_LIMITS.md`](KNOWN_LIMITS.md)). 17 of 18 accepted (2026-12-25 and 2026-12-27); open: item 9, the unfinished code audit
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
