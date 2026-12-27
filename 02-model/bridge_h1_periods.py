@@ -19,7 +19,7 @@ import numpy as np  # noqa: E402
 import test_against_simulation as T  # noqa: E402
 
 ps, prep, conf = L.ps, L.prep, L.conf
-SEED, REPS, REACH, CAP, STEP = 20361227, 4, 2, 3000, 10
+SEED, REPS, REACH, CAP, STEP = 20371227, 4, 2, 3000, 10
 NEW = 'groups.setdefault((m["period_end"], "" if q == "H" else m["period_start"]), []).append(m)'
 OLD = 'groups.setdefault(m["period_end"], []).append(m)'
 PUBLISHED = ("before", "after", "same day, id first", "same day, id last")
@@ -51,7 +51,7 @@ def add(raw, case):
         pub += timedelta(days={"before": -10, "after": 10}.get(published, 0))
         v = float(m["value"])
         v = (0.9 if v < 0.5 else 0.02) if m["series_id"].startswith("S_") else 1000 * v
-        x = dict(m, record_id=("zz" if published.endswith("last") else "aa") + m["record_id"],
+        x = dict(m, record_id=("zz" if published.endswith("last") else "00") + m["record_id"],
                  period_start=a.isoformat(), published_date=pub.isoformat(), value=repr(v))
         out += [x, m] if place == "ahead" else [m, x]
     return dict(raw, measurements=out)

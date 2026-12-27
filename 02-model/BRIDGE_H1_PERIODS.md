@@ -24,6 +24,10 @@ H1's calculation did not change, and the grid's simulation has one figure per pe
 
 If criterion 1, 2 or 3 fails, the author changes nothing and asks the observer. If criterion 4 fails, the test is not valid.
 
+## Correction after the first run (2026-12-27)
+
+The [first run](bridge_h1_periods_run1.md) met criteria 1 to 3 and not criterion 4, so it is not valid. The cause is a mistake in the test: for "same day, sorts before", the extra figure's identifier began with "aa", which sorts *after* "S" and "K", because capital letters come first. So in these cases the test expected the wrong figure to win. All disagreements in a check of one row are of this kind. The identifier now begins with "00". The criteria, the study's code and everything else are unchanged; the second run uses a new seed, 20371227.
+
 ## What it cannot show
 
 It covers this one fix. It does not measure an error rate, and it does not show that real sources publish such figures or that their periods are recorded correctly. The author wrote and ran it; it is not an independent audit.
