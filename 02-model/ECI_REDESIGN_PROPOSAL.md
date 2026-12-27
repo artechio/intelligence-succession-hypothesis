@@ -1,6 +1,6 @@
 # Draft redesign: Epoch's index (ECI) as the main measure
 
-**Status:** draft by the author, 2026-12-27, at the observer's direction ("Draft the redesign"). **The observer decided the same day: "Keep METR as main"** (option A below). So the redesign is not adopted. The improved secondary analysis of option A is written as [pre-registration §4.2](../00-preregistration/hypothesis.md); its rules still need the observer's approval. The text below is as it was put to the observer. Not reviewed by the critic.
+**Status:** draft by the author, 2026-12-27, at the observer's direction ("Draft the redesign"). **The observer decided the same day: "Keep METR as main"** (option A below). So the redesign is not adopted. The improved secondary analysis of option A is written as [pre-registration §4.2](../00-preregistration/hypothesis.md); the observer approved its rules the same day. The text below is as it was put to the observer. Not reviewed by the critic.
 
 **Why.** METR's time-horizon page has not been updated since 2026-09-08, and its file covers three developers, the minimum for H1 and Q1. The ECI covers more, but [misses two of six marks](../04-analysis/exploratory/ECI_CHECK_RESULTS.md) under the present rules, and its scale may be bent.
 

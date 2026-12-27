@@ -301,7 +301,7 @@ A series that passes is not thereby accurate. The check concerns definition and 
 
 ### 4.2 Epoch's index, for its own developers
 
-*Observer's decision, 2026-12-27: METR's time horizon stays the main measure ("Keep METR as main"). The rules in this section are the author's proposal ([draft and tests](../02-model/ECI_REDESIGN_PROPOSAL.md)) and are not yet approved.*
+*Observer's decision, 2026-12-27: METR's time horizon stays the main measure ("Keep METR as main"). The rules in this section were proposed by the author ([draft and tests](../02-model/ECI_REDESIGN_PROPOSAL.md)) and approved by the observer the same day ("Approve the rules"). The critic has not reviewed them.*
 
 **Why.** The analyses of the secondary series (section 6.5, 7 and 9b) cover only METR's list, three developers at present, and do not show what a bent scale would do to the answer. This part uses the ECI for all developers it covers and says how far its scale can be trusted. **It decides nothing:** it is not a result of H1 or Q1.
 
@@ -898,7 +898,7 @@ The two results are reported side by side. Neither is used to explain the other.
 
 **A "supported" H1 keeps its condition everywhere** (fifth GPT-6.2 re-review of v0.8, finding 7). The title, abstract, summary, conclusions and any public statement must give the full label, "supported under H1's attribution assumption", and say that selective attribution could have produced the result. It must not be called confirmation of ISH, or of AI-driven succession.
 
-**Q1 keeps its condition everywhere too** (observer's decision, 2026-12-25). The title, abstract, summary, conclusions and any public statement that give a Q1 outcome other than "not identifiable" say that it assumes no shared benchmark drift, whichever way the outcome points. In every row of the table below, Q1's part holds only under that assumption. The write-up also gives the smallest share of drift that would change the answer (section 6.2). *Author's proposal, approved by the observer, 2026-12-27:* it gives Q1's result on the secondary series too (sensitivity analysis 7), and says so if the two disagree. *Author's proposal, 2026-12-27, not yet approved:* if it mentions the ECI for its own developers, section 4.2 says how.
+**Q1 keeps its condition everywhere too** (observer's decision, 2026-12-25). The title, abstract, summary, conclusions and any public statement that give a Q1 outcome other than "not identifiable" say that it assumes no shared benchmark drift, whichever way the outcome points. In every row of the table below, Q1's part holds only under that assumption. The write-up also gives the smallest share of drift that would change the answer (section 6.2). *Author's proposal, approved by the observer, 2026-12-27:* it gives Q1's result on the secondary series too (sensitivity analysis 7), and says so if the two disagree. *With section 4.2, approved by the observer, 2026-12-27:* if it mentions the ECI for its own developers, section 4.2 says how.
 
 **The attribution assumption is always reported as assumed, not as shown** (seventh GPT-6.2 re-review of v0.8, finding 4; *proposed by the author on 2026-12-24, approved by the observer, 2026-12-27*). This is a rule for the written conclusions; the analysis script prints H1's conditional label but not this line. Every write-up of H1 states one of two things:
 - **"Not verified"**, the default. Nothing in this study can change it: not a passed validity check, a high R, a published attribution method or the bias analysis, which only says how large a bias would have to be.
@@ -1054,7 +1054,7 @@ The first two are readings of the measured association, without an error rate. N
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [x] Observer decides whether METR's time horizon stays the primary series, after its page stopped being updated (section 9, note of 2026-12-27; options in the [draft redesign](../02-model/ECI_REDESIGN_PROPOSAL.md)): it stays ("Keep METR as main", 2026-12-27)
-- [ ] Observer approves the rules for the ECI's own analysis (section 4.2), which decides nothing
+- [x] Observer approves the rules for the ECI's own analysis (section 4.2), which decides nothing: "Approve the rules", 2026-12-27. Not yet reviewed by the critic
 - [ ] Two readings needed because METR's horizon stays (section 9, note of 2026-12-27): whether horizons computed on the old and new suites combined belong to the registered series, and whether they count for the list of developers
 - [ ] Which value the secondary analyses use after an ECI method change: the first ever, or the first on the newest method (section 3.1, note of 2026-12-27)
 - [ ] At L: record the ECI's list of developers, and measure its bend with k (section 4.2)
