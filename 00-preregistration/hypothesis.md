@@ -306,7 +306,7 @@ A series that passes is not thereby accurate. The check concerns definition and 
 
 ### 4.2 Epoch's index, for its own developers
 
-*Observer's decision, 2026-12-27: METR's time horizon stays the main measure ("Keep METR as main"). The rules in this section were proposed by the author ([draft and tests](../02-model/ECI_REDESIGN_PROPOSAL.md)) and approved by the observer the same day ("Approve the rules"). The critic has not reviewed them.*
+*Observer's decision, 2026-12-27: METR's time horizon stays the main measure ("Keep METR as main"). The rules in this section were proposed by the author ([draft and tests](../02-model/ECI_REDESIGN_PROPOSAL.md)) and approved by the observer the same day ("Approve the rules"). The critic [reviewed them on 2026-12-29](../05-critique/review-v0.9-eci-gpt-6.2-2026-12-29.md) and asks for major changes; not answered yet.*
 
 **Why.** The analyses of the secondary series (section 6.5, 7 and 9b) cover only METR's list, three developers at present, and do not show what a bent scale would do to the answer. This part uses the ECI for all developers it covers and says how far its scale can be trusted. **It decides nothing:** it is not a result of H1 or Q1.
 
@@ -1059,7 +1059,8 @@ The first two are readings of the measured association, without an error rate. N
 - [x] The H1 threshold β = 0.5 confirmed after its mapping to λ was known (section 6.3); kept, by the observer's direction
 - [x] Name the secondary capability series (section 3.1): the Epoch Capabilities Index
 - [x] Observer decides whether METR's time horizon stays the primary series, after its page stopped being updated (section 9, note of 2026-12-27; options in the [draft redesign](../02-model/ECI_REDESIGN_PROPOSAL.md)): it stays ("Keep METR as main", 2026-12-27)
-- [x] Observer approves the rules for the ECI's own analysis (section 4.2), which decides nothing: "Approve the rules", 2026-12-27. Not yet reviewed by the critic
+- [x] Observer approves the rules for the ECI's own analysis (section 4.2), which decides nothing: "Approve the rules", 2026-12-27
+- [ ] Answer the critic's [review of these rules, their code and the changes since 2026-12-27](../05-critique/review-v0.9-eci-gpt-6.2-2026-12-29.md) (GPT-6.2, 2026-12-29: "major changes before the lock")
 - [x] Two readings needed because METR's horizon stays (section 9, note of 2026-12-27): whether horizons computed on the old and new suites combined belong to the registered series, and whether they count for the list of developers: yes to both, as a version of their own (section 3.1; "keep going pls", 2026-12-29, read by the author as agreement with its recommendation)
 - [x] Which value the secondary analyses use after an ECI method change: the first on the newest method (section 3.1; "Approve both", 2026-12-29)
 - [x] Observer decides on the addition to known limit 5 (METR's data cover three developers): accepted ("Approve both", 2026-12-29)
