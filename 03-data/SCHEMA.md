@@ -181,7 +181,7 @@ These points are written into the pre-registration (since v0.5; sections 3.1, 4,
 - **Several versions.** A model measured on several versions uses its first-published figure on the newest of them.
 - **Ranges and rounding.** Their standard errors are added in quadrature to the reported one.
 - **ECI conversion.** k is fitted by regressing the ECI on log₂ of the time horizon, not the reverse. Without k, H1 is not run on the ECI, and ECI method versions are not linked into chains.
-- **ECI vintages.** First-published values come from the first snapshot containing each model; sensitivity 9 also runs on the final snapshot for the ECI.
+- **ECI vintages.** First-published values come from the first snapshot containing each model or, after a method change, from the first snapshot made with the newest method that scored it (observer's decision, 2026-12-29); sensitivity 9 also runs on the final snapshot for the ECI.
 - **Reliability (descriptive only).** Two windows share measurement error whenever they use the same developer's S at the same boundary.
 - **Level form (sensitivity 3).** Only windows whose models are all on one suite version, with a fixed effect per developer-version.
 - **Lagged ΔZ (sensitivity 8).** Window w uses Z at boundaries w − 1 and w, so window 1 has no lag and is dropped; the S cap applies to the boundaries used.
