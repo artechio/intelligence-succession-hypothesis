@@ -1078,6 +1078,7 @@ The first two are readings of the measured association, without an error rate. N
 - [x] Two readings needed because METR's horizon stays (section 9, note of 2026-12-27): whether horizons computed on the old and new suites combined belong to the registered series, and whether they count for the list of developers: yes to both, as a version of their own (section 3.1; "keep going pls", 2026-12-29; approved explicitly the same day, "Approve and fix")
 - [x] Which value the secondary analyses use after an ECI method change: the first on the newest method (section 3.1; "Approve both", 2026-12-29)
 - [x] Observer decides on the addition to known limit 5 (METR's data cover three developers): accepted ("Approve both", 2026-12-29)
+- [ ] Answer the critic's [check of the fixes](../05-critique/review-v0.9-fixes-gpt-6.2-2026-12-29.md) (GPT-6.2, 2026-12-29: "major changes before the lock")
 - [ ] At L: record the ECI's list of developers, and measure its bend with k (section 4.2)
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
 - [x] Data-schema file and preparation script written ([`03-data/SCHEMA.md`](../03-data/SCHEMA.md), [`prepare.py`](../03-data/scripts/prepare.py)) — [ ] not yet independently reviewed
