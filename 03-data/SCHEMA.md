@@ -65,7 +65,7 @@ Records for an organisation not in this list are excluded and logged.
 | `release_date` | Public release of the model |
 | `announced_date` | First public announcement, if before release |
 | `first_evaluated_date` | Earliest published evaluation of the model, if known |
-| `suite_version` | Version of the benchmark suite. For the ECI: the method version, named by the date of its changelog entry |
+| `suite_version` | Version of the benchmark suite. A METR horizon computed on several suites together gets a version named after all of them (pre-registration §3.1). For the ECI: the method version, named by the date of its changelog entry |
 | `designated_frontier` | 1 if the developer presented the model at release as its most capable model, 0 otherwise (pre-registration §3.1, v0.7). Decided from release documents only, before and without looking at the model's measured figure; the same value on every record of the model |
 | `designation_source_url` | Release document the designation is taken from |
 | `designation_date` | Date of that release document (v0.8). Required, and the same on every record of the model. A model whose designation date is after its first published figure, on either series, is excluded (pre-registration §3.1); the same day is allowed |
