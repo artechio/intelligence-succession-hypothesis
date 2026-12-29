@@ -59,3 +59,5 @@ The two pages keep their text, because the observer decided on it, and got dated
 
 1. The new rules: everything marked † in §4.2, what makes a combined version (§3.1), and the warning rule (§7.3).
 2. Known limit 19.
+
+**Decided the same day:** "Approve all three". Both are approved, and METR's combined horizons stay in H1 and Q1.

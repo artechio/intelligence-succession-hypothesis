@@ -138,7 +138,7 @@ Both may be absent; that part of the report then says "not computed".
 - `index_developers.csv` has the columns of `developers.csv`, with `inclusion_basis` = `indexed_12m_before_L`.
 - `index_editions.csv` has one row per saved copy and model: `edition_date` (date of the copy), `developer_id`, `model_id`, `index_value`. A value may not occur twice in a copy.
 
-Every model in it also needs a record in `capability.csv` (series `secondary`, its first published value), which holds its release date, designation and announcement dates. Models without one are listed in the report and do not count for the 80%, so a missing record can make the coverage look better than it is. A renamed model keeps its `model_id`, and a joint model the developer of the first copy that has it. `raw/index_changes.md` records, before values are entered, every change of the index's name, method or meaning, with Epoch's words, link and date (proposed 2026-12-29). A copy dated before the model's first record is an error.
+Every model in it also needs a record in `capability.csv` (series `secondary`, its first published value), which holds its release date, designation and announcement dates. Models without one are listed in the report and do not count for the 80%, so a missing record can make the coverage look better than it is. A renamed model keeps its `model_id`, and a joint model the developer of the first copy that has it. `raw/index_changes.md` records, before values are entered, every change of the index's name, method or meaning, with Epoch's words, link and date (approved 2026-12-29). A copy dated before the model's first record is an error.
 
 ---
 

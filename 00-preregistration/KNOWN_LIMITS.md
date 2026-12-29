@@ -1,6 +1,6 @@
 # Known limits, for the observer to accept or reject before the lock
 
-**Status:** proposed by the author on 2026-12-25, extended after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md) and on 2026-12-27. **Items 1 to 18 are accepted by the observer:** item 14 on 2026-12-25, the others on 2026-12-27. **Item 19 is proposed, not yet accepted.** Items 1, 3, 8, 9, 10 and 13 were accepted in a new wording, items 5, 10 and 11 with an addition (that of item 5 on 2026-12-29); the first wording of 1, 3, 8, 10 and 13 is in commit `c610bb3`, that of 9 in `a1f629c`. This is not the approval of the lock.
+**Status:** proposed by the author on 2026-12-25, extended after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md) and on 2026-12-27. **All 19 items are accepted by the observer:** item 14 on 2026-12-25, item 19 on 2026-12-29, the others on 2026-12-27. Items 1, 3, 8, 9, 10 and 13 were accepted in a new wording, items 5, 10 and 11 with an addition (that of item 5 on 2026-12-29); the first wording of 1, 3, 8, 10 and 13 is in commit `c610bb3`, that of 9 in `a1f629c`. This is not the approval of the lock.
 
 **New or changed after that review:** items 3, 6, 8, 9, 14 and 15.
 
@@ -57,7 +57,7 @@ Named by GPT-6.3 Astra in its [advice](../05-critique/known-limits-gpt-6.3-astra
 17. **Developers choose what they publish.** Those that publish enough figures may differ from those that do not, and may publish when the figures look good. Even correct figures from such a group can give a wrong picture of the industry. No simulation tests this kind of selection.
 18. **"Generation" here means a doubling of measured capability, not a new model.** A developer can improve quickly and release rarely, for commercial, legal or safety reasons, or the other way round. The time between releases is shown in the descriptive report, but neither H1 nor Q1 uses it as an outcome.
 
-## Proposed on 2026-12-29, not yet accepted
+## Added and accepted on 2026-12-29
 
 19. **METR's newest figures are far more uncertain than the tests assumed.** Horizons on combined suites count in H1 and Q1, but the one published interval (13 to 2645 hours around 40) is two to seven times wider than the largest error in the lock grids, and the analysis does not use such intervals. The registered error rates are not established for these figures. In a [later test](../02-model/dev_metr/LARGE_ERROR_RESULTS.md) wrong decisions stayed at or below 2.6% of all runs, but mainly because Q1 rarely answered: with changing benchmark versions, about 34 to 44% of the answers it did give were wrong if every figure was this uncertain, and 8 to 20% if only those on the newest version were (5 to 19% with the errors the grids assume). Two of the tested cases with constant errors, and four with growing ones, were slightly over the limit for the interval. Every report that uses such figures says so next to the result and shows the result without them.
 
