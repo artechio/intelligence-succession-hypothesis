@@ -1,6 +1,6 @@
 # Known limits, for the observer to accept or reject before the lock
 
-**Status:** proposed by the author on 2026-12-25, extended after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md) and on 2026-12-27. **All 19 items are accepted by the observer:** item 14 on 2026-12-25, item 19 on 2026-12-29, the others on 2026-12-27. Items 1, 3, 8, 9, 10 and 13 were accepted in a new wording, items 5, 10 and 11 with an addition (that of item 5 on 2026-12-29); the first wording of 1, 3, 8, 10 and 13 is in commit `c610bb3`, that of 9 in `a1f629c`. This is not the approval of the lock.
+**Status:** proposed by the author on 2026-12-25, extended after the critic's [review of v0.9](../05-critique/methodology-v0.9-gpt-6.2-2026-12-25-rereview.md) and on 2026-12-27. **All 19 items are accepted by the observer:** item 14 on 2026-12-25, item 19 on 2026-12-29, the others on 2026-12-27. Items 1, 3, 8, 9, 10 and 13 were accepted in a new wording, items 5, 10 and 11 with an addition (that of item 5 on 2026-12-29); item 19 got a more careful wording on 2026-12-30; the first wording of 1, 3, 8, 10 and 13 is in commit `c610bb3`, that of 9 in `a1f629c`. This is not the approval of the lock.
 
 **New or changed after that review:** items 3, 6, 8, 9, 14 and 15.
 

@@ -1473,7 +1473,7 @@ def test_without_combined_suites():
     # the figures counted by hand: j from 10 on is on "both"; the windows of H1's regression are given here
     t = [prep.study_time(LOCK + timedelta(days=20 + 95 * j + d), B) for d in range(3) for j in range(10, 18)]
     want = sum(0 < x <= 5 for x in t)
-    assert s["used"] == dict(study=want, h1=0, q1=want) and "%d are in H1's regression and %d in Q1's fits" % (0, want) in text
+    assert s["used"] == dict(study=want, h1=0, q1=want) and "%d are in H1's estimate and %d in Q1's" % (0, want) in text
     assert conf.combined_use(p["capability"], [dict(dev="A", w=3)], ["both"])["h1"] == sum(3 <= x < 4 for x in t[:8]) > 0
     raw["suite_versions"][1]["combined"] = "0"                              # nothing marked: the primary analysis, and no warning
     res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
@@ -1498,7 +1498,15 @@ def test_combined_figure_recorded_but_not_used():
     res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
     text = conf.report(res, "")
     assert res["sensitivity"]["13_without_combined_suites"]["used"] == dict(study=0, h1=0, q1=0)
-    assert "**Warning: very uncertain" not in text and "0 are in H1's regression and 0 in Q1's fits" in text and "Without these figures" in text
+    assert "**Warning: very uncertain" not in text and "0 are in H1's estimate and 0 in Q1's" in text and "Without these figures" in text
+    # figures after L that Q1 could fit, but with one developer there is no estimate that uses them
+    for j in range(8):
+        add_model(raw, "A", "k%d" % j, LOCK + timedelta(days=150 + 90 * j), 10 * 2 ** j, version="both")
+    p = prep.prepare(None, raw=raw)
+    res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
+    text = conf.report(res, "")
+    assert res["q1"]["estimate"] is None and res["sensitivity"]["13_without_combined_suites"]["used"] == dict(study=8, h1=0, q1=0)
+    assert "**Warning: very uncertain" not in text and "8 frontier figures in the study period, but 0 are in H1's estimate and 0 in Q1's" in text
 
 
 def test_without_combined_suites_when_little_is_left():

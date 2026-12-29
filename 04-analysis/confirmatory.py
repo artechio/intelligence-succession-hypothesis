@@ -1098,15 +1098,17 @@ def report_index(x):
     return L + report_descriptive(x["descriptive"], index=True)
 
 
-def combined_use(cap, recs, versions):
+def combined_use(cap, recs, versions, q1_estimated=True):
     """How many frontier figures on these versions are in the study period, in the windows of
-    H1's regression, and in Q1's fits (GPT-6.2 check of the fixes, D3)."""
+    H1's regression (recs), and in Q1's estimate: figures of the developers whose data are
+    fitted, which also set the versions' speeds. A question without an estimate uses none
+    (GPT-6.2 check of the fixes, D3)."""
     n = dict(study=0, h1=0, q1=0)
     windows = {(r["dev"], r["w"]) for r in recs}
     for dev, models in models_by(cap).values():
         pts = [p for p in models if 0 < p[0] <= T_END]
         keep = q1_keep([p[0] for p in pts], [str(p[2]) for p in pts]) if pts else []
-        fitted = not q1_count_reason([p for p, k in zip(pts, keep) if k])
+        fitted = q1_estimated and not q1_count_reason([p for p, k in zip(pts, keep) if k])
         for p, k in zip(pts, keep):
             if p[2] in versions:
                 n["study"] += 1
@@ -1155,7 +1157,7 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
         every = raw if raw is not None else prep.load_raw(data_dir)
         combined = prep.combined_versions(every)
         alt = prep.prepare(data_dir, raw=prep.without_versions(every, combined))
-        sens["13_without_combined_suites"] = dict(versions=combined, used=combined_use(cap, recs if h1["estimate"] is not None else [], combined), h1=run_h1(alt["capability"], alt["boundaries"])[0],
+        sens["13_without_combined_suites"] = dict(versions=combined, used=combined_use(cap, recs if h1["estimate"] is not None else [], combined, res["q1"]["estimate"] is not None), h1=run_h1(alt["capability"], alt["boundaries"])[0],
                                                   q1=run_q1(alt["capability"]))
     sens["8_lagged_dZ"] = run_h1(cap, bnd, lagged=True)[0]
     sens["10_versions_as_units"] = dict(h1=run_h1(cap, bnd, by_version=True)[0],
@@ -1197,14 +1199,14 @@ def report(res, manifest_note):
     if alt and alt["versions"]:
         n = alt["used"]
         L += [("**Warning: very uncertain figures (section 3.1).** The records hold METR's horizons on combined suites (%s): %d frontier "
-               "figures in the study period, of which %d are in H1's regression and %d in Q1's fits. Their published "
+               "figures in the study period, of which %d are in H1's estimate and %d in Q1's. Their published "
                "intervals are very wide and the analysis does not use them, and the lock grids did not test errors this large. In "
                "simulated scenarios with such errors, chosen by the author, wrong decisions were at most 2.575%% of all runs, mainly because Q1 rarely answered. With "
                "changing benchmark versions, about 34 to 44%% of the answers Q1 did give were wrong if every figure was this uncertain, and 8 to 20%% "
                "if only those on the newest version were. None of these numbers is the probability that a result of this study is wrong. "
                if n["h1"] or n["q1"] else
                "**METR's horizons on combined suites (section 3.1).** The records hold such figures (%s): %d frontier figures in the study period, but %d "
-               "are in H1's regression and %d in Q1's fits. A model with such a figure is not counted on an older version, so they can still matter. ")
+               "are in H1's estimate and %d in Q1's. A model with such a figure is not counted on an older version, so they can still matter. ")
               % (", ".join(alt["versions"]), n["study"], n["h1"], n["q1"]) +
               "**Without these figures (sensitivity analysis 13; the list of developers stays the same; decides nothing): H1 %s, %s; Q1 %s, %s.**" % (
                   h1_label(alt["h1"]["outcome"]), fmt_interval(alt["h1"]),

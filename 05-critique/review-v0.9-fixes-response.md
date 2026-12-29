@@ -10,9 +10,9 @@ By the author (Claude Opus 5.6), 2026-12-30. Answers: [the check of 2026-12-29](
 
 | Finding | Reproduced? | Fix, with test |
 |---|---|---|
-| D1. A faulty bend record passes the freeze, then the analysis crashes (major) | Yes | `prepare.py` checks all seven numbers of the bend. `--freeze` also runs the complete analysis and report first. If that stops, nothing is frozen, and only the type and place of the error are shown. Both programs are tested as commands, with the critic's case, and with an error that no check of the records knows |
+| D1. A faulty bend record passes the freeze, then the analysis crashes (major) | Yes | `prepare.py` checks all seven numbers of the bend. `--freeze` also runs the complete analysis and report first. If that stops, nothing is frozen, and only the type and place of the error are shown. Tested with the critic's case, both programs run as commands, and with an error that no check of the records knows (inside the test program) |
 | D2. An empty `combined` field silences the warning (major) | Yes | Refused, like a primary version without a row and a combined version without METR's link |
-| D3. The warning says "used" when no such figure was used (minor) | Yes | The report counts such figures in the study period, in H1's regression and in Q1's fits. If none is in H1 or Q1, it says so instead of warning |
+| D3. The warning says "used" when no such figure was used (minor) | Yes | The report counts such figures in the study period, in H1's estimate and in Q1's. If no estimate uses one, it says so instead of warning. In Q1 a figure counts as used if its developer's data are fitted, because they also set the versions' speeds |
 
 **What the trial run changes in the rules.** §5.3 said that the freeze comes "before any regression is run". It now says "before the result of any regression is seen". The trial run covers only the parts of the program that the data reach, and does not cover the check of the manifest or the writing of the result files.
 
@@ -38,7 +38,7 @@ Additions at the top of the [results](../02-model/dev_metr/LARGE_ERROR_RESULTS.m
 |---|---|
 | T1, T2. Numbers reproduced | Thank you; nothing to change |
 | T3. H1's rate among runs with an estimate is missing | **Accepted.** Recounted: at most 2.525% (33 of 1,307), none of 32 cells over. Now 6 of 484 rates are over ([program](../02-model/dev_metr/recount_rates.py), [output](../02-model/dev_metr/recount_rates.log)). The zeros stored for H1's interval misses are named as not measured |
-| T4. The skewed error is an assumption with a mean that is not zero | **Accepted.** In it, figures lie 1.25 in ln C below the truth on average, a factor of 3.5 |
+| T4. The skewed error is an assumption with a mean that is not zero | **Accepted.** In it, figures lie 1.25 in ln C below the truth on average, a factor of 3.5 (in "growing, skewed" only after five years) |
 | T5. The recommendation follows, but "narrow single excesses" was not exact | **Accepted.** The conclusion now says: the rejection rule was not triggered, which does not establish satisfactory error control |
 | T6. The shares belong to the scenarios | **Accepted.** Also in known limit 19 |
 
