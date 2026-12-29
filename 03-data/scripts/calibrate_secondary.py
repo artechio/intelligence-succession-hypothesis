@@ -73,7 +73,7 @@ def fit(eci, horizon_minutes):
 def bend(eci, horizon_minutes):
     """How far the index may be bent against log2 of the time horizon (section 4.2):
     a squared term is added to the fit. Returns the index value at the centre of the
-    models (reference), its slope there in points per doubling, and the change of the
+    models (reference), the range of index values it was measured on, its slope there in points per doubling, and the change of the
     slope per doubling, as a share of it, at both ends of the 95% interval."""
     x, y = np.log2(np.asarray(horizon_minutes, float)), np.asarray(eci, float)
     n = len(x)
@@ -86,7 +86,7 @@ def bend(eci, horizon_minutes):
     half = stats.t.ppf(0.5 + LEVEL / 2, n - 3) * np.sqrt(np.linalg.inv(X.T @ X)[2, 2] * (e @ e) / (n - 3))
     if not coef[1] > 0:
         return None
-    return dict(reference=float(coef[0]), slope=float(coef[1]),
+    return dict(index_low=float(y.min()), index_high=float(y.max()), reference=float(coef[0]), slope=float(coef[1]),
                 change_low=float(2 * (coef[2] - half) / coef[1]), change=float(2 * coef[2] / coef[1]),
                 change_high=float(2 * (coef[2] + half) / coef[1]))
 

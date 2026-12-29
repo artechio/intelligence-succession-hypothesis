@@ -2,6 +2,15 @@
 
 **Status:** development, run once on 2026-12-27 with the program and rules of [`ECI_TEST_PLAN.md`](ECI_TEST_PLAN.md) (`1942abe`, pushed before the run). Not a lock grid. Full output: [`dev_eci_q1.log`](dev_eci_q1.log). The registered design is unchanged.
 
+> **Corrections, 2026-12-29,** after the critic's [review](../../05-critique/review-v0.9-eci-gpt-6.2-2026-12-29.md) (W1 to W7). The text below stays as it was put to the observer. Read it with these changes; no number changes.
+> - *"Q1's calculation works":* it kept its error rates below the limits in all 58 tested scenarios, all with errors that are independent between models. That is not shown for the real index.
+> - *"Bend-proof", "right", "safe":* the answer was the same at both tested ends of one kind of bend. In the tested scenarios such answers were rarely wrong, counted over all runs, but they were also rare. As a share of the answers given (worked out afterwards from the stored counts, [program](share_wrong.py), [output](share_wrong.log)): 14 of 72,298 were wrong in the 29 cells with at least 50 such answers, at most 0.7% in one cell. 111 of 140 cells have fewer than 50, so nothing can be said there. Rows at the threshold are left out.
+> - *"More data make it worse":* only with a bend that is not corrected. There, more published models raised the share of wrong answers about capability.
+> - *"Marks 2 and 4 needed no simulation":* the direction could be foreseen; how often it happens could not. The runs measure that.
+> - *"0.0%"* is rounded: about 0.04%, the average of 0.15% at g = 0 and 0% at three other values.
+> - *"14 times":* a rough figure that assumes independent errors and the usual gain in precision from more models.
+> - The tests show that this draft does not work. They do not show that no design with the index could.
+
 **In short.** Q1's calculation works on the index's own scale. But with the bend as uncertain as it is today, **a plain answer says nothing reliable about capability itself, and the bend-proof answer almost never comes.** The draft does not solve the problem it was written for.
 
 | | Mark | Result | |

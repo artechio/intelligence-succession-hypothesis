@@ -8,6 +8,8 @@
 
 > **Correction, 2026-12-27, after the decision.** Three statements below are wrong: that the present rules start a new version for the ECI at each method change and so would drop most of its data (section 2), and that the secondary analysis therefore rarely gives an answer (section 5). Epoch scores all models again when it changes the method, and the present script then uses each model's figure on the newest method. A test shows it (`test_index_first_values_survive_a_method_change`). What remains true of today's secondary analysis: it covers only METR's list of developers, and it says nothing about the bend. The simulations do not depend on this.
 
+> **Correction, 2026-12-29,** after the critic's review. "Bend-proof", "safe", "holds for any bend within the measured range" and "the calculation works" (sections 3 to 5) claim more than the tests show. See the corrections at the top of the [results](dev_eci/ECI_TEST_RESULTS.md).
+
 ## 1. What would change
 
 | | Now | Draft |

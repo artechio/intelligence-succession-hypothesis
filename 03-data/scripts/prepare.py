@@ -61,7 +61,7 @@ COLUMNS = {
                    "release_date", "announced_date", "first_evaluated_date", "suite_version",
                    "designated_frontier", "designation_source_url", "designation_date", "horizon_minutes", "index_value", "ci_low_minutes", "ci_high_minutes", "published_date",
                    "source_url", "notes"],
-    "suite_versions": ["series", "suite_version", "order", "notes"],
+    "suite_versions": ["series", "suite_version", "order", "combined", "notes"],
     "series": ["series_id", "quantity", "developer_id", "publisher", "source_tag",
                "definition_url", "sampling_design", "check_public", "check_defined",
                "check_scope", "attribution_method_url", "attribution_method_published",
@@ -347,7 +347,10 @@ def prepare_capability(raw, lock, B, roots, series, vintage, log):
     for r in raw["capability"]:
         if r["series"] not in ("primary", "secondary"):
             raise SchemaError("capability.csv %s: series must be primary or secondary" % r["record_id"])
-    rows = [r for r in raw["capability"] if r["series"] == series]
+    # versions left out in sensitivity analysis 13 (without_versions); their records still
+    # count for the designation and for the dates on which a model was known (below)
+    skip = raw.get("left_out_versions", ())
+    rows = [r for r in raw["capability"] if r["series"] == series and not (series == "primary" and r["suite_version"] in skip)]
     # the designation belongs to the model (section 3.1, v0.7): every record of a
     # model must carry 0 or 1, and all must agree, checked before any record is
     # dropped (missing values, vintage). Corrected after the GPT-6.2 re-review of
@@ -766,6 +769,23 @@ def prepare(data_dir, series="primary", vintage="first", tags_allowed=tuple(TAGS
                 capability=cap, boundaries=bnd, linking=linking, log=log)
 
 
+def combined_versions(raw):
+    """(primary versions marked as horizons on combined suites, primary versions used
+    without a row in suite_versions.csv), for sensitivity analysis 13."""
+    rows = [r for r in raw["suite_versions"] if r["series"] == "primary"]
+    for r in rows:
+        if r.get("combined", "") not in ("", "0", "1"):
+            raise SchemaError("suite_versions.csv: combined of %s must be 0 or 1" % r["suite_version"])
+    used = {r["suite_version"] for r in raw["capability"] if r["series"] == "primary"}
+    return (sorted(r["suite_version"] for r in rows if r.get("combined") == "1" and r["suite_version"] in used),
+            sorted(used - {r["suite_version"] for r in rows}))
+
+
+def without_versions(raw, versions):
+    """The raw data with the primary figures on these versions left out."""
+    return dict(raw, left_out_versions=tuple(versions))
+
+
 def prepare_index(raw):
     """Section 4.2: the ECI for its own list of developers, every value from one
     edition. None without a list or without copies of the index. Reported only;
@@ -820,7 +840,10 @@ def prepare_index(raw):
             break
         passed_over.append(usable[i])
     names = lambda keys: ["%s %s" % k for k in sorted(keys)]  # noqa: E731
-    out = dict(edition=chosen.isoformat() if chosen else None, passed_over=[d.isoformat() for d in passed_over],
+    every = frontier & set().union(*(editions[d] for d in usable)) if usable else set()
+    methods = sorted({r["suite_version"] for r in raw["capability"] if r["series"] == "secondary" and r["developer_id"] in roots})
+    out = dict(methods=methods, covered=len(frontier & set(editions[chosen])) if chosen else 0,
+               known_then=len(known) if chosen else 0, known_at_freeze=len(every), edition=chosen.isoformat() if chosen else None, passed_over=[d.isoformat() for d in passed_over],
                copies=len(usable), developers=len(set(roots.values())), without_record=names(no_record),
                left_out=[], capability=[], reason="",
                first_published=[dict(o, suite_version=e[2], chain=e[2], ln_c=e[3], ln_c_chain=e[3], unit_id=o["developer_id"] + "|" + e[2])
@@ -959,6 +982,12 @@ def main():
     ap.add_argument("--freeze", action="store_true", help="write processed/MANIFEST.json")
     a = ap.parse_args()
     res = prepare(a.data)
+    # malformed records stop here, before the freeze, not in the analysis after it
+    # (GPT-6.2 review of 2026-12-29): also those that only other analyses use
+    raw = load_raw(a.data)
+    prepare(a.data, raw=raw, series="secondary")
+    combined_versions(raw)
+    prepare_index(raw)
     write_processed(a.data, res)
     n_obs = sum(o["eligible"] for o in res["capability"])
     print("capability records: %d (%d observations); boundaries rows: %d; log entries: %d"

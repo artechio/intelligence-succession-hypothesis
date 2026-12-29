@@ -1289,7 +1289,7 @@ def index_raw(g=.3, devs=("X", "Y", "Z"), c=0.0):
     raw["suite_versions"] = [row("suite_versions", series="secondary", suite_version="method %d" % i, order=i) for i in (1, 2)]
     raw["index_editions"] = [row("index_editions", edition_date=(prep.add_months(LOCK, m)).isoformat(), developer_id=d, model_id=k, index_value=v)
                              for m in range(6, 67, 6) for (d, k), (day, v) in value.items() if day + timedelta(days=2) <= prep.add_months(LOCK, m)]
-    raw["study"]["secondary_bend"] = dict(reference=150.0, slope=5.0, change_low=-.001, change=0.0, change_high=.001)
+    raw["study"]["secondary_bend"] = dict(index_low=140.0, index_high=160.0, reference=150.0, slope=5.0, change_low=-.001, change=0.0, change_high=.001)
     return raw
 
 
@@ -1308,8 +1308,9 @@ def test_index_uses_its_own_list_and_one_edition():
     res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
     assert res["q1"]["outcome"] == res["h1"]["outcome"] == conf.NOT_ID and res["index"]["q1"]["outcome"] == "supported"
     text = conf.report(res, "")
-    assert "| One edition | **supported, on the index's scale, assuming no shared benchmark drift** |" in text
-    assert "Yes, at both ends" in text and "It is not a result of Q1" in text and "Industry, index points per year" in text
+    assert "| One edition | above the threshold on the index's scale, assuming no shared benchmark drift | yes |" in text
+    part = text[text.index("## Epoch's index"):text.index("## Generations")]
+    assert "supported" not in part and "contradicted" not in part and "It is not a result of Q1" in part and "Industry, index points per year" in text
     # the rules on designation and dates still hold: not designated, or known before L, is left out
     n = x["q1"]["units"]["X"]["n_models"]
     for r in raw["capability"]:
@@ -1369,7 +1370,8 @@ def test_index_edition_rule():
         got = pick(raw)
         assert got["edition"] == month(stop) and bool(got["capability"]) == ok
         assert all(o["t"] <= stop / 12 for o in got["capability"])
-    assert "before L + 36 months" in conf.index_analysis(raw)["reason"]
+    early = conf.index_analysis(raw)
+    assert "before L + 36 months" in early["reason"] and not any("q1" in k for k in early)     # nothing is computed (review C2)
     raw["index_editions"] = full + [dict(last[0])]
     refused(lambda: pick(raw), "twice")
     raw["index_editions"] = full + [dict(last[0], edition_date=LOCK.isoformat())]
@@ -1396,21 +1398,88 @@ def test_index_bend():
     x = conf.index_analysis(raw)
     assert x["q1"]["outcome"] == "supported" and abs(x["q1"]["estimate"] - .2) < .02
     assert not x["bend"]["holds"] and abs(x["bend"]["ends"][1]["estimate"]) < .02 and x["bend"]["ends"][1]["outcome"] == "contradicted"
-    assert "the scale alone could change this answer" in "\n".join(conf.report_index(x))
+    assert "| at or below" not in conf.report_index(x)[0] and "the scale alone could change this answer" in "\n".join(conf.report_index(x))
+    seen = [v / math.log(2) for v in (o["ln_c"] for o in prep.prepare_index(raw)["capability"])]
+    assert (x["bend"]["above"], x["bend"]["below"]) == (sum(v > 160 for v in seen), sum(v < 140 for v in seen)) and x["bend"]["above"] > 0
     raw["study"]["secondary_bend"].update(change_low=-1.0)                   # a figure such a scale cannot show
     x = conf.index_analysis(raw)
     assert x["bend"]["ends"][0]["outcome"] == "not possible" and not x["bend"]["holds"] and conf.report_index(x)
     del raw["study"]["secondary_bend"]
     x = conf.index_analysis(raw)
-    assert not x["bend"]["applies"] and "Not known" in "\n".join(conf.report_index(x))
+    assert not x["bend"]["applies"] and "not known: the bend was not measured" in "\n".join(conf.report_index(x))
+    # a figure too large to straighten is "not possible", not infinite (review C1)
+    huge = dict(ln_c=1e308, frontier=1, eligible=1, t=1)
+    assert conf.straighten([huge], dict(reference=150, slope=1e-300), .1) is None and conf.straighten([huge], dict(reference=150, slope=1e-300), 0) is None
     # the bend measured at the lock: exact on error-free data, an interval around it otherwise
     h = 2.0 ** np.arange(12)
     d = np.arange(12) - 5.5
     b = cal.bend(140 + 5 * d + .25 * d * d, h)
+    assert (b["index_low"], b["index_high"]) == (min(140 + 5 * d + .25 * d * d), max(140 + 5 * d + .25 * d * d))
     assert abs(b["reference"] - 140) < 1e-9 and abs(b["slope"] - 5) < 1e-9 and abs(b["change"] - .1) < 1e-9
     assert abs(b["change_low"] - .1) < 1e-6 and abs(b["change_high"] - .1) < 1e-6
     b = cal.bend(140 + 5 * d + np.random.default_rng(2).normal(0, 1, 12), h)
     assert b["change_low"] < b["change"] < b["change_high"] and cal.bend(d[:9], h[:9]) is None
+
+
+def test_without_combined_suites():
+    """Sensitivity analysis 13: the marked versions are left out, a model then falls back to
+    its figure on an older version, and what the left-out records say about dates still counts."""
+    raw = base_raw(("A", "B", "C"))
+    for d, dev in enumerate(("A", "B", "C")):
+        for j in range(18):
+            day = LOCK + timedelta(days=20 + 95 * j + d)
+            x = math.exp(.7 * prep.study_time(day, B) * 2 + .2 * math.sin(j + d))
+            if j < 12:
+                add_model(raw, dev, "m%d" % j, day, x, version="old")
+            if j > 9:
+                add_model(raw, dev, "m%d" % j, day, 50 * x * (1 + j % 3), version="both")
+    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i, combined=c) for i, (v, c) in enumerate((("old", "0"), ("both", "1")))]
+    raw["capability"].append(dict(raw["capability"][0], record_id="known", suite_version="both", published_date=LOCK.isoformat(), horizon_minutes="5",
+                                  designation_date=raw["capability"][0]["designation_date"]))
+    raw["capability"][0]["designation_date"] = raw["capability"][-1]["designation_date"] = LOCK.isoformat()
+    p = prep.prepare(None, raw=raw)
+    alt = prep.prepare(None, raw=prep.without_versions(raw, ("both",)))
+    assert {o["suite_version"] for o in p["capability"]} == {"old", "both"} and {o["suite_version"] for o in alt["capability"]} == {"old"}
+    assert len(alt["capability"]) == 36                                     # m10 and m11 fall back to the old version
+    assert not next(o for o in alt["capability"] if (o["developer_id"], o["model_id"]) == ("A", "m0"))["eligible"]
+    res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
+    s = res["sensitivity"]["13_without_combined_suites"]
+    assert s["versions"] == ["both"] and s["q1"] == conf.run_q1(alt["capability"]) and s["q1"]["estimate"] != res["q1"]["estimate"]
+    text = conf.report(res, "")
+    assert "| 13_without_combined_suites |" in text and text.index("## Primary results") < text.index("**Warning: very uncertain figures") < text.index("## Sensitivity")
+    raw["suite_versions"][1]["combined"] = ""                               # nothing marked: the primary analysis, and no warning
+    res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
+    s = res["sensitivity"]["13_without_combined_suites"]
+    assert s["versions"] == [] and s["q1"]["estimate"] == res["q1"]["estimate"] and "**Warning: very uncertain figures" not in conf.report(res, "")
+    raw["suite_versions"][1]["combined"] = "yes"
+    refused(lambda: prep.combined_versions(raw), "0 or 1")
+    raw["suite_versions"] = []
+    assert prep.combined_versions(raw)[1] == ["both", "old"]
+
+
+def test_malformed_index_file_stops_before_the_freeze():
+    """GPT-6.2 review of 2026-12-29: such a file used to stop the analysis after the freeze."""
+    raw = index_raw()
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "raw").mkdir()
+        (Path(tmp) / "raw" / "study.json").write_text(json.dumps(raw["study"]), encoding="utf-8")
+        old = sys.argv
+        for bad in (False, True):
+            if bad:
+                raw["index_editions"].append(dict(raw["index_editions"][0], model_id="x", index_value="many"))
+            for kind in prep.COLUMNS:
+                prep.write_csv(Path(tmp) / "raw" / prep.RAW_FILES[kind], prep.COLUMNS[kind], raw[kind])
+            sys.argv = ["prepare.py", "--data", tmp, "--freeze"]
+            try:
+                if bad:
+                    refused(prep.main, "not a number")
+                else:
+                    prep.main()
+                    assert {"raw/index_editions.csv", "raw/index_developers.csv"} <= set(prep.check_manifest(tmp))
+                    (Path(tmp) / "processed" / "MANIFEST.json").unlink()
+            finally:
+                sys.argv = old
+        assert not (Path(tmp) / "processed" / "MANIFEST.json").exists()
 
 
 if __name__ == "__main__":

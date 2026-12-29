@@ -998,7 +998,12 @@ def report_descriptive(d, index=False):
     return L + [""]
 
 
-INDEX_LABEL = "on the index's scale, " + Q1_ASSUMPTION
+INDEX_OUTCOME = {"supported": "above the threshold", "contradicted": "at or below the threshold"}
+
+
+def index_label(outcome):
+    """Section 4.2: words of its own, so that the table cannot be read as a result of Q1."""
+    return "%s on the index's scale, %s" % (INDEX_OUTCOME[outcome], Q1_ASSUMPTION) if outcome in INDEX_OUTCOME else outcome
 
 
 def straighten(cap, bend, change):
@@ -1014,6 +1019,8 @@ def straighten(cap, bend, change):
                     return None
                 continue
             x = math.log1p(change * x) / change
+        if not math.isfinite(x * math.log(2)):               # GPT-6.2 review of 2026-12-29, C1
+            return None
         out.append(dict(o, ln_c=x * math.log(2)))
     return out
 
@@ -1021,17 +1028,19 @@ def straighten(cap, bend, change):
 def index_analysis(raw):
     """Section 4.2 (after the observer kept METR's horizon as the main measure,
     2026-12-27): Q1 and the descriptive report on the ECI, for its own developers and
-    from one edition, and whether Q1's answer survives straightening the index at both
-    ends of its measured bend. Reported only: it decides nothing."""
+    from one edition, and whether the answer is the same after straightening the index
+    at both ends of its measured bend. Reported only: it decides nothing."""
     idx = prep.prepare_index(raw)
     if idx is None:
         return dict(applies=False, reason="no developer list or no saved copies of the index")
     cap, first = idx.pop("capability"), idx.pop("first_published")
-    out = dict(idx, applies=bool(cap), q1_first_published=run_q1(first))
+    out = dict(idx, applies=bool(cap))
     if not cap:
         out["reason"] = idx["reason"] or "no model with a value in the edition used"
         return out
-    out.update(q1=run_q1(cap), descriptive=descriptive(cap, []))
+    used = {(o["developer_id"], o["model_id"]) for o in cap}
+    first = [o for o in first if (o["developer_id"], o["model_id"]) in used]      # the same models, other values
+    out.update(q1=run_q1(cap), q1_first_published=run_q1(first), descriptive=descriptive(cap, []))
     old = {(o["developer_id"], o["model_id"]): o["ln_c"] for o in first}
     out["moved"] = middle([abs(o["ln_c"] - old[o["developer_id"], o["model_id"]]) / math.log(2)
                            for o in cap if o["frontier"] and o["eligible"]])
@@ -1044,41 +1053,42 @@ def index_analysis(raw):
         s = straighten(cap, bend, c)
         ends.append(dict(change=c, **({k: v for k, v in run_q1(s).items() if k in ("outcome", "estimate", "lo", "hi")} if s else
                                       dict(outcome="not possible", estimate=None, lo=None, hi=None))))
-    out["bend"] = dict(applies=True, ends=ends, holds=out["q1"]["outcome"] in ("supported", "contradicted")
+    seen = [o["ln_c"] / math.log(2) for o in cap if o["frontier"] and o["eligible"]]
+    out["bend"] = dict(applies=True, ends=ends, index_low=bend["index_low"], index_high=bend["index_high"],
+                       models=len(seen), above=sum(v > bend["index_high"] for v in seen), below=sum(v < bend["index_low"] for v in seen),
+                       holds=out["q1"]["outcome"] in ("supported", "contradicted")
                        and all(e["outcome"] == out["q1"]["outcome"] for e in ends))
     return out
 
 
 def report_index(x):
     """The text of section 4.2."""
-    L = ["## Epoch's index, for its own developers (section 4.2; decides nothing)", "",
-         "The main measure of this study is METR's time horizon. This part repeats Q1 on another measure. **It is not a result "
+    L = ["## Epoch's index, for its own developers (section 4.2; not confirmatory, decides nothing)", "",
+         "The main measure of this study is METR's time horizon. This part makes Q1's calculation on another measure. **It is not a result "
          "of Q1 and says nothing certain about capability itself:** the index has no natural unit, and its scale may be bent. The "
          "intervals assume that errors are independent between models; the index's errors are probably partly shared.", ""]
     if x.get("edition"):
         L += ["All values are from the edition of %s, the newest of %d saved copies that still has at least 80%% of the known frontier models%s. "
-              "Developers on the list: %d. Frontier models left out because this edition has no value for them: %s. "
-              "Models with a value but without a record in `capability.csv`: %s." % (
+              "It has %d of the %d frontier models known by its date, and of the %d known from all copies up to L + 66 months. "
+              "Methods of the index in the records: %s. Developers on the list: %d. Frontier models left out because this edition has no value for them: %s. "
+              "Models with a value but without a record in `capability.csv` (not in these counts): %s." % (
                   x["edition"], x["copies"], " (newer copies passed over: %s)" % ", ".join(x["passed_over"]) if x["passed_over"] else "",
-                  x["developers"], ", ".join(x["left_out"]) or "none", ", ".join(x["without_record"]) or "none"), ""]
+                  x["covered"], x["known_then"], x["known_at_freeze"], ", ".join(x["methods"]) or "none", x["developers"], ", ".join(x["left_out"]) or "none", ", ".join(x["without_record"]) or "none"), ""]
     if not x["applies"]:
         return L + ["**Not computed:** %s." % x["reason"], ""]
-    q, f = x["q1"], x["q1_first_published"]
-    name = lambda o: o if o in (NOT_ID, "not possible") else "%s, %s" % (o, INDEX_LABEL)  # noqa: E731
-    L += ["| Q1 on the index | Outcome | g [95% interval] | Developers |", "|---|---|---|---|",
-          "| One edition | **%s** | %s | %d |" % (name(q["outcome"]), fmt_interval(q), q["n_units"]),
-          "| Each model's very first value, one version per method, for comparison | %s | %s | %d |" % (name(f["outcome"]), fmt_interval(f), f["n_units"]), ""]
-    b = x["bend"]
-    if not b["applies"]:
-        L += ["**Does the answer survive a bent scale?** Not known: %s." % b["reason"], ""]
-    else:
-        L += ["**Does the answer survive a bent scale?** " + (
-            "Yes, at both ends of the bend measured at the lock." if b["holds"] else
-            "There is no answer to check." if q["outcome"] not in ("supported", "contradicted") else
-            "**No. Within the bend measured at the lock, the scale alone could change this answer.**"), "",
-            "| Index straightened for a slope that changes per doubling by | Outcome | g [95% interval] |", "|---|---|---|"]
-        L += ["| %+.1f%% | %s | %s |" % (100 * e["change"], e["outcome"], fmt_interval(e)) for e in b["ends"]]
-        L += [""]
+    q, f, b = x["q1"], x["q1_first_published"], x["bend"]
+    agrees = ("not known: %s" % b["reason"] if not b["applies"] else "no answer to check" if q["outcome"] not in INDEX_OUTCOME else
+              "yes" if b["holds"] else "**no: the scale alone could change this answer**")
+    L += ["| Q1's calculation on the index | Answer | The same at both tested ends of the bend? | g [95% interval] | Developers |", "|---|---|---|---|---|",
+          "| One edition | %s | %s | %s | %d |" % (index_label(q["outcome"]), agrees, fmt_interval(q), q["n_units"]),
+          "| The same models, each one's very first value, one version per method | %s | not tested | %s | %d |" % (index_label(f["outcome"]), fmt_interval(f), f["n_units"]), ""]
+    if b["applies"]:
+        L += ["| Index straightened for a slope that changes per doubling by | Answer | g [95% interval] |", "|---|---|---|"]
+        L += ["| %+.1f%% | %s | %s |" % (100 * e["change"], index_label(e["outcome"]), fmt_interval(e)) for e in b["ends"]]
+        L += ["", "The bend was measured before the lock, on models with index values from %.1f to %.1f. Of the %d frontier models here, %d lie above "
+              "that range and %d below. Whether the bend holds outside it, or after a change of the index's method, is not known. Agreement at both "
+              "ends does not prove agreement in between, and says nothing certain about capability." % (
+                  b["index_low"], b["index_high"], b["models"], b["above"], b["below"]), ""]
     m = x["moved"]
     L += ["Between a model's first published value and this edition, the value moved by %s index points (median of %d frontier models; "
           "largest %s)." % ("%.2f" % m["median"], m["n"], "%.2f" % m["highest"]) if m["n"] else "No frontier model after L.", ""]
@@ -1120,6 +1130,13 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
                 sens[name] = dict(h1=run_h1(alt["capability"], alt["boundaries"])[0])
             if name.startswith(("7", "9", "11")):
                 sens[name]["q1"] = run_q1(alt["capability"])
+    if data_dir is not None or raw is not None:
+        # section 6.5, 13: without METR's horizons on combined suites
+        every = raw if raw is not None else prep.load_raw(data_dir)
+        combined, unlisted = prep.combined_versions(every)
+        alt = prep.prepare(data_dir, raw=prep.without_versions(every, combined))
+        sens["13_without_combined_suites"] = dict(versions=combined, unlisted=unlisted, h1=run_h1(alt["capability"], alt["boundaries"])[0],
+                                                  q1=run_q1(alt["capability"]))
     sens["8_lagged_dZ"] = run_h1(cap, bnd, lagged=True)[0]
     sens["10_versions_as_units"] = dict(h1=run_h1(cap, bnd, by_version=True)[0],
                                         q1=run_q1(cap, by_version=True))
@@ -1156,6 +1173,14 @@ def report(res, manifest_note):
          "description of the measured data only: it does not test the latent β, and H1 has no \"contradicted\" "
          "outcome (an interval wholly below 0.5 gets a reading, below and in the results row). Q1 measures acceleration within qualifying suite versions at the developers' frontier release dates." % fmt_interval(h1),
          ""]
+    alt = res.get("sensitivity", {}).get("13_without_combined_suites")
+    if alt and alt["versions"]:
+        L += ["**Warning: very uncertain figures (section 3.1).** These results use METR's horizons on combined suites (%s). Their published "
+              "intervals are very wide and the analysis does not use them, and the lock grids did not test errors this large. In a later "
+              "simulation with such errors and changing benchmark versions, about 34 to 44%% of Q1's \"supported\" and \"contradicted\" were "
+              "wrong if every figure was this uncertain, and 8 to 20%% if only those on the newest version were. **Without these figures (sensitivity analysis 13; decides nothing): H1 %s, %s; Q1 %s, %s.**" % (
+                  ", ".join(alt["versions"]), h1_label(alt["h1"]["outcome"]), fmt_interval(alt["h1"]),
+                  q1_label(alt["q1"]["outcome"]), fmt_interval(alt["q1"])), ""]
     L += ["**Q1's assumption (section 6.3).** Q1 assumes that the benchmark has no error that grows or shrinks over time "
           "for all developers alike, for example because test tasks leak into training data. Such an error looks like "
           "a change in real progress. Q1's interval does not include it, and this study cannot rule it out.", ""]
@@ -1234,7 +1259,7 @@ def report(res, manifest_note):
                 note += " Δln H coefficient %.3f [%.3f, %.3f]" % (x["coef_dh"], x["coef_dh_lo"], x["coef_dh_hi"])
             L.append("| %s | %s | %s | %s |" % (k, h1_label(x["outcome"]), fmt_interval(x), note.strip() or "—"))
         for k in ("6a_independent_only", "6b_independent_and_D-A", "7_secondary_series", "9_revised_figures",
-                  "9b_revised_secondary", "10_versions_as_units", "11_with_entrants"):
+                  "9b_revised_secondary", "10_versions_as_units", "11_with_entrants", "13_without_combined_suites"):
             if k in s:
                 x = s[k]["h1"]
                 note = x.get("reason") or "—"
@@ -1249,6 +1274,11 @@ def report(res, manifest_note):
               "primary Q1 result (%s, g %s) and never replaces it." % (
                   q1_label(eq["outcome"]), fmt_interval(eq), " (%s)" % eq["reason"] if eq.get("reason") else "", eq["n_units"],
                   q1_label(q1["outcome"]), fmt_interval(q1))]
+        if "13_without_combined_suites" in s:
+            x = s["13_without_combined_suites"]
+            L += ["", "**13. Without METR's horizons on combined suites:** versions left out: %s.%s" % (
+                ", ".join(x["versions"]) or "none, so this equals the primary analysis",
+                " **Versions without a row in `suite_versions.csv`, so not checked: %s.**" % ", ".join(x["unlisted"]) if x["unlisted"] else "")]
         lf = s["3_level_form"]
         L += ["", "**3. Level form:** " + (", ".join("%s %s" % (k, fmt_interval(lf[k])) for k in ("phi_minus_1", "lambda", "mu"))
                                            if "lambda" in lf else lf.get("reason", "not estimable")), ""]
