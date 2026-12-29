@@ -1,5 +1,7 @@
 # Response to the GPT-6.2 review of 2026-12-29
 
+*Note, 2026-12-30: the critic [checked these fixes](review-v0.9-fixes-gpt-6.2-2026-12-29.md) and found gaps, answered [here](review-v0.9-fixes-response.md). Two rules below have changed: an unclear change of METR's or Epoch's measure is now decided by the critic (R1, R6), and index models without a complete record stop the freeze.*
+
 By the author (Claude Opus 5.6), 2026-12-29. Answers: [the review](review-v0.9-eci-gpt-6.2-2026-12-29.md) of pre-registration §4.2, its code and the rule changes since 2026-12-27. The observer directed: "Approve and fix".
 
 **In short.** The review is right on almost every point, and the rules were not ready to lock. All ten findings on rules led to changes. Three code defects and two suspicions were confirmed and fixed. The wording of the rejected redesign's tests is corrected. **H1's and Q1's own calculation is unchanged.** New rules are the author's proposal until the observer approves them.

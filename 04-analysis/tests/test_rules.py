@@ -3,11 +3,13 @@
 (same-day releases, exact boundary dates, rank deficiency, the Q1 gate,
 entrants, sensitivity analyses, generations), several with hand-computed values.
 
-    python 04-analysis/tests/test_rules.py
+    python 04-analysis/tests/test_rules.py          # all
+    python 04-analysis/tests/test_rules.py 1/3      # the first of three parts, which can run side by side
 """
 
 import json
 import math
+import subprocess
 import sys
 import tempfile
 from datetime import date, timedelta
@@ -609,6 +611,7 @@ def test_analysis_gates_and_sensitivity():
             add_model(raw, dev, "m%d" % j, day, "", series="secondary",          # ECI, 5 points a doubling
                       index_value=130 + 5 * lnc / math.log(2))
     raw["study"]["secondary_points_per_doubling"] = 5.0
+    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version="1", order=1, combined=0)]
     p = prep.prepare(None, raw=raw)
     cap, bnd = p["capability"], p["boundaries"]
     res = conf.analyse(cap, bnd, raw=raw)
@@ -636,6 +639,13 @@ def test_analysis_gates_and_sensitivity():
     # 7: the converted ECI is the primary shifted by a constant, so beta and A are unchanged
     assert abs(s["7_secondary_series"]["h1"]["estimate"] - h1["estimate"]) < 1e-9
     assert abs(s["7_secondary_series"]["q1"]["estimate"] - res["q1"]["estimate"]) < 1e-9
+    # the index's own analysis changes nothing in an estimated H1 or Q1 (check of the fixes, "not reproduced")
+    both = dict(raw, index_developers=[row("index_developers", developer_id=d, name=d) for d in devs],
+                index_editions=[row("index_editions", edition_date=prep.add_months(LOCK, 66).isoformat(), developer_id=r["developer_id"],
+                                    model_id=r["model_id"], index_value=r["index_value"]) for r in raw["capability"] if r["series"] == "secondary"])
+    with_index = conf.analyse(cap, bnd, raw=both)
+    assert with_index["index"]["applies"] and not res["index"]["applies"]
+    assert with_index["h1"] == h1 and with_index["q1"] == res["q1"] and with_index["sensitivity"] == s
     # without the conversion, H1 is not run on the ECI, and Q1 is unchanged by the scale
     del raw["study"]["secondary_points_per_doubling"]
     unc = conf.analyse(cap, bnd, raw=raw)["sensitivity"]["7_secondary_series"]
@@ -1378,8 +1388,18 @@ def test_index_edition_rule():
     refused(lambda: pick(raw), "before its first figure")
     raw["index_editions"] = full + [dict(last[0], model_id="other", index_value="nan")]
     refused(lambda: pick(raw), "finite")
+    # a model whose record is missing or lacks its release date could not count for the 80% (check of the fixes, S5)
     raw["index_editions"] = full + [dict(last[0], model_id="other")]
-    assert pick(raw)["without_record"] == ["X other"]
+    refused(lambda: pick(raw), "no complete record in capability.csv (release date, publication date, value) for X other")
+    raw["index_editions"] = full + [dict(last[0], model_id="other", edition_date=month(67))]        # a copy that does not count
+    assert pick(raw)["edition"] == month(66)
+    raw["index_editions"] = full
+    r = next(r for r in raw["capability"] if r["model_id"] == last[0]["model_id"] and r["developer_id"] == last[0]["developer_id"])
+    for c in ("release_date", "index_value", "published_date"):
+        kept, r[c] = r[c], ""
+        refused(lambda: pick(raw), "no complete record")
+        r[c] = kept
+    assert pick(raw)["edition"] == month(66)
 
 
 def test_index_bend():
@@ -1421,6 +1441,9 @@ def test_index_bend():
     assert b["change_low"] < b["change"] < b["change_high"] and cal.bend(d[:9], h[:9]) is None
 
 
+METR_SAYS = "METR's words, https://example.org/method, 2026-12-29"
+
+
 def test_without_combined_suites():
     """Sensitivity analysis 13: the marked versions are left out, a model then falls back to
     its figure on an older version, and what the left-out records say about dates still counts."""
@@ -1433,7 +1456,7 @@ def test_without_combined_suites():
                 add_model(raw, dev, "m%d" % j, day, x, version="old")
             if j > 9:
                 add_model(raw, dev, "m%d" % j, day, 50 * x * (1 + j % 3), version="both")
-    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i, combined=c) for i, (v, c) in enumerate((("old", "0"), ("both", "1")))]
+    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i, combined=c, notes=METR_SAYS) for i, (v, c) in enumerate((("old", "0"), ("both", "1")))]
     raw["capability"].append(dict(raw["capability"][0], record_id="known", suite_version="both", published_date=LOCK.isoformat(), horizon_minutes="5",
                                   designation_date=raw["capability"][0]["designation_date"]))
     raw["capability"][0]["designation_date"] = raw["capability"][-1]["designation_date"] = LOCK.isoformat()
@@ -1447,15 +1470,35 @@ def test_without_combined_suites():
     assert s["versions"] == ["both"] and s["q1"] == conf.run_q1(alt["capability"]) and s["q1"]["estimate"] != res["q1"]["estimate"]
     text = conf.report(res, "")
     assert "| 13_without_combined_suites |" in text and text.index("## Primary results") < text.index("**Warning: very uncertain figures") < text.index("## Sensitivity")
-    raw["suite_versions"][1]["combined"] = ""                               # nothing marked: the primary analysis, and no warning
+    # the figures counted by hand: j from 10 on is on "both"; the windows of H1's regression are given here
+    t = [prep.study_time(LOCK + timedelta(days=20 + 95 * j + d), B) for d in range(3) for j in range(10, 18)]
+    want = sum(0 < x <= 5 for x in t)
+    assert s["used"] == dict(study=want, h1=0, q1=want) and "%d are in H1's regression and %d in Q1's fits" % (0, want) in text
+    assert conf.combined_use(p["capability"], [dict(dev="A", w=3)], ["both"])["h1"] == sum(3 <= x < 4 for x in t[:8]) > 0
+    raw["suite_versions"][1]["combined"] = "0"                              # nothing marked: the primary analysis, and no warning
     res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
     s = res["sensitivity"]["13_without_combined_suites"]
     assert s["versions"] == [] and s["q1"]["estimate"] == res["q1"]["estimate"] and "**Warning: very uncertain figures" not in conf.report(res, "")
     assert s["h1"] == res["h1"]
-    raw["suite_versions"][1]["combined"] = "yes"
-    refused(lambda: prep.combined_versions(raw), "0 or 1")
+    for bad in ("yes", ""):                                                 # an empty mark used to silence the warning (check of the fixes, D2)
+        raw["suite_versions"][1]["combined"] = bad
+        refused(lambda: prep.combined_versions(raw), "0 or 1")
+    raw["suite_versions"][1].update(combined="1", notes="combined, says METR")
+    refused(lambda: prep.combined_versions(raw), "METR's words and their link")
     raw["suite_versions"] = []
-    assert prep.combined_versions(raw)[1] == ["both", "old"]
+    refused(lambda: prep.combined_versions(raw), "no row for the primary versions ['both', 'old']")
+
+
+def test_combined_figure_recorded_but_not_used():
+    """The warning used to say that such figures were used although none was (check of the fixes, D3)."""
+    raw = base_raw(("A",))
+    add_model(raw, "A", "m", LOCK - timedelta(days=1), 10, version="both")
+    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version="both", order=1, combined=1, notes=METR_SAYS)]
+    p = prep.prepare(None, raw=raw)
+    res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
+    text = conf.report(res, "")
+    assert res["sensitivity"]["13_without_combined_suites"]["used"] == dict(study=0, h1=0, q1=0)
+    assert "**Warning: very uncertain" not in text and "0 are in H1's regression and 0 in Q1's fits" in text and "Without these figures" in text
 
 
 def test_without_combined_suites_when_little_is_left():
@@ -1466,8 +1509,7 @@ def test_without_combined_suites_when_little_is_left():
             for j in range(12):
                 day = LOCK + timedelta(days=20 + 95 * j + d)
                 add_model(raw, dev, "m%d" % j, day, math.exp(1.4 * prep.study_time(day, B) + .2 * math.sin(j + d)), version="both" if dev in only else "old")
-        raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i, combined=i) for i, v in enumerate(("old", "both"))]
-        raw["suite_versions"] = [dict(r, combined=str(r["combined"])) for r in raw["suite_versions"]]
+        raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i, combined=i, notes=METR_SAYS) for i, v in enumerate(("old", "both"))]
         p = prep.prepare(None, raw=raw)
         res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
         s = res["sensitivity"]["13_without_combined_suites"]
@@ -1501,8 +1543,58 @@ def test_malformed_index_file_stops_before_the_freeze():
         assert not (Path(tmp) / "processed" / "MANIFEST.json").exists()
 
 
+def test_bend_record_is_checked():
+    good = index_raw()["study"]["secondary_bend"]
+    assert prep.index_bend({}) is None and prep.index_bend(dict(secondary_bend=good)) == good
+    for change, words in ((dict(slope=0), "positive"), (dict(slope=-5.0), "positive"), (dict(slope="5"), "finite numbers"), (dict(slope=None), "finite numbers"),
+                          (dict(slope=True), "finite numbers"), (dict(reference=math.nan), "finite numbers"), (dict(change_high=math.inf), "finite numbers"),
+                          (dict(change_low=.5), "order"), (dict(index_low=170.0), "order")):
+        refused(lambda: prep.index_bend(dict(secondary_bend=dict(good, **change))), words)
+    for bad in (None, {}, [], 5, {k: v for k, v in good.items() if k != "index_low"}):
+        refused(lambda: prep.index_bend(dict(secondary_bend=bad)), "finite numbers")
+
+
+def test_freeze_needs_a_finished_trial_run():
+    """GPT-6.2 check of the fixes, D1: with a slope of 0 the freeze succeeded and the analysis stopped.
+    Both programs are run as commands. Also: an error in the analysis itself stops the freeze, and no result is shown."""
+    raw = index_raw()
+    run = lambda tmp, script, *more: subprocess.run([sys.executable, "-I", "-B", str(ROOT / script), "--data", tmp, *more],  # noqa: E731
+                                                    capture_output=True, text=True, encoding="utf-8")
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "raw").mkdir()
+        for kind in prep.COLUMNS:
+            prep.write_csv(Path(tmp) / "raw" / prep.RAW_FILES[kind], prep.COLUMNS[kind], raw[kind])
+        manifest = Path(tmp) / "processed" / "MANIFEST.json"
+        for slope in (0, 5.0):
+            raw["study"]["secondary_bend"]["slope"] = slope
+            (Path(tmp) / "raw" / "study.json").write_text(json.dumps(raw["study"]), encoding="utf-8")
+            r = run(tmp, "03-data/scripts/prepare.py", "--freeze")
+            assert (r.returncode == 0) == manifest.exists() == bool(slope), r.stderr
+        assert "trial run of the complete analysis finished" in r.stdout and not r.stderr
+        assert not any(w in r.stdout for w in ("H1", "Q1", "supported", "identifiable", "threshold"))
+        assert sorted(p.name for p in Path(tmp).iterdir()) == ["processed", "raw"] and "confirmatory" not in str(sorted((Path(tmp) / "processed").iterdir()))
+        r = run(tmp, "04-analysis/confirmatory.py", "--out", str(Path(tmp) / "out"), "--approved-manifest", prep.manifest_digest(tmp))
+        assert r.returncode == 0 and (Path(tmp) / "out" / "confirmatory_results.md").exists(), r.stderr
+        # an error the checks of the records do not know: only its type and place are shown
+        manifest.unlink()
+        old, argv = conf.report, sys.argv
+        conf.report, sys.argv = lambda res, note: {}["Q1 supported"], ["prepare.py", "--data", tmp, "--freeze"]
+        try:
+            prep.main()
+            raise AssertionError("frozen")
+        except SystemExit as e:
+            assert "NOT FROZEN" in str(e) and "KeyError in test_rules.py" in str(e) and "supported" not in str(e)
+        finally:
+            conf.report, sys.argv = old, argv
+        assert not manifest.exists()
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    if len(sys.argv) > 1:
+        part, parts = map(int, sys.argv[1].split("/"))
+        assert 1 <= part <= parts
+        tests = tests[part - 1::parts]
     for t in tests:
         t()
         print("ok", t.__name__)

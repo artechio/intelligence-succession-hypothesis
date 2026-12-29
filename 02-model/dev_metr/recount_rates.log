@@ -1,0 +1,12 @@
+Q1: 420 rates, 6 over the limit; highest 7 of 129 = 5.426% (its limit 7.752%; Q1 | 3 dev., versions, g at the line | 2.1)
+    over: 3.975%, limit 3.300%: Q1 | 10 dev., one version, g at the line | growing skew
+    over: 3.764%, limit 3.466%: Q1 | 10 dev., versions, g none | 1.4
+    over: 3.925%, limit 3.377%: Q1 | 10 dev., versions, g none | growing
+    over: 3.661%, limit 3.570%: Q1 | 10 dev., versions, g at the line | 2.1
+    over: 3.608%, limit 3.320%: Q1 | 10 dev., versions, g at the line | growing
+    over: 3.467%, limit 3.291%: Q1 | 10 dev., versions, g 0.2 | growing skew
+H1, all runs: 32 rates, 0 over the limit; highest 70 of 4000 = 1.750% (its limit 3.300%; H1 | H1-2 | growing skew)
+H1, runs with an estimate: 32 rates, 0 over the limit; highest 33 of 1307 = 2.525% (its limit 3.902%; H1 | H1-1 | growing)
+all: 484 rates
+H1 cells without any run with an estimate: 0
+mean of the skewed error: the figure lies 1.25 below the truth in ln C (a factor of 3.5)

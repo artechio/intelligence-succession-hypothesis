@@ -2,6 +2,13 @@
 
 **Status:** development, run once on 2026-12-29 with the [plan](LARGE_ERROR_PLAN.md) and program of commit `802008f`, pushed before the run. Not a lock grid. Full table: [`dev_large_error.log`](dev_large_error.log). Nothing in the registered procedure changed.
 
+> **Additions of 2026-12-30, after the critic's [check](../../05-critique/review-v0.9-fixes-gpt-6.2-2026-12-29.md) (T3 to T6). Nothing was run again; the text below is unchanged.**
+> - **H1's rate among runs with an estimate was missing,** although H1's lock grid tests it. Recounted from the stored numbers: at most 2.525% (33 of 1,307; limit 3.902%), none of 32 cells over. With these, 6 of **484** rates are over their limit, not 6 of 452 ([program](recount_rates.py), [output](recount_rates.log)).
+> - **H1's interval misses were not measured.** The zeros stored for them are placeholders, not results.
+> - **The skewed errors are an assumption.** They use one assumed, asymmetric error distribution, inspired by METR's interval, in which figures lie below the truth on average (by 1.25 in ln C, a factor of 3.5). The interval does not show that METR's estimates follow it.
+> - **What the plan's rules show.** The simulated outcomes did not trigger the rejection rule written before the run. This does not establish satisfactory error control, or reliable decisions, under METR's real uncertainty. The plan's phrase "narrow single excesses" did not say how many are allowed; the author read it together with rule 2 (three or more).
+> - **The shares of wrong answers hold for these scenarios only.** They pool two chosen values of true growth, about 0 and 0.2; another mix gives other shares. This test does not replace a lock grid, and does not extend the grids' error rates to such figures.
+
 **In short.** With errors this large Q1 seldom answers: with three developers and changing versions, in 0.3 to 0.9% of runs. That is the main reason why wrong decisions stay rare when counted over all runs: at most 2.35% in one direction, 2.6% in both together. **When benchmark versions change and the errors are this large, about 34 to 44% of the answers Q1 does give are wrong.** If only the newest version has such errors, it is 8 to 20%; with the errors the grids assume, 5 to 19%. With one benchmark version throughout the problem is much smaller. H1's rate of false "supported" stays within its limit everywhere (at most 1.75%).
 
 ## By the rules fixed before the run

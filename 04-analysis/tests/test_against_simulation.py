@@ -87,7 +87,7 @@ def to_raw(sim, obs, rows, B):
                suite_versions=[], series=[], measurements=[])
     rel = sim["rel"][rows].copy()
     nseg = int(sim["seg"][rows].max()) + 1
-    raw["suite_versions"] = [blank("suite_versions", series="primary", suite_version="v%d" % k, order=k)
+    raw["suite_versions"] = [blank("suite_versions", series="primary", suite_version="v%d" % k, order=k, combined=0)
                              for k in range(nseg)]
     for d, row in enumerate(rows):
         dev = "dev%02d" % d

@@ -24,7 +24,8 @@ code against the manifest (section 5.3), and runs:
 
     python 04-analysis/confirmatory.py --approved-manifest SHA256 --data 03-data --out 04-analysis/results
 
-This script must not be run on real data before the freeze. Any difference
+This script must not be run on real data before the freeze. The one exception is the
+trial run of prepare.py --freeze, which shows and keeps no result (section 5.3). Any difference
 between it and section 6 is an error in one of them. Its primary H1 and Q1
 calculations were checked against the simulation's procedure
 (02-model/power_simulation.py) on simulated data, including suite turnover:
@@ -1046,8 +1047,8 @@ def index_analysis(raw):
     old = {(o["developer_id"], o["model_id"]): o["ln_c"] for o in first}
     out["moved"] = middle([abs(o["ln_c"] - old[o["developer_id"], o["model_id"]]) / math.log(2)
                            for o in cap if o["frontier"] and o["eligible"]])
-    bend = raw["study"].get("secondary_bend")
-    if not bend:
+    bend = prep.index_bend(raw["study"])
+    if bend is None:
         out["bend"] = dict(applies=False, reason="the bend was not measured at the lock")
         return out
     ends = []
@@ -1072,10 +1073,9 @@ def report_index(x):
     if x.get("edition"):
         L += ["All values are from the edition of %s, the newest of %d saved copies that still has at least 80%% of the known frontier models%s. "
               "It has %d of the %d frontier models known by its date, and of the %d known from all copies up to L + 66 months. "
-              "Methods of the index in the records: %s. Developers on the list: %d. Frontier models left out because this edition has no value for them: %s. "
-              "Models with a value but without a record in `capability.csv` (not in these counts): %s." % (
+              "Methods of the index in the records, whatever their date: %s. Developers on the list: %d. Frontier models left out because this edition has no value for them: %s." % (
                   x["edition"], x["copies"], " (newer copies passed over: %s)" % ", ".join(x["passed_over"]) if x["passed_over"] else "",
-                  x["covered"], x["known_then"], x["known_at_freeze"], ", ".join(x["methods"]) or "none", x["developers"], ", ".join(x["left_out"]) or "none", ", ".join(x["without_record"]) or "none"), ""]
+                  x["covered"], x["known_then"], x["known_at_freeze"], ", ".join(x["methods"]) or "none", x["developers"], ", ".join(x["left_out"]) or "none"), ""]
     if not x["applies"]:
         return L + ["**Not computed:** %s." % x["reason"], ""]
     q, f, b = x["q1"], x["q1_first_published"], x["bend"]
@@ -1089,12 +1089,30 @@ def report_index(x):
         L += ["| %+.1f%% | %s | %s |" % (100 * e["change"], index_label(e["outcome"]), fmt_interval(e)) for e in b["ends"]]
         L += ["", "The bend was measured before the lock, on models with index values from %.1f to %.1f. Of the %d frontier models here, %d lie above "
               "that range and %d below. Whether the bend holds outside it, or after a change of the index's method, is not known. Agreement at both "
-              "ends does not prove agreement in between, and says nothing certain about capability." % (
+              "ends does not prove agreement in between, and says nothing certain about capability. The two ends come from the 95%% interval of the "
+              "squared term, divided by the fitted slope as if that were known: they are test values, not a full interval for the bend." % (
                   b["index_low"], b["index_high"], b["models"], b["above"], b["below"]), ""]
     m = x["moved"]
     L += ["Between a model's first published value and this edition, the value moved by %s index points (median of %d frontier models; "
           "largest %s)." % ("%.2f" % m["median"], m["n"], "%.2f" % m["highest"]) if m["n"] else "No frontier model after L.", ""]
     return L + report_descriptive(x["descriptive"], index=True)
+
+
+def combined_use(cap, recs, versions):
+    """How many frontier figures on these versions are in the study period, in the windows of
+    H1's regression, and in Q1's fits (GPT-6.2 check of the fixes, D3)."""
+    n = dict(study=0, h1=0, q1=0)
+    windows = {(r["dev"], r["w"]) for r in recs}
+    for dev, models in models_by(cap).values():
+        pts = [p for p in models if 0 < p[0] <= T_END]
+        keep = q1_keep([p[0] for p in pts], [str(p[2]) for p in pts]) if pts else []
+        fitted = not q1_count_reason([p for p, k in zip(pts, keep) if k])
+        for p, k in zip(pts, keep):
+            if p[2] in versions:
+                n["study"] += 1
+                n["h1"] += (dev, int(p[0])) in windows
+                n["q1"] += bool(k and fitted)
+    return n
 
 
 def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
@@ -1135,9 +1153,9 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
     if data_dir is not None or raw is not None:
         # section 6.5, 13: without METR's horizons on combined suites
         every = raw if raw is not None else prep.load_raw(data_dir)
-        combined, unlisted = prep.combined_versions(every)
+        combined = prep.combined_versions(every)
         alt = prep.prepare(data_dir, raw=prep.without_versions(every, combined))
-        sens["13_without_combined_suites"] = dict(versions=combined, unlisted=unlisted, h1=run_h1(alt["capability"], alt["boundaries"])[0],
+        sens["13_without_combined_suites"] = dict(versions=combined, used=combined_use(cap, recs if h1["estimate"] is not None else [], combined), h1=run_h1(alt["capability"], alt["boundaries"])[0],
                                                   q1=run_q1(alt["capability"]))
     sens["8_lagged_dZ"] = run_h1(cap, bnd, lagged=True)[0]
     sens["10_versions_as_units"] = dict(h1=run_h1(cap, bnd, by_version=True)[0],
@@ -1177,11 +1195,19 @@ def report(res, manifest_note):
          ""]
     alt = res.get("sensitivity", {}).get("13_without_combined_suites")
     if alt and alt["versions"]:
-        L += ["**Warning: very uncertain figures (section 3.1).** These results use METR's horizons on combined suites (%s). Their published "
-              "intervals are very wide and the analysis does not use them, and the lock grids did not test errors this large. In a later "
-              "simulation with such errors and changing benchmark versions, about 34 to 44%% of Q1's \"supported\" and \"contradicted\" were "
-              "wrong if every figure was this uncertain, and 8 to 20%% if only those on the newest version were. **Without these figures (sensitivity analysis 13; decides nothing): H1 %s, %s; Q1 %s, %s.**" % (
-                  ", ".join(alt["versions"]), h1_label(alt["h1"]["outcome"]), fmt_interval(alt["h1"]),
+        n = alt["used"]
+        L += [("**Warning: very uncertain figures (section 3.1).** The records hold METR's horizons on combined suites (%s): %d frontier "
+               "figures in the study period, of which %d are in H1's regression and %d in Q1's fits. Their published "
+               "intervals are very wide and the analysis does not use them, and the lock grids did not test errors this large. In "
+               "simulated scenarios with such errors, chosen by the author, wrong decisions were at most 2.575%% of all runs, mainly because Q1 rarely answered. With "
+               "changing benchmark versions, about 34 to 44%% of the answers Q1 did give were wrong if every figure was this uncertain, and 8 to 20%% "
+               "if only those on the newest version were. None of these numbers is the probability that a result of this study is wrong. "
+               if n["h1"] or n["q1"] else
+               "**METR's horizons on combined suites (section 3.1).** The records hold such figures (%s): %d frontier figures in the study period, but %d "
+               "are in H1's regression and %d in Q1's fits. A model with such a figure is not counted on an older version, so they can still matter. ")
+              % (", ".join(alt["versions"]), n["study"], n["h1"], n["q1"]) +
+              "**Without these figures (sensitivity analysis 13; the list of developers stays the same; decides nothing): H1 %s, %s; Q1 %s, %s.**" % (
+                  h1_label(alt["h1"]["outcome"]), fmt_interval(alt["h1"]),
                   q1_label(alt["q1"]["outcome"]), fmt_interval(alt["q1"])), ""]
     L += ["**Q1's assumption (section 6.3).** Q1 assumes that the benchmark has no error that grows or shrinks over time "
           "for all developers alike, for example because test tasks leak into training data. Such an error looks like "
@@ -1278,9 +1304,8 @@ def report(res, manifest_note):
                   q1_label(q1["outcome"]), fmt_interval(q1))]
         if "13_without_combined_suites" in s:
             x = s["13_without_combined_suites"]
-            L += ["", "**13. Without METR's horizons on combined suites:** versions left out: %s.%s" % (
-                ", ".join(x["versions"]) or "none, so this equals the primary analysis",
-                " **Versions without a row in `suite_versions.csv`, so not checked: %s.**" % ", ".join(x["unlisted"]) if x["unlisted"] else "")]
+            L += ["", "**13. Without METR's horizons on combined suites:** versions left out: %s. The list of developers stays the "
+                  "same, also for one that is on it only because of such a figure." % (", ".join(x["versions"]) or "none, so this equals the primary analysis")]
         lf = s["3_level_form"]
         L += ["", "**3. Level form:** " + (", ".join("%s %s" % (k, fmt_interval(lf[k])) for k in ("phi_minus_1", "lambda", "mu"))
                                            if "lambda" in lf else lf.get("reason", "not estimable")), ""]
@@ -1325,6 +1350,24 @@ def report(res, manifest_note):
     return "\n".join(L) + "\n"
 
 
+def outputs(data_dir, digest, n_files, changes):
+    """The analysis of the prepared data and its two result files, as text: (results, JSON,
+    Markdown). Also used by the trial run before the freeze, so that it takes the same path."""
+    cap, bnd = load_processed(data_dir)
+    res = analyse(cap, bnd, data_dir=data_dir)
+    res["manifest_sha256"] = digest
+    note = ("Data and code checked against the frozen manifest (%d files). SHA-256 of the manifest: `%s`. It equals "
+            "the value given on the command line; compare it with the critic review of the freeze and the tag "
+            "`data-freeze-v1`." % (n_files, digest))
+    res["environment"] = prep.environment()
+    res["environment_changes"] = changes
+    note += " Software: %s; %s." % (
+        ", ".join("%s %s" % kv for kv in res["environment"].items()),
+        "**differs from the freeze: %s**" % ", ".join("%s was %s" % (k, v[0]) for k, v in res["environment_changes"].items())
+        if res["environment_changes"] else "the same versions as at the freeze")
+    return res, json.dumps(res, indent=2, default=str) + "\n", report(res, note)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     root = Path(__file__).resolve().parents[1]
@@ -1338,22 +1381,11 @@ def main():
     digest = prep.manifest_digest(a.data)
     if digest != a.approved_manifest.strip().lower():
         raise SystemExit("MANIFEST.json is not the approved one: its SHA-256 is %s" % digest)
-    cap, bnd = load_processed(a.data)
-    res = analyse(cap, bnd, data_dir=a.data)
+    res, as_json, as_text = outputs(a.data, digest, len(man), prep.environment_changes(a.data))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    res["manifest_sha256"] = digest
-    note = ("Data and code checked against the frozen manifest (%d files). SHA-256 of the manifest: `%s`. It equals "
-            "the value given on the command line; compare it with the critic review of the freeze and the tag "
-            "`data-freeze-v1`." % (len(man), digest))
-    res["environment"] = prep.environment()
-    res["environment_changes"] = prep.environment_changes(a.data)
-    note += " Software: %s; %s." % (
-        ", ".join("%s %s" % kv for kv in res["environment"].items()),
-        "**differs from the freeze: %s**" % ", ".join("%s was %s" % (k, v[0]) for k, v in res["environment_changes"].items())
-        if res["environment_changes"] else "the same versions as at the freeze")
-    (out / "confirmatory_results.json").write_text(json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8")
-    (out / "confirmatory_results.md").write_text(report(res, note), encoding="utf-8")
+    (out / "confirmatory_results.json").write_text(as_json, encoding="utf-8")
+    (out / "confirmatory_results.md").write_text(as_text, encoding="utf-8")
     print("H1: %s%s | Q1: %s" % (h1_label(res["h1"]["outcome"]),
                                  " (reading: %s)" % res["h1"]["reading"] if res["h1"].get("reading") else "",
                                  q1_label(res["q1"]["outcome"])))

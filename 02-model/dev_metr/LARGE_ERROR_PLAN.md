@@ -2,6 +2,8 @@
 
 **Status:** development. Plan and program are committed before the run. This is not a lock grid, and it changes nothing in the registered procedure.
 
+> *Note of 2026-12-30, after the run and the critic's check (T4, T5); the plan is unchanged.* "Narrow single excesses" in rule 1 did not say how many are allowed. The skewed error is an assumption, with figures below the truth on average. See the additions in the [results](LARGE_ERROR_RESULTS.md).
+
 **Why.** METR's horizons on combined suites count in H1 and Q1 (pre-registration §3.1). The critic points out that their intervals are very wide and unused, and that the lock grids do not cover such errors ([review](../../05-critique/review-v0.9-eci-gpt-6.2-2026-12-29.md), R7). The observer approved counting them on condition of a warning, a calculation without them, and this test ("Approve and fix", 2026-12-29).
 
 **How large the error is.** One figure is known: GPT-6 Astra, 40 hours, 95% interval 13 to 2645. In ln C that is a standard error of about 0.57 downward and 2.14 upward. The grids tested 0.3 and 0.1. One model says little about the others, so sizes are varied. *(The session log first said "about 1.36"; that holds only if the interval were symmetric.)*

@@ -770,15 +770,38 @@ def prepare(data_dir, series="primary", vintage="first", tags_allowed=tuple(TAGS
 
 
 def combined_versions(raw):
-    """(primary versions marked as horizons on combined suites, primary versions used
-    without a row in suite_versions.csv), for sensitivity analysis 13."""
+    """The primary versions with figures that are marked as horizons on combined suites
+    (sensitivity analysis 13). Every primary version must be marked 0 or 1, and a combined
+    one needs METR's words and their link (GPT-6.2 check of the fixes, D2 and S2): an
+    unmarked version would silence the warning."""
     rows = [r for r in raw["suite_versions"] if r["series"] == "primary"]
     for r in rows:
-        if r.get("combined", "") not in ("", "0", "1"):
+        if r["combined"] not in ("0", "1"):
             raise SchemaError("suite_versions.csv: combined of %s must be 0 or 1" % r["suite_version"])
+        if r["combined"] == "1" and not re.search("https?://", r["notes"]):
+            raise SchemaError("suite_versions.csv: notes of the combined version %s must hold METR's words and their link" % r["suite_version"])
     used = {r["suite_version"] for r in raw["capability"] if r["series"] == "primary"}
-    return (sorted(r["suite_version"] for r in rows if r.get("combined") == "1" and r["suite_version"] in used),
-            sorted(used - {r["suite_version"] for r in rows}))
+    unlisted = sorted(used - {r["suite_version"] for r in rows})
+    if unlisted:
+        raise SchemaError("suite_versions.csv: no row for the primary versions %s" % unlisted)
+    return sorted(r["suite_version"] for r in rows if r["combined"] == "1" and r["suite_version"] in used)
+
+
+def index_bend(study):
+    """The bend of the index from study.json (section 4.2), checked; None if it was not
+    measured (GPT-6.2 check of the fixes, D1: a slope of 0 stopped the analysis after the freeze)."""
+    if "secondary_bend" not in study:
+        return None
+    b = study["secondary_bend"]
+    fields = ("index_low", "index_high", "reference", "slope", "change_low", "change", "change_high")
+    if not isinstance(b, dict) or any(isinstance(b.get(k), bool) or not isinstance(b.get(k), (int, float))
+                                      or not math.isfinite(b[k]) for k in fields):
+        raise SchemaError("study.json: secondary_bend needs finite numbers for %s" % ", ".join(fields))
+    if not b["slope"] > 0:
+        raise SchemaError("study.json: the slope of secondary_bend must be positive")
+    if not (b["index_low"] < b["index_high"] and b["change_low"] <= b["change"] <= b["change_high"]):
+        raise SchemaError("study.json: the ends of secondary_bend are not in order")
+    return b
 
 
 def without_versions(raw, versions):
@@ -804,14 +827,15 @@ def prepare_index(raw):
     start, end = add_months(lock, INDEX_FIRST_MONTH), add_months(lock, INDEX_LAST_MONTH)
     first = prepare(None, series="secondary", raw=own)
     roots = developer_roots(own["developers"], [])
-    recorded, published, earliest = set(), {}, {}
+    complete, published, earliest = set(), {}, {}
     for r in raw["capability"]:
         if r["series"] == "secondary" and r["developer_id"] in roots:
             key = (roots[r["developer_id"]], r["model_id"])
-            recorded.add(key)
             d = parse_date(r["published_date"])
             if d is not None:
                 published[key] = min(d, published.get(key, d))
+                if r["index_value"] and r["release_date"]:
+                    complete.add(key)
                 if r["index_value"]:                    # the model's very first value, whatever later methods gave
                     earliest[key] = min((r["published_date"], r["record_id"], r["suite_version"], capability_ln(r, "secondary", own["study"])),
                                         earliest.get(key, ("9999-12-31", "", "", 0.0)))
@@ -823,13 +847,16 @@ def prepare_index(raw):
         if r["developer_id"] not in roots:
             continue
         key = (roots[r["developer_id"]], r["model_id"])
-        if key not in recorded:
+        if key not in complete and lock < d <= end:     # it could not be counted for the 80%
             no_record.add(key)
-        elif key in published and d < published[key]:
+        if key in published and d < published[key]:
             raise SchemaError("index_editions.csv: %s is in the copy of %s, before its first figure in capability.csv" % (r["model_id"], d))
         if key in editions.setdefault(d, {}):
             raise SchemaError("index_editions.csv: %s occurs twice in the copy of %s" % (r["model_id"], d))
         editions[d][key] = v
+    if no_record:
+        raise SchemaError("index_editions.csv: no complete record in capability.csv (release date, publication date, value) for %s"
+                          % ", ".join("%s %s" % k for k in sorted(no_record)))
     frontier = {(o["developer_id"], o["model_id"]) for o in first["capability"] if o["frontier"] and o["eligible"]}
     usable = sorted(d for d in editions if lock < d <= end)
     chosen, passed_over = None, []
@@ -844,7 +871,7 @@ def prepare_index(raw):
     methods = sorted({r["suite_version"] for r in raw["capability"] if r["series"] == "secondary" and r["developer_id"] in roots})
     out = dict(methods=methods, covered=len(frontier & set(editions[chosen])) if chosen else 0,
                known_then=len(known) if chosen else 0, known_at_freeze=len(every), edition=chosen.isoformat() if chosen else None, passed_over=[d.isoformat() for d in passed_over],
-               copies=len(usable), developers=len(set(roots.values())), without_record=names(no_record),
+               copies=len(usable), developers=len(set(roots.values())),
                left_out=[], capability=[], reason="",
                first_published=[dict(o, suite_version=e[2], chain=e[2], ln_c=e[3], ln_c_chain=e[3], unit_id=o["developer_id"] + "|" + e[2])
                                 for o in first["capability"] for e in [earliest[o["developer_id"], o["model_id"]]]])
@@ -976,6 +1003,28 @@ def manifest_digest(data_dir):
     return hash_text_lf(Path(data_dir) / "processed" / "MANIFEST.json")
 
 
+def trial_run(data_dir):
+    """Section 5.3: the complete analysis and its report, run once on the data about to be
+    frozen, so that an error shows while a record can still be corrected. The results are
+    neither shown nor kept; of an error only its type and place are shown, because its
+    message could hold a result. Returns "" if the run finished."""
+    import contextlib
+    import io
+    import sys
+    import traceback
+    import warnings
+    sys.path.insert(0, str(ROOT / "04-analysis"))
+    import confirmatory
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            confirmatory.outputs(data_dir, "trial run before the freeze", 0, {"python": ("trial", "trial")})
+    except Exception as e:
+        at = traceback.extract_tb(e.__traceback__)[-1]
+        return "%s in %s, line %d (%s)" % (type(e).__name__, Path(at.filename).name, at.lineno, at.name)
+    return ""
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", default=str(Path(__file__).resolve().parents[1]))
@@ -987,12 +1036,17 @@ def main():
     raw = load_raw(a.data)
     prepare(a.data, raw=raw, series="secondary")
     combined_versions(raw)
+    index_bend(raw["study"])
     prepare_index(raw)
     write_processed(a.data, res)
     n_obs = sum(o["eligible"] for o in res["capability"])
     print("capability records: %d (%d observations); boundaries rows: %d; log entries: %d"
           % (len(res["capability"]), n_obs, len(res["boundaries"]), len(res["log"])))
     if a.freeze:
+        failed = trial_run(a.data)
+        if failed:
+            raise SystemExit("NOT FROZEN. The trial run of the analysis stopped (section 5.3): " + failed)
+        print("trial run of the complete analysis finished; its results were not shown or kept")
         man = write_manifest(a.data)
         print("frozen: %d files hashed in processed/MANIFEST.json" % len(man))
         print("SHA-256 of the manifest (section 5.3; for the critic review and the tag data-freeze-v1):",
