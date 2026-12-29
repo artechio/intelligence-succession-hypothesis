@@ -1451,10 +1451,29 @@ def test_without_combined_suites():
     res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
     s = res["sensitivity"]["13_without_combined_suites"]
     assert s["versions"] == [] and s["q1"]["estimate"] == res["q1"]["estimate"] and "**Warning: very uncertain figures" not in conf.report(res, "")
+    assert s["h1"] == res["h1"]
     raw["suite_versions"][1]["combined"] = "yes"
     refused(lambda: prep.combined_versions(raw), "0 or 1")
     raw["suite_versions"] = []
     assert prep.combined_versions(raw)[1] == ["both", "old"]
+
+
+def test_without_combined_suites_when_little_is_left():
+    """All figures, or all of one developer, are on combined suites: a reason, not an error."""
+    for only in ("ABC", "A"):
+        raw = base_raw(("A", "B", "C"))
+        for d, dev in enumerate("ABC"):
+            for j in range(12):
+                day = LOCK + timedelta(days=20 + 95 * j + d)
+                add_model(raw, dev, "m%d" % j, day, math.exp(1.4 * prep.study_time(day, B) + .2 * math.sin(j + d)), version="both" if dev in only else "old")
+        raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i, combined=i) for i, v in enumerate(("old", "both"))]
+        raw["suite_versions"] = [dict(r, combined=str(r["combined"])) for r in raw["suite_versions"]]
+        p = prep.prepare(None, raw=raw)
+        res = conf.analyse(p["capability"], p["boundaries"], raw=raw)
+        s = res["sensitivity"]["13_without_combined_suites"]
+        assert s["h1"]["outcome"] == s["q1"]["outcome"] == conf.NOT_ID and "fewer than 3" in s["q1"]["reason"]
+        assert "Q1 not identifiable" in conf.report(res, "")
+    assert conf.index_label("inconclusive").endswith(conf.Q1_ASSUMPTION) and conf.index_label(conf.NOT_ID) == conf.NOT_ID
 
 
 def test_malformed_index_file_stops_before_the_freeze():

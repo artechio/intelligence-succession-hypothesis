@@ -1003,7 +1003,9 @@ INDEX_OUTCOME = {"supported": "above the threshold", "contradicted": "at or belo
 
 def index_label(outcome):
     """Section 4.2: words of its own, so that the table cannot be read as a result of Q1."""
-    return "%s on the index's scale, %s" % (INDEX_OUTCOME[outcome], Q1_ASSUMPTION) if outcome in INDEX_OUTCOME else outcome
+    if outcome in (NOT_ID, "not possible"):
+        return outcome
+    return "%s on the index's scale, %s" % (INDEX_OUTCOME.get(outcome, outcome), Q1_ASSUMPTION)
 
 
 def straighten(cap, bend, change):

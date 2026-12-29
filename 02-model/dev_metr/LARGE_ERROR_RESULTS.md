@@ -2,7 +2,7 @@
 
 **Status:** development, run once on 2026-12-29 with the [plan](LARGE_ERROR_PLAN.md) and program of commit `802008f`, pushed before the run. Not a lock grid. Full table: [`dev_large_error.log`](dev_large_error.log). Nothing in the registered procedure changed.
 
-**In short.** Counted over all runs, wrong decisions stay rare: at most 2.35%. But this is mostly because Q1 seldom answers. **When benchmark versions change and the errors are this large, about 34 to 44% of the answers Q1 does give are wrong.** If only the newest version has such errors, it is 8 to 20%; with the errors the grids assume, 5 to 19%. With one benchmark version throughout the problem is much smaller. H1's rate of false "supported" stays within its limit everywhere (at most 1.75%).
+**In short.** With errors this large Q1 seldom answers: with three developers and changing versions, in 0.3 to 0.9% of runs. That is the main reason why wrong decisions stay rare when counted over all runs: at most 2.35% in one direction, 2.6% in both together. **When benchmark versions change and the errors are this large, about 34 to 44% of the answers Q1 does give are wrong.** If only the newest version has such errors, it is 8 to 20%; with the errors the grids assume, 5 to 19%. With one benchmark version throughout the problem is much smaller. H1's rate of false "supported" stays within its limit everywhere (at most 1.75%).
 
 ## By the rules fixed before the run
 
@@ -12,7 +12,7 @@
 | "Growing" and "growing skew" | Four of 34 cells over, by at most 0.68 points, all with 10 developers |
 | Control (errors as in the grids) | No rate over; five published grid blocks repeated exactly |
 
-So rule 1 applies, with the addition of rule 3: **the author recommends that the figures stay in H1 and Q1, with a new known limit.** 6 of 452 rates are over the limit, and they are not spread at random: five of the six are in cells with changing versions, all six are the interval lying above its target. With 4,000 runs a cell the size of such small excesses is not well known.
+The plan's rule 1 allows "narrow single excesses"; rule 2 needs "more than one percentage point in any cell" or "three or more cells". Two narrow cells fall under rule 1, one short of rule 2. So rule 1 applies, with the addition of rule 3: **the author recommends that the figures stay in H1 and Q1, with a new known limit.** 6 of 452 rates are over the limit, and they are not spread at random: five of the six are in cells with changing versions, all six are the interval lying above its target. With 4,000 runs a cell the size of such small excesses is not well known.
 
 **The rules did not use the share of wrong answers,** although the plan reports it. That share is the worst result here. It does not change what the rules say; it is the reason for the warning next to the primary results.
 
