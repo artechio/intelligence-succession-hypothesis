@@ -1038,6 +1038,17 @@ def trial_run(data_dir):
     return ""
 
 
+def one_figure(raw):
+    """Section 3.1: a publication gives one figure per model and version. Two records with the same
+    date used to be ordered by record_id, so their names decided which was the first published."""
+    seen, roots = {}, developer_roots(raw["developers"], [])
+    for r in raw["capability"]:
+        key = (roots.get(r["developer_id"], r["developer_id"]),) + tuple(r[k] for k in ("series", "model_id", "suite_version", "published_date"))
+        if seen.setdefault(key, r["record_id"]) != r["record_id"]:
+            raise SchemaError("capability.csv: %s and %s are two figures for the same model, version and publication date; only the publisher's main result is entered"
+                              % (seen[key], r["record_id"]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", default=str(Path(__file__).resolve().parents[1]))
@@ -1049,6 +1060,7 @@ def main():
     raw = load_raw(a.data)
     prepare(a.data, raw=raw, series="secondary")
     combined_versions(raw)
+    one_figure(raw)
     index_bend(raw["study"])
     prepare_index(raw)
     write_processed(a.data, res)

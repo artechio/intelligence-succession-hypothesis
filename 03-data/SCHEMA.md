@@ -1,6 +1,6 @@
 # Data schema
 
-**Status:** 🟡 Draft for pre-registration v0.8 (not yet locked)
+**Status:** 🟡 Draft for pre-registration v0.9 (not yet locked)
 
 This file defines the raw data files for the confirmatory analysis. It implements sections 3.1–3.4, 5.1 and 5.2 of the [pre-registration](../00-preregistration/hypothesis.md). [`scripts/prepare.py`](scripts/prepare.py) applies those rules mechanically; [`04-analysis/confirmatory.py`](../04-analysis/confirmatory.py) runs section 6 on its output. Any difference between this file, the scripts and the pre-registration is an error in one of them.
 
@@ -74,6 +74,8 @@ Records for an organisation not in this list are excluded and logged.
 | `ci_low_minutes`, `ci_high_minutes` | Published interval, recorded but not used |
 | `published_date` | Date this figure was first published. For the ECI: the date of the snapshot it was copied from |
 | `source_url`, `notes` | For the ECI: the snapshot file name |
+
+**One figure per model and publication:** METR's main result (pre-registration §3.1; author's proposal, 2026-12-30). `notes` names it in METR's words, and holds METR's own doubts about it. `prepare.py` stops if a model has two records on the same version with the same publication date, on either series.
 
 **ECI records** are copied from each snapshot. A model whose value changes between snapshots gets a new record with the later snapshot's date (one record per model and value change). For the copies that count in `index_editions.csv`, `prepare.py` checks this and stops if a copy and the model's newest record by that day differ (since 2026-12-30).
 
@@ -170,7 +172,7 @@ Every exclusion, every series used, every S, K and H figure used and every capab
 
 ## 4. The developer list at L
 
-The list is defined by a rule (section 5.2) that refers to L. It is therefore filled in **at lock**, from METR's published results for the 12 months before L, and committed with the lock. It is not filled in now, because L is not yet known.
+The list is defined by a rule (section 5.2) that refers to L. It is therefore filled in **at lock**, from METR's published results for the 12 months before L, and committed with the lock. It is not filled in now, because L is the day of the tag. "The 12 months before L" run from the same day a year earlier up to the day before L. [`scripts/lock_files.py`](scripts/lock_files.py) writes the lists and the overlap file; the steps are in [`LOCK_DAY.md`](../00-preregistration/LOCK_DAY.md). *(Author's proposal, 2026-12-30.)*
 
 ---
 

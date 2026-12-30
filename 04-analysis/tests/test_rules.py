@@ -1608,6 +1608,27 @@ def test_bend_record_is_checked():
         refused(lambda: prep.index_bend(dict(secondary_bend=bad)), "finite numbers")
 
 
+def test_one_figure_per_model_and_publication():
+    """Section 3.1: of two figures published together, the record's name used to choose."""
+    raw = base_raw(("A",))
+    day = LOCK + timedelta(days=100)
+    for minutes, rid in ((678, "x"), (4260, "a")):
+        add_model(raw, "A", "m", day, minutes)
+        raw["capability"][-1]["record_id"] = rid
+    chosen = lambda: [o["record_id"] for o in prep.prepare(None, raw=raw)["capability"]]  # noqa: E731
+    assert chosen() == ["a"]                      # the defect: the name decides, not the publisher
+    try:
+        prep.one_figure(raw)
+        raise AssertionError("two figures accepted")
+    except prep.SchemaError as e:
+        assert "x and a" in str(e)
+    raw["capability"][1].update(published_date=(day + timedelta(days=30)).isoformat())
+    prep.one_figure(raw)                          # a later correction is a new record
+    assert chosen() == ["x"]
+    raw["capability"][1].update(published_date=raw["capability"][0]["published_date"], suite_version="2")
+    prep.one_figure(raw)                          # the same day on another version
+
+
 def test_freeze_needs_a_finished_trial_run():
     """GPT-6.2 check of the fixes, D1: with a slope of 0 the freeze succeeded and the analysis stopped.
     Both programs are run as commands. Also: an error in the analysis itself stops the freeze, and no result is shown."""

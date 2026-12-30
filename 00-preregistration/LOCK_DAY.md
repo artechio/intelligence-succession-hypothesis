@@ -1,0 +1,44 @@
+# Steps of the lock day
+
+**Status:** author's proposal, 2026-12-30; not yet approved. **Target date: 2027-01-05.** Nothing here is done before the observer says so. L is the day the tag `prereg-v1` is created. If that is another day, steps 1 to 6 are done again for it, because the lists depend on L.
+
+**Before the day.** The critic's review of the final version is answered and the observer has approved the open proposals (pre-registration §10).
+
+| | When | Who | Step |
+|---|---|---|---|
+| 1 | the day before | Author | Read METR's [time-horizon page](https://metr.org/time-horizons/), [updates](https://metr.org/blog/), [reports](https://metr.org/risk-assessment/) and [notes](https://metr.org/notes/), and Epoch's [changelog](https://epoch.ai/data/eci-documentation/changelog), for anything new since 2026-12-30. A new horizon or method change is added to `lock_files.py` or the texts, and shown to the observer |
+| 2 | the day before | Author | Download the two files below, after the observer's go-ahead. Record their SHA-256 |
+| 3 | the day before | Author | Write `raw/metr_changes.md` and `raw/index_changes.md`: the publishers' present words on tasks or benchmarks, weights and calculation, with links and date. Later changes are compared with these |
+| 4 | L | Author | `lock_files.py` (below): both lists of developers, the models with both measures, empty raw files |
+| 5 | L | Author | `calibrate_secondary.py`: k and the bend, or the finding that k cannot be set |
+| 6 | L | Author | `prepare.py`, **without** `--freeze`: must report 0 records. All tests. Commit |
+| 7 | L | Author | Show the observer the commit, both lists, k and the bend |
+| 8 | L | **Observer** | **Approves this commit explicitly,** with the points below |
+| 9 | L | Author | Change the status lines to "locked", commit, create the tag `prereg-v1` on that commit, push. Only the status lines may differ from what was approved. The tag's date must be L (UTC) |
+| 10 | from the day after L | Author | First monthly copy of the ECI, at the latest one month after L. Data collection begins |
+
+**Files.** `https://epoch.ai/data/eci_scores.csv` (about 36 KB on 2026-12-27) and `https://metr.org/assets/benchmark_results_1_1.yaml` (about 16 KB).
+
+```
+python 03-data/scripts/lock_files.py --lock 2027-01-05 --eci eci_scores.csv --eci-date 2027-01-04 --metr benchmark_results_1_1.yaml --out 03-data
+python 03-data/scripts/calibrate_secondary.py 03-data/raw/secondary_calibration_overlap.csv --study 03-data/raw/study.json
+python 03-data/scripts/prepare.py
+```
+
+## What stops the lock
+
+- Fewer than three developers on METR's list. By what is known on 2026-12-30 there are three up to a lock on 2027-02-19.
+- A name that the tables of `lock_files.py` do not know, or any failing test.
+- An unanswered finding of the critic that must be fixed before the lock.
+- No explicit approval.
+
+**k failing does not stop it.** The registered consequence applies: H1 is not computed on the ECI, and the bend is "not known" (§§3.1, 4.2).
+
+## What the observer approves in step 8
+
+1. The study in this commit, with both lists, k and the bend.
+2. That it is a conditional observational study which will **probably give no formal answer** (§6.7; known limits 5 and 6).
+3. That H1 can be supported but never contradicted (§7.1).
+4. That Q1 measures acceleration only within a benchmark version (§2).
+
+After the tag, every change is an amendment ([`AMENDMENTS.md`](AMENDMENTS.md)).

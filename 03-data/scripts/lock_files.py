@@ -1,0 +1,172 @@
+"""Write the raw files that belong to the lock (pre-registration, sections 3.1, 4.2 and
+5.2; steps in 00-preregistration/LOCK_DAY.md). It chooses nothing: names that are not
+in the tables below stop it.
+
+    python 03-data/scripts/lock_files.py --lock 2027-01-05 --eci eci_scores.csv \\
+        --eci-date 2027-01-04 --metr benchmark_results_1_1.yaml --out 03-data
+
+--eci:   Epoch's file (https://epoch.ai/data/eci_scores.csv), the last copy before L
+--metr:  METR's data file for Time Horizon 1.1 (https://metr.org/assets/benchmark_results_1_1.yaml)
+
+It needs PyYAML to read METR's file; the frozen analysis does not. It writes OUT/raw/:
+study.json with the lock date, the two lists of developers, the models with both
+measures for calibrate_secondary.py, copies of both files, and the other raw files
+with their header only. It refuses to write into a raw folder that exists.
+"""
+
+import argparse
+import csv
+import json
+import shutil
+from datetime import date
+from pathlib import Path
+
+TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
+ECI_URL = "https://epoch.ai/data/eci_scores.csv"
+METR_URL = "https://metr.org/assets/benchmark_results_1_1.yaml"
+MIN_DEVELOPERS = 3
+
+# METR's name -> the same model in Epoch's file; None if Epoch's file does not have it.
+# Never the nearest variant. Fixed from the names alone (04-analysis/exploratory/eci_check.py).
+PAIRS = {
+    "claude_3_opus_inspect": "Claude 3 Opus", "claude_3_5_sonnet_20240620_inspect": "Claude 3.5 Sonnet",
+    "claude_3_5_sonnet_20241022_inspect": "Claude 3.5 Sonnet (October 2024)", "claude_3_7_sonnet_inspect": "Claude 3.7 Sonnet",
+    "claude_4_opus_inspect": "Claude Opus 4", "claude_4_1_opus_inspect": "Claude Opus 4.1",
+    "claude_opus_4_5_inspect": "Claude Opus 4.5", "claude_opus_4_6_inspect": "Claude Opus 4.6",
+    "gemini_3_pro": "Gemini 3 Pro", "gemini_3_1_pro": "Gemini 3.1 Pro", "gpt_4": "GPT-4 (Mar 2023)",
+    "gpt_4_1106_inspect": "GPT-4 Turbo (Nov 2023)", "gpt_4_turbo_inspect": "GPT-4 Turbo (Apr 2024)",
+    "gpt_4o_inspect": "GPT-4o (May 2024)", "gpt_5_2025_08_07_inspect": "GPT-5", "gpt_5_2": "GPT-5.2", "gpt_5_4": "GPT-5.4",
+    "o1_preview": "o1-preview", "o1_inspect": "o1", "o3_inspect": "o3",
+    "claude_mythos_preview_early_inspect": None, "davinci_002": None, "gpt2": None, "gpt_3_5_turbo_instruct": None,
+    "gpt_5_1_codex_max_inspect": None, "gpt_5_3_codex": None}
+
+# main results on Time Horizon 1.1 that METR published only in a text (section 3.1)
+TEXT_FIGURES = [dict(key="gpt_5_6_sol", eci="GPT-5.6 Sol", minutes=11.3 * 60,
+                     url="https://metr.org/blog/2026-06-26-gpt-5-6-sol/")]
+
+# Epoch's names of organisations that belong together: name -> the name used here
+SAME = {"Google": "Google DeepMind"}
+
+
+def slug(name):
+    return "-".join("".join(c.lower() if c.isalnum() else " " for c in name).split())
+
+
+def org_of_metr(key):
+    for start, org in (("claude", "Anthropic"), ("gemini", "Google DeepMind"), ("gpt", "OpenAI"), ("o1", "OpenAI"),
+                       ("o3", "OpenAI"), ("davinci", "OpenAI")):
+        if key.startswith(start):
+            return org
+    raise SystemExit("no developer known for METR's model %s" % key)
+
+
+def org_of_epoch(name):
+    first = name.split(",")[0].strip()                 # a joint model counts for the first named (section 4.2)
+    return SAME.get(first, first)
+
+
+def in_window(day, lock):
+    """The 12 months before L: from the same day a year earlier up to the day before L."""
+    try:
+        start = lock.replace(year=lock.year - 1)
+    except ValueError:                                 # 29 February
+        start = date(lock.year - 1, 2, 28)
+    return start <= day < lock
+
+
+def newest(models, lock):
+    """models: (organisation, release date, model). The last release in the window, per organisation."""
+    out = {}
+    for org, day, model in models:
+        if in_window(day, lock) and (org not in out or (day, model) > out[org]):
+            out[org] = day, model
+    return out
+
+
+def build(lock, eci_rows, metr):
+    eci = {r["Model"]: r for r in eci_rows if r["eci"] and r["date"] and r["Organization"]}
+    left_out = [r["Model"] for r in eci_rows if r["Model"] not in eci]
+    if len(eci) + len(left_out) != len(eci_rows):
+        raise SystemExit("a model occurs twice in Epoch's file")
+    unknown = sorted(set(metr) - set(PAIRS))
+    if unknown:
+        raise SystemExit("METR's file has models without an entry in PAIRS: %s" % ", ".join(unknown))
+    figures = [(k, date.fromisoformat(str(v["release_date"])), float(v["metrics"]["p50_horizon_length"]["estimate"]), PAIRS[k], METR_URL)
+               for k, v in metr.items()]
+    for f in TEXT_FIGURES:
+        if f["key"] in metr:
+            raise SystemExit("%s is now in METR's file too" % f["key"])
+        figures.append((f["key"], date.fromisoformat(eci[f["eci"]]["date"]), f["minutes"], f["eci"], f["url"]))
+    missing = [name for *_, name, _ in figures if name and name not in eci]
+    if missing:
+        raise SystemExit("not in Epoch's file under this name: %s" % ", ".join(missing))
+    cohort = newest([(org_of_metr(k), d, k) for k, d, *_ in figures], lock)
+    indexed = newest([(org_of_epoch(r["Organization"]), date.fromisoformat(r["date"]), m) for m, r in eci.items()], lock)
+    url = {k: u for k, *_, u in figures}
+
+    def rows(found, basis, source):
+        return [dict(developer_id=slug(org), name=org, parent_id="", inclusion_basis=basis, basis_date=day.isoformat(),
+                     basis_source_url=source(model), notes="last model released in the 12 months before L: %s" % model)
+                for org, (day, model) in sorted(found.items())]
+
+    aliases = {}
+    for m, r in eci.items():
+        if in_window(date.fromisoformat(r["date"]), lock):
+            aliases.setdefault(org_of_epoch(r["Organization"]), set()).add(r["Organization"])
+    index = rows(indexed, "indexed_12m_before_L", lambda m: ECI_URL)
+    for r in index:
+        r["notes"] += "; names in Epoch's file: %s" % " / ".join(sorted(aliases[r["name"]]))
+    overlap = [dict(model_id=k, developer_id=slug(org_of_metr(k)), release_date=d.isoformat(), eci=eci[name]["eci"],
+                    horizon_minutes=repr(minutes), source_url=u)
+               for k, d, minutes, name, u in sorted(figures, key=lambda f: (f[1], f[0])) if name and d < lock]
+    return rows(cohort, "measured_12m_before_L", lambda m: url[m]), index, overlap, left_out
+
+
+def write(path, columns, rows):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        w = csv.DictWriter(f, columns, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    for a in ("--lock", "--eci", "--eci-date", "--metr", "--out"):
+        ap.add_argument(a, required=True)
+    a = ap.parse_args()
+    lock, copied = date.fromisoformat(a.lock), date.fromisoformat(a.eci_date)
+    if not copied < lock:
+        raise SystemExit("the copy of the ECI must be from before L")
+    raw = Path(a.out) / "raw"
+    if raw.exists():
+        raise SystemExit("%s exists; nothing was written" % raw)
+    import yaml
+    with open(a.eci, encoding="utf-8", newline="") as f:
+        eci_rows = list(csv.DictReader(f))
+    metr = yaml.safe_load(Path(a.metr).read_text(encoding="utf-8"))["results"]
+    cohort, index, overlap, left_out = build(lock, eci_rows, metr)
+    if len(cohort) < MIN_DEVELOPERS:
+        raise SystemExit("only %d developers in METR's list: H1 and Q1 need %d. Nothing was written; the observer decides"
+                         % (len(cohort), MIN_DEVELOPERS))
+    (raw / "eci_snapshots").mkdir(parents=True)
+    (raw / "metr").mkdir()
+    shutil.copyfile(a.eci, raw / "eci_snapshots" / ("eci-%s.csv" % copied.isoformat()))
+    shutil.copyfile(a.metr, raw / "metr" / Path(a.metr).name)
+    for t in sorted(TEMPLATES.glob("*.csv")):
+        shutil.copyfile(t, raw / t.name)
+    columns = (TEMPLATES / "developers.csv").read_text(encoding="utf-8").strip().split(",")
+    write(raw / "developers.csv", columns, cohort)
+    write(raw / "index_developers.csv", columns, index)
+    write(raw / "secondary_calibration_overlap.csv",
+          ["model_id", "developer_id", "release_date", "eci", "horizon_minutes", "source_url"], overlap)
+    (raw / "study.json").write_bytes((json.dumps(dict(lock_date=lock.isoformat()), indent=2) + "\n").encode())
+    print("METR's list: %s" % "; ".join("%s (%s)" % (r["name"], r["basis_date"]) for r in cohort))
+    print("Epoch's list, %d: %s" % (len(index), "; ".join(r["name"] for r in index)))
+    print("METR's developers that the ECI does not cover: %s"
+          % (", ".join(sorted({r["name"] for r in cohort} - {r["name"] for r in index})) or "none"))
+    print("models with both measures: %d" % len(overlap))
+    print("rows of Epoch's file without value, date or organisation: %s" % (", ".join(left_out) or "none"))
+
+
+if __name__ == "__main__":
+    main()
