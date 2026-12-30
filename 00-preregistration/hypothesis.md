@@ -966,6 +966,10 @@ Neither changes H1's outcome or its label.
 | Contradicted | Not identifiable | Q1 growth sped up by less than the threshold, if at all. This counts against the speed-up that ISH predicts, over this period and within these versions. H1 gives no estimate: the public data do not show whether the association exists, and this is not evidence against it. Neither result refutes ISH as a long-run claim (section 2), and nothing is said about periods covered only by dropped versions. |
 | Inconclusive or not identifiable | Any | Nothing can be said about whether Q1 growth sped up. The H1 result is reported on its own. |
 
+*The rows "Contradicted / Inconclusive" and "Contradicted / Not identifiable" were one until 2026-12-31. It said "neither pattern reaches its threshold" even when H1 had given no estimate (critic's review, A6; approved by the observer, "Approve all eight", 2026-12-31).*
+
+*The rows "Contradicted / Inconclusive" and "Contradicted / Not identifiable" were one until 2026-12-31. It said "neither pattern reaches its threshold" even when H1 had given no estimate (critic's review, A6; approved by the observer, "Approve all eight", 2026-12-31).*
+
 **What the H1 interval shows when H1 is inconclusive or not identifiable** (third GPT-6.2 re-review of v0.8, finding 9: the cells above used to say "cannot say whether this is associated with S" and "nothing can be said about S", which contradicted the readings of section 7.1). In every row of the table, including the last, one of these is stated:
 
 | H1 result | Stated in the synthesis |
@@ -974,8 +978,6 @@ Neither changes H1's outcome or its label.
 | Interval wholly below 0.5, not wholly below 0 | The *measured* association excludes the smallest effect of interest. |
 | Interval that includes 0.5 | The *measured* association is too imprecise to say whether it reaches 0.5. |
 | Not identifiable | The public data do not allow an estimate of the association. |
-
-*The two "Contradicted" rows were one until 2026-12-31. It said "neither pattern reaches its threshold" even when H1 had given no estimate (critic's review, A6; approved by the observer, "Approve all eight", 2026-12-31).*
 
 The first two are readings of the measured association, without an error rate. None of the four is a conclusion about the latent β, because errors in S can move the estimate (section 6.1).
 
