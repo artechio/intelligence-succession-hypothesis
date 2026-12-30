@@ -6,7 +6,7 @@ By the author, 2026-12-30. **Exploratory.** Nothing here is part of the lock, an
 
 | | Result |
 |---|---|
-| METR's list | 3 developers, the minimum: Anthropic (2026-04-07), Google DeepMind (2026-02-19), OpenAI (2026-07-09), each with its last measured release |
+| METR's list | 3 developers, the minimum: Anthropic (2026-09-22), Google DeepMind (2026-02-19), OpenAI (2026-09-03), each with the release date of its last measured model |
 | Latest lock with three | 2027-02-19. For 2027-02-20 the program finds two and stops |
 | Epoch's list | 17 developers, including all three of METR's |
 | Models with both measures | 21 (rule: at least 10) |
@@ -20,4 +20,5 @@ By the author, 2026-12-30. **Exploratory.** Nothing here is part of the lock, an
 - **Known before.** The author had calculated k = 4.54 with 20 of these models on 2026-12-27. New is GPT-5.6 Sol, which the rule for METR's figures brings in; the author saw its k only after committing the rule.
 - **k is larger for later models.** This is descriptive and changes nothing (pre-registration §3.1), but it fits a bent scale, and shows again why the analysis on Epoch's index decides nothing (§4.2).
 - **One figure is weak by METR's own words:** it does not consider its figures for GPT-5.6 Sol robust. The rule keeps it.
+- *Corrected the same day:* the first version of the program left out the pooled horizons of METR's November update, which count for the list. The developers are the same; two dates changed.
 - No trend over time and no growth rate was calculated.

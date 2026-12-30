@@ -1043,7 +1043,9 @@ def one_figure(raw):
     date used to be ordered by record_id, so their names decided which was the first published."""
     seen, roots = {}, developer_roots(raw["developers"], [])
     for r in raw["capability"]:
-        key = (roots.get(r["developer_id"], r["developer_id"]),) + tuple(r[k] for k in ("series", "model_id", "suite_version", "published_date"))
+        if r["developer_id"] not in roots or not r["published_date"]:
+            continue                              # left out and logged by prepare()
+        key = (roots[r["developer_id"]],) + tuple(r[k] for k in ("series", "model_id", "suite_version", "published_date"))
         if seen.setdefault(key, r["record_id"]) != r["record_id"]:
             raise SchemaError("capability.csv: %s and %s are two figures for the same model, version and publication date; only the publisher's main result is entered"
                               % (seen[key], r["record_id"]))

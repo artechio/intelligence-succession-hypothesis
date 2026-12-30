@@ -1,6 +1,6 @@
 # Steps of the lock day
 
-**Status:** author's proposal, 2026-12-30; not yet approved. **Target date: 2027-01-05.** Nothing here is done before the observer says so. L is the day the tag `prereg-v1` is created. If that is another day, steps 1 to 6 are done again for it, because the lists depend on L.
+**Status:** author's proposal, 2026-12-30; not yet approved. **Target date: 2027-01-05.** Nothing here is done before the observer says so. L is the day the tag `prereg-v1` is created. If that is another day, steps 1 to 8 are done again for it, because the lists depend on L.
 
 **Before the day.** The critic's review of the final version is answered and the observer has approved the open proposals (pre-registration §10).
 
@@ -11,11 +11,12 @@
 | 3 | the day before | Author | Write `raw/metr_changes.md` and `raw/index_changes.md`: the publishers' present words on tasks or benchmarks, weights and calculation, with links and date. Later changes are compared with these |
 | 4 | L | Author | `lock_files.py` (below): both lists of developers, the models with both measures, empty raw files |
 | 5 | L | Author | `calibrate_secondary.py`: k and the bend, or the finding that k cannot be set |
-| 6 | L | Author | `prepare.py`, **without** `--freeze`: must report 0 records. All tests. Commit `raw/`; `processed/` is empty tables at this point and is not committed |
-| 7 | L | Author | Show the observer the commit, both lists, k and the bend |
-| 8 | L | **Observer** | **Approves this commit explicitly,** with the points below |
-| 9 | L | Author | Change the status lines to "locked", commit, create the tag `prereg-v1` on that commit, push. Only the status lines may differ from what was approved. The tag's date must be L (UTC) |
-| 10 | from the day after L | Author | First monthly copy of the ECI, at the latest one month after L. Data collection begins |
+| 6 | L | Author | `prepare.py`, **without** `--freeze`: must report 0 records. All tests. Commit `raw/`; `processed/` holds empty tables at this point and is deleted, not committed |
+| 7 | L | Critic | Checks this commit only: do the lists, the pairs of models and k follow from the two files in `raw/`? A short chat; the answer is committed |
+| 8 | L | Author | Show the observer the commit, both lists, k, the bend and the critic's answer |
+| 9 | L | **Observer** | **Approves this commit explicitly,** with the points below |
+| 10 | L | Author | Change the status lines to "locked", commit, create the tag `prereg-v1` on that commit, push. Only the status lines may differ from what was approved. The tag's date must be L (UTC) |
+| 11 | from the day after L | Author | First monthly copy of the ECI, at the latest one month after L. Data collection begins |
 
 **Files.** `https://epoch.ai/data/eci_scores.csv` (about 36 KB on 2026-12-27) and `https://metr.org/assets/benchmark_results_1_1.yaml` (about 16 KB).
 
@@ -34,7 +35,7 @@ python 03-data/scripts/prepare.py
 
 **k failing does not stop it.** The registered consequence applies: H1 is not computed on the ECI, and the bend is "not known" (§§3.1, 4.2).
 
-## What the observer approves in step 8
+## What the observer approves in step 9
 
 1. The study in this commit, with both lists, k and the bend.
 2. That it is a conditional observational study which will **probably give no formal answer** (§6.7; known limits 5 and 6).

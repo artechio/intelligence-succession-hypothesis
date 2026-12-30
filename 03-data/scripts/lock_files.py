@@ -44,6 +44,12 @@ PAIRS = {
 TEXT_FIGURES = [dict(key="gpt_5_6_sol", eci="GPT-5.6 Sol", minutes=11.3 * 60,
                      url="https://metr.org/blog/2026-06-26-gpt-5-6-sol/")]
 
+# models with a pooled horizon on Time Horizon 1.1 and 2 (section 3.1): they count for the list
+# of developers, not for k. METR's data file of Figure 10 (names and release dates).
+POOLED_URL = "https://metr.org/blog/2026-11-20-q4-2026-capability-update/"
+POOLED = {"claude_opus_4_7": "2026-04-16", "gpt_5_5": "2026-04-23", "claude_opus_4_8": "2026-05-28", "claude_fable_5": "2026-06-09",
+          "claude_opus_5": "2026-07-24", "claude_fable_5_1": "2026-09-01", "gpt_6_astra": "2026-09-03", "claude_opus_5_5": "2026-09-22"}
+
 # Epoch's names of organisations that belong together: name -> the name used here
 SAME = {"Google": "Google DeepMind"}
 
@@ -100,9 +106,10 @@ def build(lock, eci_rows, metr):
     missing = [name for *_, name, _ in figures if name and name not in eci]
     if missing:
         raise SystemExit("not in Epoch's file under this name: %s" % ", ".join(missing))
-    cohort = newest([(org_of_metr(k), d, k) for k, d, *_ in figures], lock)
+    pooled = [(k, date.fromisoformat(d)) for k, d in POOLED.items()]
+    cohort = newest([(org_of_metr(k), d, k) for k, d in [f[:2] for f in figures] + pooled], lock)
     indexed = newest([(org_of_epoch(r["Organization"]), date.fromisoformat(r["date"]), m) for m, r in eci.items()], lock)
-    url = {k: u for k, *_, u in figures}
+    url = dict({k: u for k, *_, u in figures}, **{k: POOLED_URL for k in POOLED})
 
     def rows(found, basis, source):
         return [dict(developer_id=slug(org), name=org, parent_id="", inclusion_basis=basis, basis_date=day.isoformat(),

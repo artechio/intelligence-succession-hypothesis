@@ -1627,6 +1627,10 @@ def test_one_figure_per_model_and_publication():
     assert chosen() == ["x"]
     raw["capability"][1].update(published_date=raw["capability"][0]["published_date"], suite_version="2")
     prep.one_figure(raw)                          # the same day on another version
+    for change in (dict(published_date=""), dict(developer_id="unlisted")):   # records that the rules only leave out
+        for r in raw["capability"]:
+            r.update(dict(suite_version="1"), **change)
+        prep.one_figure(raw)
 
 
 def test_lock_files():
@@ -1642,7 +1646,7 @@ def test_lock_files():
     entry = lambda d, h: dict(release_date=d, metrics=dict(p50_horizon_length=dict(estimate=h)))  # noqa: E731
     metr = {"gemini_3_1_pro": entry("2026-02-19", 384.0), "gpt_5_3_codex": entry("2026-02-05", 349.0)}
     cohort, index, overlap, left_out = lf.build(lock, eci, metr)
-    assert [(r["name"], r["basis_date"]) for r in cohort] == [("Google DeepMind", "2026-02-19"), ("OpenAI", "2026-07-09")]
+    assert [(r["name"], r["basis_date"]) for r in cohort] == [("Anthropic", "2026-09-22"), ("Google DeepMind", "2026-02-19"), ("OpenAI", "2026-09-03")]    # pooled horizons count for the list
     assert [(r["name"], r["basis_date"]) for r in index] == [("Google DeepMind", "2026-08-01"), ("Mistral AI", "2026-05-01"), ("OpenAI", "2026-07-09")]
     assert [(r["model_id"], r["eci"], float(r["horizon_minutes"])) for r in overlap] == [("gemini_3_1_pro", "155", 384.0), ("gpt_5_6_sol", "160", 678.0)]
     assert left_out == ["Empty"]
