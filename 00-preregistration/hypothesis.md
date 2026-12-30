@@ -1112,7 +1112,7 @@ The first two are readings of the measured association, without an error rate. N
 - [x] Answer the critic's [check of the freeze](../05-critique/review-v0.9-freeze-gpt-6.2-2026-12-30.md) (GPT-6.2, 2026-12-30: "minor changes"): [response](../05-critique/review-v0.9-freeze-response.md); the five changes approved by the observer ("Approve all five", 2026-12-30)
 - [ ] Observer decides on the author's proposals of 2026-12-30: which of METR's figures count, how k's models are chosen (section 3.1), and which dates "the 12 months before L" are (section 5.2)
 - [ ] The critic reviews the final version, including `prepare.py`, `confirmatory.py` and the lock-day steps (observer, 2026-12-30), and the author answers it
-- [ ] Steps of the lock day written ([`LOCK_DAY.md`](LOCK_DAY.md)); to be rehearsed with the files of 2026-12-27
+- [x] Steps of the lock day written ([`LOCK_DAY.md`](LOCK_DAY.md)) and rehearsed with the files of 2026-12-27 ([result](../04-analysis/exploratory/LOCK_REHEARSAL.md)). *The items "At L" below can only be done on the day itself*
 - [ ] At L: record the ECI's list of developers, and measure its bend with k (section 4.2)
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
 - [x] Data-schema file and preparation script written ([`03-data/SCHEMA.md`](../03-data/SCHEMA.md), [`prepare.py`](../03-data/scripts/prepare.py)) — [ ] not yet independently reviewed

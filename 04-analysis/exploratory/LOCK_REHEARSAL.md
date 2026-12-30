@@ -1,0 +1,23 @@
+# Rehearsal of the lock day
+
+By the author, 2026-12-30. **Exploratory.** Nothing here is part of the lock, and `03-data/raw/` is still empty. The [steps 4 to 6 of the lock day](../../00-preregistration/LOCK_DAY.md) were run outside the repository, with the two files of 2026-12-27 (hashes in the [plan of the earlier check](ECI_CHECK_PLAN.md)) and L = 2027-01-05. The rules and [`lock_files.py`](../../03-data/scripts/lock_files.py) were committed before (`49cd790`).
+
+**In short.** The steps work. On the day, with newer files, the numbers will differ.
+
+| | Result |
+|---|---|
+| METR's list | 3 developers, the minimum: Anthropic (2026-04-07), Google DeepMind (2026-02-19), OpenAI (2026-07-09), each with its last measured release |
+| Latest lock with three | 2027-02-19. For 2027-02-20 the program finds two and stops |
+| Epoch's list | 17 developers, including all three of METR's |
+| Models with both measures | 21 (rule: at least 10) |
+| k | 4.66 ECI points per doubling, R² = 0.97 (rule: at least 0.8) |
+| k by developer | Anthropic 4.18 (8 models), OpenAI 4.90 (11) |
+| k by half | earlier 4.19 (10 models), later 5.55 (11) |
+| Bend: change of the slope per doubling | +6% (95% interval −1% to +14%) |
+| `prepare.py` on the empty files | 0 records, no error |
+
+**What to notice**
+- **Known before.** The author had calculated k = 4.54 with 20 of these models on 2026-12-27. New is GPT-5.6 Sol, which the rule for METR's figures brings in; the author saw its k only after committing the rule.
+- **k is larger for later models.** This is descriptive and changes nothing (pre-registration §3.1), but it fits a bent scale, and shows again why the analysis on Epoch's index decides nothing (§4.2).
+- **One figure is weak by METR's own words:** it does not consider its figures for GPT-5.6 Sol robust. The rule keeps it.
+- No trend over time and no growth rate was calculated.

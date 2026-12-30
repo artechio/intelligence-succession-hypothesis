@@ -1,9 +1,11 @@
 # Data
 
-**Status:** 🟡 Schema and preparation script drafted (pre-registration v0.6); no data collected (waiting for the lock)
+**Status:** 🟡 Schema and preparation script drafted (pre-registration v0.9); no data collected (waiting for the lock, target 2027-01-05)
 
 - [`SCHEMA.md`](SCHEMA.md): the raw files, the validity-check form, and what the preparation script does.
 - [`templates/`](templates/): empty raw files with their headers. At lock they are copied to `raw/`.
+- [`scripts/lock_files.py`](scripts/lock_files.py): writes the raw files that belong to the lock ([steps](../00-preregistration/LOCK_DAY.md)).
+- [`scripts/calibrate_secondary.py`](scripts/calibrate_secondary.py): measures how Epoch's index relates to METR's time horizon, once, at the lock.
 - [`scripts/prepare.py`](scripts/prepare.py): applies sections 3 and 5 of the pre-registration and freezes the data (`--freeze` writes `processed/MANIFEST.json`).
 
 Rules:

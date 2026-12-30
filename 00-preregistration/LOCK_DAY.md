@@ -11,7 +11,7 @@
 | 3 | the day before | Author | Write `raw/metr_changes.md` and `raw/index_changes.md`: the publishers' present words on tasks or benchmarks, weights and calculation, with links and date. Later changes are compared with these |
 | 4 | L | Author | `lock_files.py` (below): both lists of developers, the models with both measures, empty raw files |
 | 5 | L | Author | `calibrate_secondary.py`: k and the bend, or the finding that k cannot be set |
-| 6 | L | Author | `prepare.py`, **without** `--freeze`: must report 0 records. All tests. Commit |
+| 6 | L | Author | `prepare.py`, **without** `--freeze`: must report 0 records. All tests. Commit `raw/`; `processed/` is empty tables at this point and is not committed |
 | 7 | L | Author | Show the observer the commit, both lists, k and the bend |
 | 8 | L | **Observer** | **Approves this commit explicitly,** with the points below |
 | 9 | L | Author | Change the status lines to "locked", commit, create the tag `prereg-v1` on that commit, push. Only the status lines may differ from what was approved. The tag's date must be L (UTC) |

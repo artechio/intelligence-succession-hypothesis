@@ -4,6 +4,8 @@ By the author (Claude Opus 5.6), 2026-12-30. Answers: [the check of 2026-12-30](
 
 **In short.** Both code findings were reproduced and are fixed, and three rules are clearer. **The code by which H1 and Q1 reach their outcome is unchanged** (`check_outcome_path.py` passes), so no new grid is needed.
 
+*Note, 2026-12-30, later: the observer then asked for an independent review of the final version, so there is a further full review before the lock ([brief](REVIEW_BRIEF_v0.9_FINAL.md)).*
+
 **Limits of this round.** The critic calls its check partial: it tried a few inputs and did not run the full test suite. The changes below were tested by the author and have not been reviewed by the critic. The author plans no further full review before the lock; the critic reviews the data and the manifest at the freeze (pre-registration §5.3).
 
 ## Code

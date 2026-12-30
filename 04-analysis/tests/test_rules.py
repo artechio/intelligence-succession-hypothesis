@@ -1629,6 +1629,31 @@ def test_one_figure_per_model_and_publication():
     prep.one_figure(raw)                          # the same day on another version
 
 
+def test_lock_files():
+    """The program of the lock day (LOCK_DAY.md): window, joint and renamed developers, names it does not know."""
+    import lock_files as lf
+    lock = date(2027, 1, 5)
+    assert [lf.in_window(date(*d), lock) for d in ((2026, 1, 4), (2026, 1, 5), (2027, 1, 4), (2027, 1, 5))] == [False, True, True, False]
+    assert lf.in_window(date(2027, 2, 28), date(2028, 2, 29)) and lf.org_of_epoch("Mistral AI,Nvidia") == "Mistral AI"
+    eci = [dict(Model=m, eci=v, date=d, Organization=o) for m, v, d, o in (
+        ("GPT-5.6 Sol", "160", "2026-07-09", "OpenAI"), ("Gemini 3.1 Pro", "155", "2026-02-19", "Google DeepMind"),
+        ("Small", "120", "2026-08-01", "Google"), ("Joint", "130", "2026-05-01", "Mistral AI,Nvidia"),
+        ("Old", "100", "2026-01-04", "Yi"), ("Empty", "", "2026-05-01", "Tencent"))]
+    entry = lambda d, h: dict(release_date=d, metrics=dict(p50_horizon_length=dict(estimate=h)))  # noqa: E731
+    metr = {"gemini_3_1_pro": entry("2026-02-19", 384.0), "gpt_5_3_codex": entry("2026-02-05", 349.0)}
+    cohort, index, overlap, left_out = lf.build(lock, eci, metr)
+    assert [(r["name"], r["basis_date"]) for r in cohort] == [("Google DeepMind", "2026-02-19"), ("OpenAI", "2026-07-09")]
+    assert [(r["name"], r["basis_date"]) for r in index] == [("Google DeepMind", "2026-08-01"), ("Mistral AI", "2026-05-01"), ("OpenAI", "2026-07-09")]
+    assert [(r["model_id"], r["eci"], float(r["horizon_minutes"])) for r in overlap] == [("gemini_3_1_pro", "155", 384.0), ("gpt_5_6_sol", "160", 678.0)]
+    assert left_out == ["Empty"]
+    for bad in (dict(metr, gemini_9=entry("2026-12-01", 1.0)), dict(metr, gpt_5_4=entry("2026-03-05", 1.0))):
+        try:
+            lf.build(lock, eci, bad)              # a model without an entry; a paired name missing in Epoch's file
+            raise AssertionError("unknown name accepted")
+        except SystemExit:
+            pass
+
+
 def test_freeze_needs_a_finished_trial_run():
     """GPT-6.2 check of the fixes, D1: with a slope of 0 the freeze succeeded and the analysis stopped.
     Both programs are run as commands. Also: an error in the analysis itself stops the freeze, and no result is shown."""
