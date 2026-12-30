@@ -1170,11 +1170,17 @@ def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
 
 
 def fmt_interval(d):
+    """Three decimals, or as many as show on which side of 0, 0.105 and 0.5 both bounds lie
+    (GPT-6.2 review of the final version, C2: 0.1051 was printed as 0.105, next to \"supported\")."""
     if d.get("estimate") is None:
         return "—"
     if d.get("lo") is None:
         return "%.3f" % d["estimate"]
-    return "%.3f [%.3f, %.3f]" % (d["estimate"], d["lo"], d["hi"])
+    side = lambda x: [(bool(x > t), bool(x < t)) for t in (0, SESOI_Q1, SESOI_BETA)]  # noqa: E731
+    for n in range(3, 18):
+        if all(side(float("%.*f" % (n, x))) == side(x) for x in (d["lo"], d["hi"])):
+            break
+    return "%.*f [%.*f, %.*f]" % (n, d["estimate"], n, d["lo"], n, d["hi"])
 
 
 def report(res, manifest_note):
@@ -1190,6 +1196,8 @@ def report(res, manifest_note):
              "; ".join(x for x in (h1.get("reason"), ("**reading: %s**" % h1["reading"]) if h1.get("reading") else None) if x) or "—"),
          "| Q1 (g ≥ 0.105) | **%s** | %s | %s | %s |" % (
              q1_label(q1["outcome"]), fmt_interval(q1), q1["n_units"], q1.get("reason") or "—"),
+         "",
+         "Every outcome is decided on the unrounded bounds. An interval is printed with more decimals where three would hide on which side of a threshold a bound lies.",
          "",
          "**H1, described two-sided (section 7.1, v0.7).** The measured association is β̂ = %s. This is a "
          "description of the measured data only: it does not test the latent β, and H1 has no \"contradicted\" "
@@ -1221,7 +1229,7 @@ def report(res, manifest_note):
               "a benchmark that understates has a hidden gain of that size. Tried in steps of %.1f%% up to %.0f%%. A small "
               "share means a fragile answer. **It is not an estimate of the error, and a large share does not show that "
               "there is none.**" % (100 * Q1_DRIFT_STEP, 100 * Q1_DRIFT_MAX), "",
-              "| The error | The benchmark | Smallest share that changes the answer | Answer then | Estimate if the share is 10% |",
+              "| The error | The benchmark | Smallest share that changes the answer | Answer then, assuming no other shared benchmark drift | Estimate if the share is 10% |",
               "|---|---|---|---|---|"]
         for x in dr["rows"]:
             L.append("| %s | %s progress | %s | %s | %s |" % (

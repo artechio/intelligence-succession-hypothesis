@@ -22,8 +22,10 @@ These fits are written next to k; they do not change it.
 The regression direction is fixed: ECI on log2(horizon). Error in the
 horizons biases k towards zero, which inflates the converted ln C; H1 on the
 ECI is therefore a sensitivity analysis with an approximate comparison to 0.5. Rules:
-- at least 10 models;
+- at least 10 different models;
 - R^2 of the fit at least 0.8.
+A model listed twice, a value that is not a number or a horizon that is not positive
+is an error in the data and stops the program; nothing is written.
 If either fails, k is not set: the secondary series is then used only for Q1,
 whose estimand does not depend on the scale, and this is recorded.
 
@@ -51,6 +53,24 @@ MIN_MODELS_STABILITY = 5
 LEVEL = 0.95
 
 
+def check(rows):
+    """Stop on rows that are not measurements of different models (GPT-6.2 review of the
+    final version, B1 and B2: two models listed five times each passed as ten)."""
+    seen = set()
+    for r in rows:
+        m = (r["model_id"] or "").strip()
+        if not m or m in seen:
+            raise SystemExit("model_id %s: %r" % ("occurs twice" if m else "is missing", m))
+        seen.add(m)
+        for field, low in (("eci", -np.inf), ("horizon_minutes", 0)):
+            try:
+                x = float(r[field])
+            except (TypeError, ValueError):
+                x = np.nan
+            if not (np.isfinite(x) and x > low):
+                raise SystemExit("%s of %s is not usable: %r" % (field, m, r[field]))
+
+
 def fit(eci, horizon_minutes):
     x = np.log2(np.asarray(horizon_minutes, float))
     y = np.asarray(eci, float)
@@ -58,6 +78,8 @@ def fit(eci, horizon_minutes):
     res = dict(n_models=n, a=None, k=None, r2=None)
     if n < MIN_MODELS:
         return res, False, "fewer than %d models with both measures" % MIN_MODELS
+    if np.ptp(x) == 0 or np.ptp(y) == 0:
+        return res, False, "all models have the same value on one of the measures"
     X = np.column_stack([np.ones(n), x])
     coef, *_ = np.linalg.lstsq(X, y, rcond=None)
     resid = y - X @ coef
@@ -131,6 +153,7 @@ def main():
     a = ap.parse_args()
     with open(a.overlap_csv, newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f)]
+    check(rows)
     res, ok, why = fit([float(r["eci"]) for r in rows], [float(r["horizon_minutes"]) for r in rows])
     study_path = Path(a.study)
     study = json.loads(study_path.read_text(encoding="utf-8"))

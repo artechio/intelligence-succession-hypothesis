@@ -1040,15 +1040,18 @@ def trial_run(data_dir):
 
 def one_figure(raw):
     """Section 3.1: a publication gives one figure per model and version. Two records with the same
-    date used to be ordered by record_id, so their names decided which was the first published."""
-    seen, roots = {}, developer_roots(raw["developers"], [])
-    for r in raw["capability"]:
-        if r["developer_id"] not in roots or not r["published_date"]:
-            continue                              # left out and logged by prepare()
-        key = (roots[r["developer_id"]],) + tuple(r[k] for k in ("series", "model_id", "suite_version", "published_date"))
-        if seen.setdefault(key, r["record_id"]) != r["record_id"]:
-            raise SchemaError("capability.csv: %s and %s are two figures for the same model, version and publication date; only the publisher's main result is entered"
-                              % (seen[key], r["record_id"]))
+    date used to be ordered by record_id, so their names decided which was the first published.
+    Each list of developers is checked with its own parents (GPT-6.2 review of the final version,
+    B4: developers only on the index's list were skipped)."""
+    for developers, series in ((raw["developers"], ("primary", "secondary")), (raw.get("index_developers") or [], ("secondary",))):
+        seen, roots = {}, developer_roots(developers, [])
+        for r in raw["capability"]:
+            if r["developer_id"] not in roots or not r["published_date"] or r["series"] not in series:
+                continue                              # left out and logged by prepare()
+            key = (roots[r["developer_id"]],) + tuple(r[k] for k in ("series", "model_id", "suite_version", "published_date"))
+            if seen.setdefault(key, r["record_id"]) != r["record_id"]:
+                raise SchemaError("capability.csv: %s and %s are two figures for the same model, version and publication date; only the publisher's main result is entered"
+                                  % (seen[key], r["record_id"]))
 
 
 def main():

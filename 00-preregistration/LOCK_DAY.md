@@ -1,6 +1,6 @@
 # Steps of the lock day
 
-**Status:** author's proposal, 2026-12-30; not yet approved. **Target date: 2027-01-05.** Nothing here is done before the observer says so. L is the day the tag `prereg-v1` is created. If that is another day, steps 1 to 8 are done again for it, because the lists depend on L.
+**Status:** author's proposal, 2026-12-30, changed 2026-12-31 after the critic's [review](../05-critique/review-v0.9-final-gpt-6.2-2026-12-30-part-A.md) (A4, A5); not yet approved. **Target date: 2027-01-05.** Nothing here is done before the observer says so. L is the day the tag `prereg-v1` is created. If that is another day, steps 1 to 8 are done again for it, because the lists depend on L.
 
 **Before the day.** The critic's review of the final version is answered and the observer has approved the open proposals (pre-registration §10).
 
@@ -8,8 +8,8 @@
 |---|---|---|---|
 | 1 | the day before | Author | Read METR's [time-horizon page](https://metr.org/time-horizons/), [updates](https://metr.org/blog/), [reports](https://metr.org/risk-assessment/) and [notes](https://metr.org/notes/), and Epoch's [changelog](https://epoch.ai/data/eci-documentation/changelog), for anything new since 2026-12-30. A new horizon or method change is added to `lock_files.py` or the texts, and shown to the observer |
 | 2 | the day before | Author | Download the two files below, after the observer's go-ahead. Record their SHA-256 |
-| 3 | the day before | Author | Write `raw/metr_changes.md` and `raw/index_changes.md`: the publishers' present words on tasks or benchmarks, weights and calculation, with links and date. Later changes are compared with these |
-| 4 | L | Author | `lock_files.py` (below): both lists of developers, the models with both measures, empty raw files |
+| 3 | the day before | Author | Write `metr_changes.md` and `index_changes.md`, **outside `03-data/raw/`**, which must not exist before step 4: the publishers' present words on tasks or benchmarks, weights and calculation, with links and date. Later changes are compared with these |
+| 4 | L | Author | `lock_files.py` (below): both lists of developers, the models with both measures, empty raw files. Then copy the two files of step 3 into `raw/` |
 | 5 | L | Author | `calibrate_secondary.py`: k and the bend, or the finding that k cannot be set |
 | 6 | L | Author | `prepare.py`, **without** `--freeze`: must report 0 records. All tests. Commit `raw/`; `processed/` holds empty tables at this point and is deleted, not committed |
 | 7 | L | Critic | Checks this commit only: do the lists, the pairs of models and k follow from the two files in `raw/`? A short chat; the answer is committed |
@@ -29,7 +29,7 @@ python 03-data/scripts/prepare.py
 ## What stops the lock
 
 - Fewer than three developers on METR's list. By what is known on 2026-12-30 there are three up to a lock on 2027-02-19.
-- A name that the tables of `lock_files.py` do not know, or any failing test.
+- A model or an organisation that the tables of `lock_files.py` do not know, a value that is not a number, or any failing test. For a new organisation the author records whether it is a developer of its own or part of another, with a source, and the critic checks it in step 7.
 - An unanswered finding of the critic that must be fixed before the lock.
 - No explicit approval.
 

@@ -1,4 +1,11 @@
-<!-- GPT-6.2 (OpenAI), temporary chat of 2026-12-30, part B: the data code. Prompt: REVIEW_BRIEF_v0.9_FINAL.md, commit 861c971. The answer below is verbatim, copied with the chat's copy button; run by the author at the observer's direction. -->
+# Review of the final version, part B: the data code, GPT-6.2, 2026-12-30 (verbatim)
+
+**Provenance.** One temporary, unpersonalized ChatGPT chat for this part, 2026-12-30, GPT-6.2, thinking effort Medium. ChatGPT reports "Worked for 2m 18s". The author (Claude Opus 5.6) ran it at the observer's direction ("submit the final methodology for independent review"); the observer should run the critic (deviation).
+- **What was sent:** the prompt for part B of the [brief](REVIEW_BRIEF_v0.9_FINAL.md) at commit `861c971edb4b215e9f7835dc8dd20df8ea6cf550`, filled in. Nothing else was sent.
+- **Attached:** `ish-final-861c971edb4b.zip`, 1,582,043 bytes, SHA-256 `c1a5218b2550965533d600e4fe4add56198c022163237919c9fcf9fda37ccb91`: the repository's files at that commit and the difference from commit `c8fd713`.
+- **What is below:** the Markdown that ChatGPT's "Copy" button gives for the answer, unedited except that line ends are LF: 10,190 characters, SHA-256 `884efb2dc7d80dd8f5c2c018c49dcbed10bb060251cf29d2d57a5a4c62ad22af`. It covers everything after the first line "---", without the blank line that follows it and without the final newline.
+
+---
 
 ## **Critic identity**
 

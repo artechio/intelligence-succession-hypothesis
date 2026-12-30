@@ -1,6 +1,6 @@
 """Write the raw files that belong to the lock (pre-registration, sections 3.1, 4.2 and
 5.2; steps in 00-preregistration/LOCK_DAY.md). It chooses nothing: names that are not
-in the tables below stop it.
+in the tables below stop it, and so does a value that is not a number.
 
     python 03-data/scripts/lock_files.py --lock 2027-01-05 --eci eci_scores.csv \\
         --eci-date 2027-01-04 --metr benchmark_results_1_1.yaml --out 03-data
@@ -17,6 +17,7 @@ with their header only. It refuses to write into a raw folder that exists.
 import argparse
 import csv
 import json
+import math
 import shutil
 from datetime import date
 from pathlib import Path
@@ -50,8 +51,13 @@ POOLED_URL = "https://metr.org/blog/2026-11-20-q4-2026-capability-update/"
 POOLED = {"claude_opus_4_7": "2026-04-16", "gpt_5_5": "2026-04-23", "claude_opus_4_8": "2026-05-28", "claude_fable_5": "2026-06-09",
           "claude_opus_5": "2026-07-24", "claude_fable_5_1": "2026-09-01", "gpt_6_astra": "2026-09-03", "claude_opus_5_5": "2026-09-22"}
 
-# Epoch's names of organisations that belong together: name -> the name used here
-SAME = {"Google": "Google DeepMind"}
+# Epoch's name of an organisation -> the developer it counts for: itself, or its parent (section 4.2).
+# Every organisation with a model in the 12 months before L must be here (GPT-6.2 review of the final
+# version, A5: an unknown one counted as a developer of its own). Names as in the copy of 2026-12-27.
+ORGS = dict({n: n for n in (
+    "Alibaba", "Amazon", "Anthropic", "ByteDance", "DeepSeek", "Google DeepMind", "Meta AI", "Microsoft", "MiniMax", "Mistral AI",
+    "Moonshot", "Nvidia", "OpenAI", "Reflection", "Tencent", "Thinking Machines", "Z.ai (Zhipu AI)", "xAI")},
+    **{"Google": "Google DeepMind", "Microsoft Research": "Microsoft"})
 
 
 def slug(name):
@@ -68,7 +74,20 @@ def org_of_metr(key):
 
 def org_of_epoch(name):
     first = name.split(",")[0].strip()                 # a joint model counts for the first named (section 4.2)
-    return SAME.get(first, first)
+    if first not in ORGS:
+        raise SystemExit("no entry in ORGS for Epoch's organisation %s: a developer of its own, or part of another?" % first)
+    return ORGS[first]
+
+
+def number(text, what, positive=False):
+    """A finite number, or stop (GPT-6.2 review of the final version, B1: NaN counted as a measurement)."""
+    try:
+        x = float(text)
+    except (TypeError, ValueError):
+        x = math.nan
+    if not math.isfinite(x) or positive and x <= 0:
+        raise SystemExit("%s is not a %snumber: %r" % (what, "positive " if positive else "", text))
+    return x
 
 
 def in_window(day, lock):
@@ -94,10 +113,13 @@ def build(lock, eci_rows, metr):
     left_out = [r["Model"] for r in eci_rows if r["Model"] not in eci]
     if len(eci) + len(left_out) != len(eci_rows):
         raise SystemExit("a model occurs twice in Epoch's file")
+    for m, r in eci.items():
+        number(r["eci"], "Epoch's value of " + m)
     unknown = sorted(set(metr) - set(PAIRS))
     if unknown:
         raise SystemExit("METR's file has models without an entry in PAIRS: %s" % ", ".join(unknown))
-    figures = [(k, date.fromisoformat(str(v["release_date"])), float(v["metrics"]["p50_horizon_length"]["estimate"]), PAIRS[k], METR_URL)
+    figures = [(k, date.fromisoformat(str(v["release_date"])), number(v["metrics"]["p50_horizon_length"]["estimate"], "METR's horizon of " + k, positive=True),
+                PAIRS[k], METR_URL)
                for k, v in metr.items()]
     for f in TEXT_FIGURES:
         if f["key"] in metr:
@@ -108,7 +130,8 @@ def build(lock, eci_rows, metr):
         raise SystemExit("not in Epoch's file under this name: %s" % ", ".join(missing))
     pooled = [(k, date.fromisoformat(d)) for k, d in POOLED.items()]
     cohort = newest([(org_of_metr(k), d, k) for k, d in [f[:2] for f in figures] + pooled], lock)
-    indexed = newest([(org_of_epoch(r["Organization"]), date.fromisoformat(r["date"]), m) for m, r in eci.items()], lock)
+    recent = {m: r for m, r in eci.items() if in_window(date.fromisoformat(r["date"]), lock)}
+    indexed = newest([(org_of_epoch(r["Organization"]), date.fromisoformat(r["date"]), m) for m, r in recent.items()], lock)
     url = dict({k: u for k, *_, u in figures}, **{k: POOLED_URL for k in POOLED})
 
     def rows(found, basis, source):
@@ -117,9 +140,8 @@ def build(lock, eci_rows, metr):
                 for org, (day, model) in sorted(found.items())]
 
     aliases = {}
-    for m, r in eci.items():
-        if in_window(date.fromisoformat(r["date"]), lock):
-            aliases.setdefault(org_of_epoch(r["Organization"]), set()).add(r["Organization"])
+    for r in recent.values():
+        aliases.setdefault(org_of_epoch(r["Organization"]), set()).add(r["Organization"])
     index = rows(indexed, "indexed_12m_before_L", lambda m: ECI_URL)
     for r in index:
         r["notes"] += "; names in Epoch's file: %s" % " / ".join(sorted(aliases[r["name"]]))

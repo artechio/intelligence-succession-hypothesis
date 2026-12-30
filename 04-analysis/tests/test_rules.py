@@ -1254,6 +1254,7 @@ def test_q1_drift():
     text = conf.report(res, "")
     assert res["q1"]["outcome_label"] == "supported, assuming no shared benchmark drift"
     assert res["q1"]["outcome"] == "supported" and "**supported, assuming no shared benchmark drift**" in text
+    assert "| Answer then, assuming no other shared benchmark drift |" in text      # review of the final version, C1
     assert "| speeding up | overstates progress | %.1f%% |" % (100 * dr["rows"][2]["share"]) in text
     none = conf.report(conf.analyse([], []), "")
     assert "| Q1 (g ≥ 0.105) | **not identifiable** |" in none and "How much shared drift" not in none and "Q1's assumption" in none
@@ -1633,6 +1634,22 @@ def test_one_figure_per_model_and_publication():
         prep.one_figure(raw)
 
 
+def test_one_figure_for_developers_only_on_the_index_list():
+    """Review of the final version, B4: such a pair passed, and the data were frozen."""
+    raw = index_raw(devs=("X",))
+    prep.one_figure(raw)
+    twin = dict(raw["capability"][0], record_id="twin", index_value=str(float(raw["capability"][0]["index_value"]) + 10))
+    raw["capability"].append(twin)
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "raw").mkdir()
+        for kind in prep.COLUMNS:
+            prep.write_csv(Path(tmp) / "raw" / prep.RAW_FILES[kind], prep.COLUMNS[kind], raw[kind])
+        (Path(tmp) / "raw" / "study.json").write_text(json.dumps(raw["study"]), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-B", str(ROOT / "03-data/scripts/prepare.py"), "--data", tmp, "--freeze"],
+                           capture_output=True, text=True, encoding="utf-8")
+        assert r.returncode != 0 and "two figures" in r.stderr and not (Path(tmp) / "processed" / "MANIFEST.json").exists(), r.stderr
+
+
 def test_lock_files():
     """The program of the lock day (LOCK_DAY.md): window, joint and renamed developers, names it does not know."""
     import lock_files as lf
@@ -1642,7 +1659,7 @@ def test_lock_files():
     eci = [dict(Model=m, eci=v, date=d, Organization=o) for m, v, d, o in (
         ("GPT-5.6 Sol", "160", "2026-07-09", "OpenAI"), ("Gemini 3.1 Pro", "155", "2026-02-19", "Google DeepMind"),
         ("Small", "120", "2026-08-01", "Google"), ("Joint", "130", "2026-05-01", "Mistral AI,Nvidia"),
-        ("Old", "100", "2026-01-04", "Yi"), ("Empty", "", "2026-05-01", "Tencent"))]
+        ("Old", "100", "2026-01-04", "Yi"), ("Empty", "", "2026-05-01", "Tencent"))]      # "Yi" has no entry, and no model in the window
     entry = lambda d, h: dict(release_date=d, metrics=dict(p50_horizon_length=dict(estimate=h)))  # noqa: E731
     metr = {"gemini_3_1_pro": entry("2026-02-19", 384.0), "gpt_5_3_codex": entry("2026-02-05", 349.0)}
     cohort, index, overlap, left_out = lf.build(lock, eci, metr)
@@ -1650,12 +1667,55 @@ def test_lock_files():
     assert [(r["name"], r["basis_date"]) for r in index] == [("Google DeepMind", "2026-08-01"), ("Mistral AI", "2026-05-01"), ("OpenAI", "2026-07-09")]
     assert [(r["model_id"], r["eci"], float(r["horizon_minutes"])) for r in overlap] == [("gemini_3_1_pro", "155", 384.0), ("gpt_5_6_sol", "160", 678.0)]
     assert left_out == ["Empty"]
-    for bad in (dict(metr, gemini_9=entry("2026-12-01", 1.0)), dict(metr, gpt_5_4=entry("2026-03-05", 1.0))):
+    more = lambda v, org: eci + [dict(Model="X", eci=v, date="2026-09-01", Organization=org)]  # noqa: E731
+    assert len(lf.build(lock, more("100", "Microsoft Research"), metr)[1]) == 4
+    for rows, m, words in (
+            (eci, dict(metr, gemini_9=entry("2026-12-01", 1.0)), "without an entry in PAIRS"),
+            (eci, dict(metr, gpt_5_4=entry("2026-03-05", 1.0)), "not in Epoch's file"),
+            (more("100", "New Subsidiary"), metr, "New Subsidiary"),                 # review of the final version, A5
+            *((more(v, "OpenAI"), metr, "Epoch's value of X") for v in ("NaN", "inf", "n/a")),      # B1
+            *((eci, dict(metr, gpt_5_3_codex=entry("2026-02-05", h)), "METR's horizon") for h in (float("nan"), 0, -1, None))):
         try:
-            lf.build(lock, eci, bad)              # a model without an entry; a paired name missing in Epoch's file
-            raise AssertionError("unknown name accepted")
-        except SystemExit:
-            pass
+            lf.build(lock, rows, m)
+        except SystemExit as e:
+            assert words in str(e), e
+        else:
+            raise AssertionError("accepted: " + words)
+
+
+def test_calibration_needs_different_models():
+    """Review of the final version, B1 and B2: two models listed five times each passed as ten."""
+    import calibrate_secondary as cal
+    line = lambda j, **more: dict(dict(model_id="m%d" % j, developer_id="A", release_date="2026-01-01", eci=str(100 + 10 * j),  # noqa: E731
+                                       horizon_minutes=str(2.0 ** j)), **more)
+    good = [line(j) for j in range(10)]
+    cases = [(good, True)] + [(good[:9] + [line(9, **x)], False) for x in (
+        dict(model_id="m0"), dict(model_id=""), dict(eci="NaN"), dict(eci=""), dict(horizon_minutes="0"), dict(horizon_minutes="inf"))]
+    with tempfile.TemporaryDirectory() as tmp:
+        study, table = Path(tmp) / "study.json", Path(tmp) / "overlap.csv"
+        for rows, ok in cases:
+            study.write_text("{}", encoding="utf-8")
+            prep.write_csv(table, list(good[0]), rows)
+            r = subprocess.run([sys.executable, "-B", str(ROOT / "03-data/scripts/calibrate_secondary.py"), str(table), "--study", str(study)],
+                               capture_output=True, text=True, encoding="utf-8")
+            done = json.loads(study.read_text(encoding="utf-8"))
+            assert (r.returncode == 0) == ok == bool(done), r.stderr
+            assert not ok or abs(done["secondary_points_per_doubling"] - 10) < 1e-9
+    for e, h in (([100.0] * 10, [2.0 ** j for j in range(10)]), ([100.0 + j for j in range(10)], [2.0] * 10)):
+        res, ok, why = cal.fit(e, h)
+        assert not ok and res["k"] is None and "same value" in why
+
+
+def test_intervals_show_the_side_of_the_threshold():
+    """Review of the final version, C2: 0.1051 was printed as 0.105, next to "supported"."""
+    show = lambda lo, hi: conf.fmt_interval(dict(estimate=(lo + hi) / 2, lo=lo, hi=hi))  # noqa: E731
+    assert show(.1051, .1057) == "0.1054 [0.1051, 0.1057]"
+    assert show(.2, .3) == "0.250 [0.200, 0.300]" and show(.105, .2) == "0.152 [0.105, 0.200]"
+    for t in (0, .105, .5):
+        for d in (1e-4, -1e-4, 3e-9, -3e-9):
+            for lo, hi in ((t + d, 2.0), (-2.0, t + d)):
+                a, b = (float(x) for x in show(lo, hi).split("[")[1].rstrip("]").split(","))
+                assert (a > t, a < t, b > t, b < t) == (lo > t, lo < t, hi > t, hi < t)
 
 
 def test_freeze_needs_a_finished_trial_run():

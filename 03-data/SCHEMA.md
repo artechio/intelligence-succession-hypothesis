@@ -148,7 +148,7 @@ Every model in it also needs a record in `capability.csv` (series `secondary`), 
 
 **Capability (section 3.1, 5.1)**
 1. Excludes records of unlisted developers or with no release date, publication date or value.
-2. Keeps one figure per developer, model and suite version: the first published (or, for sensitivity 9, the latest). If two were published on the same day, the record identifier decides, first or last in text order.
+2. Keeps one figure per developer, model and suite version: the first published (or, for sensitivity 9, the latest). Two records for the same model, series, version and publication date are an error in the data: `prepare.py` stops (since 2026-12-30; for developers only on the index's list since 2026-12-31). A record's identifier never decides.
 3. Keeps **one observation per developer and model**: its figure on the newest suite version that measured it. H1 and Q1 give each suite version its own intercept, so no conversion between versions is needed for them.
 4. **Links consecutive suite versions for generation counts only**, by an offset (the mean difference), if at least five models were measured on both and no version registered between them lacks figures; otherwise the new version starts a new **chain**. The slope of new on old values is written to `linking.csv` as a diagnostic, empty if it cannot be computed. `ln_c_chain` is ln C converted to the newest version of its chain.
 5. Marks a model as an **observation** if it was released after L, was not announced or evaluated on or before L, and its figure was first published after L. The announcement and evaluation dates are the earliest on **any** record of the model, on either capability series, and a figure published on or before L on any record counts as an evaluation. A model whose records give different release dates is rejected.
@@ -157,7 +157,7 @@ Every model in it also needs a record in `capability.csv` (series `secondary`), 
 
 **S, K and H (sections 3.2–3.4, 5.1, 5.2)**
 1. Excludes a series if a judged check is not `pass`, its tag is missing, S has no sampling design or no attribution method with a publication date (v0.8), the author was exposed, or its developer is not listed.
-2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest; same-day ties as for capability). For S and K a period is its start **and** end date; until the code audit of v0.8 (part B, defect 1) figures were grouped by end date only, so one for another period could replace the right one.
+2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest; if two were published on the same day, the record identifier decides, first or last in text order). For S and K a period is its start **and** end date; until the code audit of v0.8 (part B, defect 1) figures were grouped by end date only, so one for another period could replace the right one.
 3. Excludes a measurement if its period does not end on the last day of a boundary's target quarter; or, for S and K, if it does not start on that quarter's first day; or if it begins on or before L; or, for S, if it begins on or before the attribution method's publication date (v0.8); or if it was first published on or before L; or if it has no value; or if, for S, no standard error above 0 is reported; or if a standard error or rounding step is negative, not finite, or too large or too small to compute with.
 4. Converts ranges to their midpoint, and adds width/√12 and rounding step/√12 to the standard error (section 5.2).
 5. Excludes a series with fewer than four consecutive yearly measurements left (check 5).
@@ -172,7 +172,7 @@ Every exclusion, every series used, every S, K and H figure used and every capab
 
 ## 4. The developer list at L
 
-The list is defined by a rule (section 5.2) that refers to L. It is therefore filled in **at lock**, from METR's published results for the 12 months before L, and committed with the lock. It is not filled in now, because L is the day of the tag. "The 12 months before L" run from the same day a year earlier up to the day before L. [`scripts/lock_files.py`](scripts/lock_files.py) writes the lists and the overlap file; the steps are in [`LOCK_DAY.md`](../00-preregistration/LOCK_DAY.md). *(Author's proposal, 2026-12-30.)*
+The list is defined by a rule (section 5.2) that refers to L. It is therefore filled in **at lock**, from METR's published results for the 12 months before L, and committed with the lock. It is not filled in now, because L is the day of the tag. "The 12 months before L" run from the same day a year earlier up to the day before L, and the figure must be public before L. [`scripts/lock_files.py`](scripts/lock_files.py) writes the lists and the overlap file; the steps are in [`LOCK_DAY.md`](../00-preregistration/LOCK_DAY.md). *(Author's proposal, 2026-12-30.)*
 
 ---
 
