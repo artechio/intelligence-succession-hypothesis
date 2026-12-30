@@ -1296,6 +1296,10 @@ def index_raw(g=.3, devs=("X", "Y", "Z"), c=0.0):
             value[dev, "m%d" % j] = (day, 150 + 5 * (math.expm1(c * x) / c if c else x))
             add_model(raw, dev, "m%d" % j, day, "", series="secondary", index_value=value[dev, "m%d" % j][1] + 1.5,
                       version="method 1" if j < 9 else "method 2")
+            seen = next((d for d in (prep.add_months(LOCK, m) for m in range(6, 67, 6)) if day + timedelta(days=2) <= d), None)
+            if seen:                                                            # the value of the saved copies: a new record (SCHEMA.md 2.3)
+                add_model(raw, dev, "m%d" % j, day, "", series="secondary", index_value=value[dev, "m%d" % j][1], published=seen,
+                          version="method 1" if j < 9 else "method 2")
     raw["suite_versions"] = [row("suite_versions", series="secondary", suite_version="method %d" % i, order=i) for i in (1, 2)]
     raw["index_editions"] = [row("index_editions", edition_date=(prep.add_months(LOCK, m)).isoformat(), developer_id=d, model_id=k, index_value=v)
                              for m in range(6, 67, 6) for (d, k), (day, v) in value.items() if day + timedelta(days=2) <= prep.add_months(LOCK, m)]
@@ -1348,11 +1352,13 @@ def test_index_first_values_survive_a_method_change():
     puts all of them on the newest method (one observation per model, section 3.1). The
     comparison of section 4.2 must use each model's very first value instead."""
     raw = index_raw()
-    change = prep.add_months(LOCK, 30)
-    for r in list(raw["capability"]):
-        if r["suite_version"] == "method 1":
-            raw["capability"].append(dict(r, record_id=r["record_id"] + "_again", suite_version="method 2",
-                                          published_date=change.isoformat(), index_value=repr(float(r["index_value"]) + 40)))
+    # scored again the day after the copy of month 30, and changed back to the copies' value by the copy of month 36
+    again, back = prep.add_months(LOCK, 30) + timedelta(days=1), prep.add_months(LOCK, 36)
+    old = {(r["developer_id"], r["model_id"]): r for r in raw["capability"] if r["suite_version"] == "method 1"}      # the newest record of each
+    for r in old.values():
+        for day, more in ((again, 40), (back, 0)):
+            raw["capability"].append(dict(r, record_id="%s_again_%s" % (r["record_id"], day), suite_version="method 2",
+                                          published_date=day.isoformat(), index_value=repr(float(r["index_value"]) + more)))
     own = dict(raw, developers=raw["index_developers"])
     assert {o["suite_version"] for o in prep.prepare(None, raw=own, series="secondary")["capability"]} == {"method 2"}
     x, plain = conf.index_analysis(raw), conf.index_analysis(index_raw())
@@ -1394,12 +1400,44 @@ def test_index_edition_rule():
     raw["index_editions"] = full + [dict(last[0], model_id="other", edition_date=month(67))]        # a copy that does not count
     assert pick(raw)["edition"] == month(66)
     raw["index_editions"] = full
-    r = next(r for r in raw["capability"] if r["model_id"] == last[0]["model_id"] and r["developer_id"] == last[0]["developer_id"])
+    mine = [r for r in raw["capability"] if r["model_id"] == last[0]["model_id"] and r["developer_id"] == last[0]["developer_id"]]
     for c in ("release_date", "index_value", "published_date"):
-        kept, r[c] = r[c], ""
+        kept = [r[c] for r in mine]
+        for r in mine:
+            r[c] = ""
         refused(lambda: pick(raw), "no complete record")
-        r[c] = kept
+        for r, k in zip(mine, kept):
+            r[c] = k
     assert pick(raw)["edition"] == month(66)
+
+
+def test_index_copy_agrees_with_the_records():
+    """GPT-6.2 check of the freeze, F2: a copy with 20 and a record with 10 passed."""
+    raw = base_raw()
+    raw["index_developers"] = [row("index_developers", developer_id="X", name="X")]
+    copy = lambda m, v: row("index_editions", edition_date=prep.add_months(LOCK, m), developer_id="X", model_id="m", index_value=v)  # noqa: E731
+    add = lambda m, v, **kw: add_model(raw, "X", "m", LOCK + timedelta(days=20), "", series="secondary", index_value=v,  # noqa: E731
+                                       published=prep.add_months(LOCK, m), **kw)
+    add(3, 10)
+    raw["index_editions"] = [copy(36, 20)]
+    refused(lambda: prep.prepare_index(raw), "does not have this value")
+    raw["index_editions"] = [copy(36, "10.0")]                                  # the same number written otherwise
+    assert prep.prepare_index(raw)["edition"] == prep.add_months(LOCK, 36).isoformat()
+    add(36, 20)                                                                 # the change has its record: old copies keep the old value
+    raw["index_editions"] = [copy(30, 10), copy(36, 20), copy(48, 20)]
+    assert prep.prepare_index(raw)["edition"] == prep.add_months(LOCK, 48).isoformat()
+    raw["index_editions"][2] = copy(48, 10)                                     # back to the old value without a record
+    refused(lambda: prep.prepare_index(raw), "does not have this value")
+    raw["index_editions"][2] = copy(67, 99)                                     # a copy that does not count
+    assert prep.prepare_index(raw)["edition"] == prep.add_months(LOCK, 36).isoformat()
+    raw["index_editions"] = [copy(36, 20)]                                      # two methods on one day: either value
+    add(36, 21, version="new method")
+    raw["suite_versions"] = [row("suite_versions", series="secondary", suite_version=v, order=i) for i, v in enumerate(("1", "new method"))]
+    assert prep.prepare_index(raw)["copies"] == 1
+    for r in raw["capability"][1:]:                                             # a first record without a value, the values only later
+        r["published_date"] = prep.add_months(LOCK, 40).isoformat()
+    raw["capability"][0]["index_value"] = ""
+    refused(lambda: prep.prepare_index(raw), "(none) does not have this value")
 
 
 def test_index_bend():
@@ -1483,8 +1521,16 @@ def test_without_combined_suites():
     for bad in ("yes", ""):                                                 # an empty mark used to silence the warning (check of the fixes, D2)
         raw["suite_versions"][1]["combined"] = bad
         refused(lambda: prep.combined_versions(raw), "0 or 1")
-    raw["suite_versions"][1].update(combined="1", notes="combined, says METR")
-    refused(lambda: prep.combined_versions(raw), "METR's words and their link")
+    raw["suite_versions"][1]["combined"] = "1"                              # words, a full link and a date (check of the freeze, F1)
+    for bad in ("combined, says METR, 2026-12-29", "https://", "words, https://, 2026-12-29", "words, https://example.org/a",
+                "words, https://example.org/2026-12-29"):
+        raw["suite_versions"][1]["notes"] = bad
+        refused(lambda: prep.combined_versions(raw), "their link and the date")
+    raw["suite_versions"][1]["notes"] = "words, https://example.org/a, 2026-13-29"
+    refused(lambda: prep.combined_versions(raw), "not a calendar date")
+    for good in (METR_SAYS, "2026-12-29: words (https://example.org)"):
+        raw["suite_versions"][1]["notes"] = good
+        assert prep.combined_versions(raw) == ["both"]
     raw["suite_versions"] = []
     refused(lambda: prep.combined_versions(raw), "no row for the primary versions ['both', 'old']")
 
@@ -1583,6 +1629,14 @@ def test_freeze_needs_a_finished_trial_run():
         assert sorted(p.name for p in Path(tmp).iterdir()) == ["processed", "raw"] and "confirmatory" not in str(sorted((Path(tmp) / "processed").iterdir()))
         r = run(tmp, "04-analysis/confirmatory.py", "--out", str(Path(tmp) / "out"), "--approved-manifest", prep.manifest_digest(tmp))
         assert r.returncode == 0 and (Path(tmp) / "out" / "confirmatory_results.md").exists(), r.stderr
+        # a failed second freeze approves nothing: the old manifest does not fit the changed data (check of the freeze, G3)
+        approved = prep.manifest_digest(tmp)
+        good = (Path(tmp) / "raw" / "study.json").read_text(encoding="utf-8")
+        (Path(tmp) / "raw" / "study.json").write_text(good.replace('"slope": 5.0', '"slope": 0'), encoding="utf-8")
+        assert run(tmp, "03-data/scripts/prepare.py", "--freeze").returncode != 0
+        r = run(tmp, "04-analysis/confirmatory.py", "--out", str(Path(tmp) / "out2"), "--approved-manifest", approved)
+        assert r.returncode != 0 and "differs from the frozen manifest" in r.stderr and not (Path(tmp) / "out2").exists()
+        (Path(tmp) / "raw" / "study.json").write_text(good, encoding="utf-8")
         # an error the checks of the records do not know: only its type and place are shown
         manifest.unlink()
         old, argv = conf.report, sys.argv

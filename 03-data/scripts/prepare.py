@@ -778,8 +778,12 @@ def combined_versions(raw):
     for r in rows:
         if r["combined"] not in ("0", "1"):
             raise SchemaError("suite_versions.csv: combined of %s must be 0 or 1" % r["suite_version"])
-        if r["combined"] == "1" and not re.search("https?://", r["notes"]):
-            raise SchemaError("suite_versions.csv: notes of the combined version %s must hold METR's words and their link" % r["suite_version"])
+        # a full link, and a date outside it; whether the words are METR's is for the critic
+        # (GPT-6.2 check of the freeze, F1: "https://" alone used to pass)
+        link = "https?://[^\\s/]+[.][^\\s/]+[^\\s]*"
+        days = re.findall("(?<![0-9])[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])", re.sub(link, " ", r["notes"]))
+        if r["combined"] == "1" and not (re.search(link, r["notes"]) and days and all(map(parse_date, days))):
+            raise SchemaError("suite_versions.csv: notes of the combined version %s must hold METR's words, their link and the date (YYYY-MM-DD)" % r["suite_version"])
     used = {r["suite_version"] for r in raw["capability"] if r["series"] == "primary"}
     unlisted = sorted(used - {r["suite_version"] for r in rows})
     if unlisted:
@@ -827,7 +831,7 @@ def prepare_index(raw):
     start, end = add_months(lock, INDEX_FIRST_MONTH), add_months(lock, INDEX_LAST_MONTH)
     first = prepare(None, series="secondary", raw=own)
     roots = developer_roots(own["developers"], [])
-    complete, published, earliest = set(), {}, {}
+    complete, published, earliest, values = set(), {}, {}, {}
     for r in raw["capability"]:
         if r["series"] == "secondary" and r["developer_id"] in roots:
             key = (roots[r["developer_id"]], r["model_id"])
@@ -836,6 +840,8 @@ def prepare_index(raw):
                 published[key] = min(d, published.get(key, d))
                 if r["index_value"] and r["release_date"]:
                     complete.add(key)
+                if r["index_value"]:
+                    values.setdefault(key, []).append((d, num(r["index_value"], "index_value " + r["record_id"])))
                 if r["index_value"]:                    # the model's very first value, whatever later methods gave
                     earliest[key] = min((r["published_date"], r["record_id"], r["suite_version"], capability_ln(r, "secondary", own["study"])),
                                         earliest.get(key, ("9999-12-31", "", "", 0.0)))
@@ -851,6 +857,13 @@ def prepare_index(raw):
             no_record.add(key)
         if key in published and d < published[key]:
             raise SchemaError("index_editions.csv: %s is in the copy of %s, before its first figure in capability.csv" % (r["model_id"], d))
+        if key in complete and lock < d <= end:
+            # the model's newest record by that day must hold the same value: a changed value is a
+            # new record (SCHEMA.md 2.3; GPT-6.2 check of the freeze, F2)
+            newest = max((p for p, _ in values[key] if p <= d), default=None)
+            if v not in [x for p, x in values[key] if p == newest]:
+                raise SchemaError("index_editions.csv: %s has %r in the copy of %s, but its newest record in capability.csv by then (%s) does not have this value"
+                                  % (r["model_id"], v, d, newest or "none"))
         if key in editions.setdefault(d, {}):
             raise SchemaError("index_editions.csv: %s occurs twice in the copy of %s" % (r["model_id"], d))
         editions[d][key] = v
