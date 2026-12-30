@@ -968,8 +968,6 @@ Neither changes H1's outcome or its label.
 
 *The rows "Contradicted / Inconclusive" and "Contradicted / Not identifiable" were one until 2026-12-31. It said "neither pattern reaches its threshold" even when H1 had given no estimate (critic's review, A6; approved by the observer, "Approve all eight", 2026-12-31).*
 
-*The rows "Contradicted / Inconclusive" and "Contradicted / Not identifiable" were one until 2026-12-31. It said "neither pattern reaches its threshold" even when H1 had given no estimate (critic's review, A6; approved by the observer, "Approve all eight", 2026-12-31).*
-
 **What the H1 interval shows when H1 is inconclusive or not identifiable** (third GPT-6.2 re-review of v0.8, finding 9: the cells above used to say "cannot say whether this is associated with S" and "nothing can be said about S", which contradicted the readings of section 7.1). In every row of the table, including the last, one of these is stated:
 
 | H1 result | Stated in the synthesis |
