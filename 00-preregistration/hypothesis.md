@@ -134,7 +134,7 @@ So a negative result on either does not refute ISH as a long-run claim, and a po
 - **Unclear changes of a measure (observer, "Approve all four", 2026-12-30).** This rule covers METR's versions and Epoch's index (section 4.2).
   - *When:* the publisher's own text (method page, changelog, announcement) gives a sign that the measure has changed, but leaves open whether it has. The author looks at these texts before entering figures from a new publication or copy.
   - *How:* the critic (at present GPT-6.2) gets those texts, old and new, and the rule. It gets no figures and no growth estimates, and figures inside the texts are blacked out. It answers "changed", "not changed" or "cannot tell", with its reason. "Changed" means a new version for METR, and for Epoch that the index has ended (section 4.2). Question and answer are committed **before** the new figures are entered.
-  - *If the critic cannot tell* (***author's proposal, not yet approved by the observer***): the cautious reading counts. For METR that is a new version. For Epoch's index it means that the index has ended, so the new edition is not entered.
+  - *If the critic cannot tell* (author's proposal, approved by the observer, "Approve cautious reading", 2026-12-30): the cautious reading counts. For METR that is a new version. For Epoch's index it means that the index has ended, so the new edition is not entered.
   - *What it cannot catch:* a change of which the publisher's texts give no sign at all. Then the figures count as one version, and a jump caused by the change could look like growth.
 
 **Suite versions.** METR is likely to revise its suite over five years; §9 records that it already has. **Every suite version is a segment.** None of this needs linking, which the Fable review showed would rarely succeed (finding 7).
@@ -1090,7 +1090,7 @@ The first two are readings of the measured association, without an error rate. N
 - [x] Which value the secondary analyses use after an ECI method change: the first on the newest method (section 3.1; "Approve both", 2026-12-29)
 - [x] Observer decides on the addition to known limit 5 (METR's data cover three developers): accepted ("Approve both", 2026-12-29)
 - [x] Answer the critic's [check of the fixes](../05-critique/review-v0.9-fixes-gpt-6.2-2026-12-29.md) (GPT-6.2, 2026-12-29: "major changes before the lock"): [response](../05-critique/review-v0.9-fixes-response.md); the four changes approved by the observer ("Approve all four", 2026-12-30)
-- [ ] Observer decides what counts if the critic, too, cannot tell whether a measure has changed (section 3.1, "Unclear changes"; author's proposal: the cautious reading)
+- [x] Observer decides what counts if the critic, too, cannot tell whether a measure has changed (section 3.1, "Unclear changes"): the cautious reading ("Approve cautious reading", 2026-12-30)
 - [ ] At L: record the ECI's list of developers, and measure its bend with k (section 4.2)
 - [ ] Calibrate the secondary series' conversion k at lock, report its stability (the stability fits are now in [`calibrate_secondary.py`](../03-data/scripts/calibrate_secondary.py)), and start the monthly ECI snapshots (section 3.1)
 - [x] Data-schema file and preparation script written ([`03-data/SCHEMA.md`](../03-data/SCHEMA.md), [`prepare.py`](../03-data/scripts/prepare.py)) — [ ] not yet independently reviewed

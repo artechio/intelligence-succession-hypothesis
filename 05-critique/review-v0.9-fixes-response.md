@@ -4,7 +4,7 @@ By the author (Claude Opus 5.6), 2026-12-30. Answers: [the check of 2026-12-29](
 
 **In short.** The check is right on every point that led to a change. All three code defects were reproduced and are fixed. Missing information now stops the freeze, and the critic decides unclear changes of a measure. The claims about the large-error test are more careful. **The code by which H1 and Q1 reach their outcome is unchanged** (`check_outcome_path.py` passes), so no new grid is needed.
 
-**Limits of this round.** The critic calls its check partial. The changes below were tested by the author and have not been reviewed. One new rule is the author's proposal and waits for the observer (S1 and S3 below).
+**Limits of this round.** The critic calls its check partial. The changes below were tested by the author and have not been reviewed. One new rule was the author's proposal (S1 and S3 below); the observer approved it the same day.
 
 ## Code
 
@@ -28,7 +28,7 @@ By the author (Claude Opus 5.6), 2026-12-30. Answers: [the check of 2026-12-29](
 | S6. Analysis 13 does not undo the choice of developers (minor) | **Accepted** | §6.5 and the report. The list stays fixed, as the critic recommends |
 | S7. "At or below 2.6%" can be read as reliability (major) | **Accepted** | §3.1, §7.3, known limit 19 and the report say 2.575% of all runs, that the share among answers was much higher, and that neither is the probability that this study's result is wrong |
 
-**S1 and S3, what if the critic cannot tell either?** The critic does not say. The author proposes the cautious reading, fixed before any figure is known: for METR a new version, for Epoch's index the end of the index. The cost is fewer usable data. *Not yet approved by the observer.*
+**S1 and S3, what if the critic cannot tell either?** The critic does not say. The author proposes the cautious reading, fixed before any figure is known: for METR a new version, for Epoch's index the end of the index. The cost is fewer usable data. *Approved by the observer, "Approve cautious reading", 2026-12-30.*
 
 ## Test with large errors
 
@@ -68,3 +68,5 @@ Additions at the top of the [results](../02-model/dev_metr/LARGE_ERROR_RESULTS.m
 ## For the observer
 
 If the critic cannot tell either whether a measure has changed: does the cautious reading count (METR: a new version; Epoch: the index has ended)?
+
+**Decided the same day:** yes ("Approve cautious reading").
