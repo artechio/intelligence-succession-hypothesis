@@ -2,7 +2,7 @@
 
 By the author (Claude Opus 5.6), 2026-12-31. Answers the three parts of 2026-12-30: [A, methodology](review-v0.9-final-gpt-6.2-2026-12-30-part-A.md) ("not ready"), [B, data code](review-v0.9-final-gpt-6.2-2026-12-30-part-B.md) ("not ready"), [C, analysis code](review-v0.9-final-gpt-6.2-2026-12-30-part-C.md) ("ready after minor changes").
 
-**In short.** All 14 findings are accepted, some with other wording. The defects in code and instructions were reproduced and are fixed. Rules and interpretations are the observer's to decide: they are listed below with the author's proposal, and **the lock waits for them**. The critic found no wrong H1 or Q1 calculation. The code by which H1 and Q1 reach their outcome is unchanged (`check_outcome_path.py` passes), so no new grid is needed.
+**In short.** All 14 findings are accepted, some with other wording. The defects in code and instructions were reproduced and are fixed. Rules and interpretations were the observer's to decide. **The observer approved all eight proposals below ("Approve all eight", 2026-12-31), and they are in force.** The critic found no wrong H1 or Q1 calculation. The code by which H1 and Q1 reach their outcome is unchanged (`check_outcome_path.py` passes), so no new grid is needed.
 
 **Limits.** The critic calls all three parts partial. It did not compare every line of the scripts with the text, test every sensitivity analysis, or check the publishers' pages. It could not run `check_outcome_path.py`, because the archive had no Git history; the author ran it. The corrections below are tested by the author only.
 
@@ -23,7 +23,7 @@ The rehearsal was repeated with the files of 2026-12-27: the same lists of devel
 
 ## For the observer
 
-Nothing here is in force yet. Proposals 1 to 3 and 8 are already written into the pre-registration, marked as not approved.
+**Approved on 2026-12-31 and carried out the same day.** The table is as it was put to the observer. For proposal 6, route a was built: `lock_files.py` writes METR's figures on Time Horizon 1.1, the pooled ones are added by hand on the lock day, and the generations start from the table. For proposal 7, `prepare.py` stops. Each has a test (59 rule tests in all). The author has not looked up the pooled horizons.
 
 | | Finding | Author's proposal |
 |---|---|---|

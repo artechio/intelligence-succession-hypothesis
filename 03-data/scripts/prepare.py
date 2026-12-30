@@ -52,6 +52,7 @@ RAW_FILES = {
     "measurements": "measurements.csv",
     "index_developers": "index_developers.csv",     # section 4.2; both files may be absent
     "index_editions": "index_editions.csv",
+    "before_lock": "capability_before_L.csv",       # section 4: starting points of the generations; may be absent
 }
 
 COLUMNS = {
@@ -72,6 +73,7 @@ COLUMNS = {
     "index_developers": ["developer_id", "name", "parent_id", "inclusion_basis", "basis_date",
                          "basis_source_url", "notes"],
     "index_editions": ["edition_date", "developer_id", "model_id", "index_value"],
+    "before_lock": ["developer_id", "model_id", "suite_version", "release_date", "horizon_minutes", "source_url", "notes"],
 }
 
 
@@ -1054,6 +1056,43 @@ def one_figure(raw):
                                   % (seen[key], r["record_id"]))
 
 
+def one_measurement(raw):
+    """Section 5.1: a series gives one S, K or H figure per period and publication date. Of two, the
+    record's name used to decide which was the first published (observer, "Approve all eight", 2026-12-31)."""
+    quantity, seen = {r["series_id"]: r["quantity"] for r in raw["series"]}, {}
+    for m in raw["measurements"]:
+        if not m["period_end"] or not m["published_date"]:
+            continue                              # left out and logged by prepare()
+        start = "" if quantity[m["series_id"]] == "H" else m["period_start"]      # H is a count on a date
+        key = m["series_id"], start, m["period_end"], m["published_date"]
+        if seen.setdefault(key, m["record_id"]) != m["record_id"]:
+            raise SchemaError("measurements.csv: %s and %s are two figures for the same series, period and publication date"
+                              % (seen[key], m["record_id"]))
+
+
+def before_lock(raw):
+    """Section 4: METR's figures from before L, saved at L as starting points of the generations.
+    They enter neither H1 nor Q1. Returns (developer, model, suite version, ln C) for each."""
+    rows = raw.get("before_lock") or []
+    roots, lock, out = developer_roots(raw["developers"], []), parse_date(raw["study"]["lock_date"]), []
+    known = {r["suite_version"] for r in raw["suite_versions"] if r["series"] == "primary"}
+    for r in rows:
+        name = "capability_before_L.csv: %s on %s" % (r["model_id"], r["suite_version"])
+        released, minutes = parse_date(r["release_date"]), num(r["horizon_minutes"], name)
+        if r["developer_id"] not in roots or not r["model_id"] or not r["suite_version"]:
+            raise SchemaError(name + ": developer not listed, or model or version missing")
+        if released is None or not released < lock:
+            raise SchemaError(name + ": the release date must be before L")
+        if not (math.isfinite(minutes) and minutes > 0):
+            raise SchemaError(name + ": horizon_minutes must be a positive number")
+        if known and r["suite_version"] not in known:       # else a misspelt name would silently give no starting point
+            raise SchemaError(name + ": no row for this version in suite_versions.csv")
+        out.append((roots[r["developer_id"]], r["model_id"], r["suite_version"], math.log(minutes)))
+    if len({o[:3] for o in out}) < len(out):
+        raise SchemaError("capability_before_L.csv: two figures for one model on one version")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", default=str(Path(__file__).resolve().parents[1]))
@@ -1066,6 +1105,8 @@ def main():
     prepare(a.data, raw=raw, series="secondary")
     combined_versions(raw)
     one_figure(raw)
+    one_measurement(raw)
+    before_lock(raw)
     index_bend(raw["study"])
     prepare_index(raw)
     write_processed(a.data, res)

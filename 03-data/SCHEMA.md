@@ -81,6 +81,10 @@ Records for an organisation not in this list are excluded and logged.
 
 **Frontier models (v0.7)** are the models with `designated_frontier` = 1. The measured figure plays no part: v0.6's record-high rule (a model is frontier if its C is at least the highest C of the developer's earlier models on the same suite version) was dropped, because selecting on the noisy figure biased Q1 (`02-model/dev_v07/`). Models from before L may still be entered; they are not observations.
 
+### 2.3b `capability_before_L.csv`: starting points (section 4)
+
+METR's figures from before L that count under pre-registration §3.1, for the developers of section 2.2, saved on the lock day and not changed afterwards. Used only as starting points of the generation counts; H1 and Q1 do not read them. Columns: `developer_id`, `model_id`, `suite_version`, `release_date`, `horizon_minutes`, `source_url`, `notes`. `suite_version` has the names used in `capability.csv`: `Time Horizon 1.1` for that suite alone, `Time Horizon 1.1 and 2` for the pooled horizons of METR's November update. `prepare.py` stops at an unlisted developer, a release date not before L, a horizon that is not a positive number, two figures for one model and version, or a version without a row in `suite_versions.csv` once that file has primary versions.
+
 ### 2.4 `suite_versions.csv`: order of benchmark versions
 
 | Column | Meaning |
@@ -157,7 +161,7 @@ Every model in it also needs a record in `capability.csv` (series `secondary`), 
 
 **S, K and H (sections 3.2–3.4, 5.1, 5.2)**
 1. Excludes a series if a judged check is not `pass`, its tag is missing, S has no sampling design or no attribution method with a publication date (v0.8), the author was exposed, or its developer is not listed.
-2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest; if two were published on the same day, the record identifier decides, first or last in text order). For S and K a period is its start **and** end date; until the code audit of v0.8 (part B, defect 1) figures were grouped by end date only, so one for another period could replace the right one.
+2. For each period, keeps the first-published figure (or, for sensitivity 9, the latest; two figures for one series, period and publication date are an error in the data and stop `prepare.py`, since 2026-12-31). For S and K a period is its start **and** end date; until the code audit of v0.8 (part B, defect 1) figures were grouped by end date only, so one for another period could replace the right one.
 3. Excludes a measurement if its period does not end on the last day of a boundary's target quarter; or, for S and K, if it does not start on that quarter's first day; or if it begins on or before L; or, for S, if it begins on or before the attribution method's publication date (v0.8); or if it was first published on or before L; or if it has no value; or if, for S, no standard error above 0 is reported; or if a standard error or rounding step is negative, not finite, or too large or too small to compute with.
 4. Converts ranges to their midpoint, and adds width/√12 and rounding step/√12 to the standard error (section 5.2).
 5. Excludes a series with fewer than four consecutive yearly measurements left (check 5).
@@ -172,7 +176,7 @@ Every exclusion, every series used, every S, K and H figure used and every capab
 
 ## 4. The developer list at L
 
-The list is defined by a rule (section 5.2) that refers to L. It is therefore filled in **at lock**, from METR's published results for the 12 months before L, and committed with the lock. It is not filled in now, because L is the day of the tag. "The 12 months before L" run from the same day a year earlier up to the day before L, and the figure must be public before L. [`scripts/lock_files.py`](scripts/lock_files.py) writes the lists and the overlap file; the steps are in [`LOCK_DAY.md`](../00-preregistration/LOCK_DAY.md). *(Author's proposal, 2026-12-30.)*
+The list is defined by a rule (section 5.2) that refers to L. It is therefore filled in **at lock**, from METR's published results for the 12 months before L, and committed with the lock. It is not filled in now, because L is the day of the tag. "The 12 months before L" run from the same day a year earlier up to the day before L, and the figure must be public before L. [`scripts/lock_files.py`](scripts/lock_files.py) writes the lists and the overlap file; the steps are in [`LOCK_DAY.md`](../00-preregistration/LOCK_DAY.md). *(Approved by the observer, 2026-12-31.)*
 
 ---
 

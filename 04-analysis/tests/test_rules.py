@@ -38,7 +38,7 @@ def row(kind, **kw):
 
 def base_raw(devs=("A", "B")):
     raw = dict(study=dict(lock_date=LOCK.isoformat()), developers=[], capability=[],
-               suite_versions=[], series=[], measurements=[])
+               suite_versions=[], series=[], measurements=[], before_lock=[])
     for d in devs:
         raw["developers"].append(row("developers", developer_id=d, name=d))
     return raw
@@ -1650,6 +1650,57 @@ def test_one_figure_for_developers_only_on_the_index_list():
         assert r.returncode != 0 and "two figures" in r.stderr and not (Path(tmp) / "processed" / "MANIFEST.json").exists(), r.stderr
 
 
+def test_two_measurements_of_one_day_stop():
+    """Observer, "Approve all eight", 7: of two S, K or H figures of one day the record's name used to decide."""
+    for q, other_start, stops in (("S", False, True), ("K", False, True), ("K", True, False), ("H", True, True)):
+        raw = base_raw(("A",))
+        add_series(raw, "x", q, "A")
+        prep.one_measurement(raw)
+        twin = dict(raw["measurements"][0], record_id="a_twin", value="0.9")
+        if other_start:                           # another period for K; H is a count on the last day
+            twin["period_start"] = "2020-01-01"
+        raw["measurements"].append(twin)
+        if stops:
+            refused(lambda: prep.one_measurement(raw), "two figures for the same series")
+        else:
+            prep.one_measurement(raw)
+        twin["published_date"] = (prep.parse_date(twin["published_date"]) + timedelta(days=9)).isoformat()
+        prep.one_measurement(raw)                 # a later correction is a new record
+        twin["published_date"] = ""
+        prep.one_measurement(raw)                 # left out and logged
+
+
+def test_starting_points_from_before_the_lock():
+    """Section 4, observer, "Approve all eight", 6: generations start at the highest saved figure; H1 and Q1 do not use it."""
+    raw = base_raw(("A",))
+    for j, minutes in enumerate((100, 210, 420)):
+        add_model(raw, "A", "m%d" % j, LOCK + timedelta(days=100 * (j + 1)), minutes)
+    raw["suite_versions"] = [row("suite_versions", series="primary", suite_version=v, order=i, combined=0) for i, v in enumerate(("0", "1"))]
+    old = lambda model, minutes, version="1", **kw: row("before_lock", **dict(dict(developer_id="A", model_id=model,  # noqa: E731
+                                                       suite_version=version, release_date="2020-01-01", horizon_minutes=minutes), **kw))
+    out = prep.prepare(None, raw=raw)
+    cap, bnd = out["capability"], out["boundaries"]
+    plain = conf.analyse(cap, bnd, raw=raw)
+    assert plain["generations"]["A|1"]["counted_from"] == "first observation after L" and len(plain["generations"]["A|1"]["crossings"]) == 2
+    raw["before_lock"] = [old("p", 25), old("q", 50), old("r", 9999, "0")]      # version 0 has no later figure: not comparable, not used
+    prep.before_lock(raw)
+    res = conf.analyse(cap, bnd, raw=raw)
+    g = res["generations"]["A|1"]                                    # from 50: 100, 200 and 400 are passed by 100, 210 and 420
+    assert g["counted_from"] == "frontier value at L" and [c["generation"] for c in g["crossings"]] == [1, 2, 3]
+    assert {k: v for k, v in res.items() if k != "generations"} == {k: v for k, v in plain.items() if k != "generations"}
+    # on a linked chain the version's offset is added
+    linked = [dict(o, ln_c_chain=o["ln_c"] + math.log(2)) for o in cap]
+    assert len(conf.generations(linked, prep.before_lock(raw))["A|1"]["crossings"]) == 3
+    # a record of the same model and version, revised after L, does not replace the saved figure
+    later = [dict(cap[0], model_id="q", t=-1.0, eligible=0, ln_c=math.log(400), ln_c_chain=math.log(400))]
+    assert conf.generations(cap + later, prep.before_lock(raw)) == {"A|1": g}
+    good = raw["before_lock"]
+    for bad, words in ((old("q", 60), "two figures"), (old("s", 0), "positive"), (old("s", "nan"), "positive"), (old("s", 5, developer_id="Z"), "not listed"),
+                       (old("s", 5, "2"), "no row for this version"), (old("s", 5, release_date=LOCK.isoformat()), "before L")):
+        raw["before_lock"] = good + [bad]
+        refused(lambda: prep.before_lock(raw), words)
+
+
 def test_lock_files():
     """The program of the lock day (LOCK_DAY.md): window, joint and renamed developers, names it does not know."""
     import lock_files as lf
@@ -1662,7 +1713,10 @@ def test_lock_files():
         ("Old", "100", "2026-01-04", "Yi"), ("Empty", "", "2026-05-01", "Tencent"))]      # "Yi" has no entry, and no model in the window
     entry = lambda d, h: dict(release_date=d, metrics=dict(p50_horizon_length=dict(estimate=h)))  # noqa: E731
     metr = {"gemini_3_1_pro": entry("2026-02-19", 384.0), "gpt_5_3_codex": entry("2026-02-05", 349.0)}
-    cohort, index, overlap, left_out = lf.build(lock, eci, metr)
+    cohort, index, overlap, left_out, before = lf.build(lock, eci, metr)
+    assert [(r["developer_id"], r["model_id"], float(r["horizon_minutes"])) for r in before] == [
+        ("openai", "gpt_5_3_codex", 349.0), ("google-deepmind", "gemini_3_1_pro", 384.0), ("openai", "gpt_5_6_sol", 678.0)]
+    assert set(before[0]) == set(prep.COLUMNS["before_lock"])
     assert [(r["name"], r["basis_date"]) for r in cohort] == [("Anthropic", "2026-09-22"), ("Google DeepMind", "2026-02-19"), ("OpenAI", "2026-09-03")]    # pooled horizons count for the list
     assert [(r["name"], r["basis_date"]) for r in index] == [("Google DeepMind", "2026-08-01"), ("Mistral AI", "2026-05-01"), ("OpenAI", "2026-07-09")]
     assert [(r["model_id"], r["eci"], float(r["horizon_minutes"])) for r in overlap] == [("gemini_3_1_pro", "155", 384.0), ("gpt_5_6_sol", "160", 678.0)]

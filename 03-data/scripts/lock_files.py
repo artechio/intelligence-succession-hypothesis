@@ -10,8 +10,9 @@ in the tables below stop it, and so does a value that is not a number.
 
 It needs PyYAML to read METR's file; the frozen analysis does not. It writes OUT/raw/:
 study.json with the lock date, the two lists of developers, the models with both
-measures for calibrate_secondary.py, copies of both files, and the other raw files
-with their header only. It refuses to write into a raw folder that exists.
+measures for calibrate_secondary.py, the figures on Time Horizon 1.1 of the listed
+developers as starting points (capability_before_L.csv; the pooled ones are added by
+hand, LOCK_DAY.md), copies of both files, and the other raw files with their header only. It refuses to write into a raw folder that exists.
 """
 
 import argparse
@@ -26,6 +27,7 @@ TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 ECI_URL = "https://epoch.ai/data/eci_scores.csv"
 METR_URL = "https://metr.org/assets/benchmark_results_1_1.yaml"
 MIN_DEVELOPERS = 3
+SUITE = "Time Horizon 1.1"                    # the name of this version in every raw file
 
 # METR's name -> the same model in Epoch's file; None if Epoch's file does not have it.
 # Never the nearest variant. Fixed from the names alone (04-analysis/exploratory/eci_check.py).
@@ -148,7 +150,10 @@ def build(lock, eci_rows, metr):
     overlap = [dict(model_id=k, developer_id=slug(org_of_metr(k)), release_date=d.isoformat(), eci=eci[name]["eci"],
                     horizon_minutes=repr(minutes), source_url=u)
                for k, d, minutes, name, u in sorted(figures, key=lambda f: (f[1], f[0])) if name and d < lock]
-    return rows(cohort, "measured_12m_before_L", lambda m: url[m]), index, overlap, left_out
+    before = [dict(developer_id=slug(org_of_metr(k)), model_id=k, suite_version=SUITE, release_date=d.isoformat(),
+                   horizon_minutes=repr(minutes), source_url=u, notes="")
+              for k, d, minutes, _, u in sorted(figures, key=lambda f: (f[1], f[0])) if org_of_metr(k) in cohort and d < lock]
+    return rows(cohort, "measured_12m_before_L", lambda m: url[m]), index, overlap, left_out, before
 
 
 def write(path, columns, rows):
@@ -173,7 +178,7 @@ def main():
     with open(a.eci, encoding="utf-8", newline="") as f:
         eci_rows = list(csv.DictReader(f))
     metr = yaml.safe_load(Path(a.metr).read_text(encoding="utf-8"))["results"]
-    cohort, index, overlap, left_out = build(lock, eci_rows, metr)
+    cohort, index, overlap, left_out, before = build(lock, eci_rows, metr)
     if len(cohort) < MIN_DEVELOPERS:
         raise SystemExit("only %d developers in METR's list: H1 and Q1 need %d. Nothing was written; the observer decides"
                          % (len(cohort), MIN_DEVELOPERS))
@@ -186,6 +191,7 @@ def main():
     columns = (TEMPLATES / "developers.csv").read_text(encoding="utf-8").strip().split(",")
     write(raw / "developers.csv", columns, cohort)
     write(raw / "index_developers.csv", columns, index)
+    write(raw / "capability_before_L.csv", list(before[0]), before)
     write(raw / "secondary_calibration_overlap.csv",
           ["model_id", "developer_id", "release_date", "eci", "horizon_minutes", "source_url"], overlap)
     (raw / "study.json").write_bytes((json.dumps(dict(lock_date=lock.isoformat()), indent=2) + "\n").encode())
@@ -194,6 +200,7 @@ def main():
     print("METR's developers that the ECI does not cover: %s"
           % (", ".join(sorted({r["name"] for r in cohort} - {r["name"] for r in index})) or "none"))
     print("models with both measures: %d" % len(overlap))
+    print("figures from before L on %s: %d; to add by hand, if METR gives a pooled horizon: %s" % (SUITE, len(before), ", ".join(sorted(POOLED))))
     print("rows of Epoch's file without value, date or organisation: %s" % (", ".join(left_out) or "none"))
 
 

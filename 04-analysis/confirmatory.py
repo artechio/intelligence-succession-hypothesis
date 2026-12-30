@@ -686,17 +686,27 @@ def run_q1(cap, by_version=False, equal_scale=False):
 
 # ---------------------------------------------------------------- section 4
 
-def generations(cap):
+def generations(cap, saved=()):
     """Doubling crossings on each offset-linked chain of suite versions (descriptive).
     Counted from the developer's highest value at or before L on the chain; if
-    there is none, from its first observation after L (section 4)."""
+    there is none, from its first observation after L (section 4). saved: the figures
+    from before L of capability_before_L.csv, (developer, model, version, ln C). One is
+    used if the records have a figure on its version, which gives the chain and the offset."""
     out = {}
     by_unit = {}
+    place = {o["suite_version"]: (o["chain"], o["ln_c_chain"] - o["ln_c"]) for o in cap} if saved else {}
+    have = {s[:3] for s in saved}
+    at_lock = {}
+    for dev, _, version, ln_c in saved:
+        if version in place:
+            chain, offset = place[version]
+            at_lock.setdefault("%s|%s" % (dev, chain), []).append(ln_c + offset)
     for o in cap:
         by_unit.setdefault(o["unit_id"], []).append(o)
     for u, os_ in sorted(by_unit.items()):
         os_.sort(key=lambda o: (o["release_date"], o["model_id"]))
-        before = [o["ln_c_chain"] for o in os_ if o["t"] <= 0]
+        before = at_lock.get(u, []) + [o["ln_c_chain"] for o in os_ if o["t"] <= 0
+                                       and (o["developer_id"], o["model_id"], o["suite_version"]) not in have]
         after = [o for o in os_ if o["eligible"] and 0 < o["t"] <= T_END]
         if not after:
             continue
@@ -1118,9 +1128,10 @@ def combined_use(cap, recs, versions, q1_estimated=True):
 
 
 def analyse(cap, bnd, data_dir=None, raw=None, sensitivity=True):
+    records = raw if raw is not None else prep.load_raw(data_dir) if data_dir is not None else None
     h1, recs = run_h1(cap, bnd, bias=True)
     res = dict(h1=h1, h1_windows=[{k: v for k, v in r.items()} for r in recs], q1=run_q1(cap),
-               generations=generations(cap))
+               generations=generations(cap, prep.before_lock(records) if records else ()))
     res["q1"]["outcome_label"] = q1_label(res["q1"]["outcome"])
     res["h1_per_developer"] = per_developer_table(cap, bnd, recs, sorted({r["unit"] for r in recs}),
                                                   fitted=h1["estimate"] is not None)
