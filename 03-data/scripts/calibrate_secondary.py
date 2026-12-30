@@ -11,8 +11,8 @@ published before L, and then frozen:
 
 Input: 03-data/raw/secondary_calibration_overlap.csv, with columns model_id,
 developer_id, release_date, eci, horizon_minutes, source_url: every model with
-both measures published before L (the METR suite version and the ECI version
-current at L). It is committed in raw/, so the manifest covers it.
+both measures published before L (METR's Time Horizon 1.1 and the last copy of the
+ECI; the rule is in section 3.1). It is committed in raw/, so the manifest covers it.
 
 Stability of k (section 3.1; GPT-6.2 re-review, finding 14) is reported, not
 tested: k is also fitted for each developer with at least five overlap models,
