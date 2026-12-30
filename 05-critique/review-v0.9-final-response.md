@@ -23,7 +23,7 @@ The rehearsal was repeated with the files of 2026-12-27: the same lists of devel
 
 ## For the observer
 
-**Approved on 2026-12-31 and carried out the same day.** The table is as it was put to the observer. For proposal 6, route a was built: `lock_files.py` writes METR's figures on Time Horizon 1.1, the pooled ones are added by hand on the lock day, and the generations start from the table. For proposal 7, `prepare.py` stops. Each has a test (59 rule tests in all). The author has not looked up the pooled horizons.
+**Approved on 2026-12-31 and carried out the same day.** The table is as it was put to the observer. For proposal 6, route a was built: `lock_files.py` writes METR's figures on Time Horizon 1.1, the pooled ones are added by hand on the lock day, and the generations start from the table. For proposal 7, `prepare.py` stops. Each has a test (59 rule tests in all). The author has not looked up the pooled horizons. **Two points are still open:** the [steps of the lock day](../00-preregistration/LOCK_DAY.md), which were not among the eight, and what "public" means for a model (pre-registration §3.1).
 
 | | Finding | Author's proposal |
 |---|---|---|

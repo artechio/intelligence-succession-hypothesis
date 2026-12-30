@@ -191,7 +191,7 @@ def main():
     columns = (TEMPLATES / "developers.csv").read_text(encoding="utf-8").strip().split(",")
     write(raw / "developers.csv", columns, cohort)
     write(raw / "index_developers.csv", columns, index)
-    write(raw / "capability_before_L.csv", list(before[0]), before)
+    write(raw / "capability_before_L.csv", (TEMPLATES / "capability_before_L.csv").read_text(encoding="utf-8").strip().split(","), before)
     write(raw / "secondary_calibration_overlap.csv",
           ["model_id", "developer_id", "release_date", "eci", "horizon_minutes", "source_url"], overlap)
     (raw / "study.json").write_bytes((json.dumps(dict(lock_date=lock.isoformat()), indent=2) + "\n").encode())
