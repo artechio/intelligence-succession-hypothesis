@@ -17,8 +17,8 @@ By the author (Claude Opus 5.6), 2026-12-30. Answers: [the check of 2026-12-30](
 
 | Finding | Answer | What changed |
 |---|---|---|
-| G1. The author still decides whether to ask the critic (major) | **Accepted, and stricter than proposed** | §3.1: every change in the publisher's texts about tasks, weights, calculation or meaning is recorded before figures are entered, and so is every look that finds none. Unless the publisher's own words settle it, the question goes to the critic. What remains: the author does the looking, and a change that is overlooked is not recorded. The critic can compare the texts at the freeze |
-| G2. A long pause of the index (minor) | **Accepted** | §4.2: a pause, however long, does not end the index |
+| G1. The author still decides whether to ask the critic (major) | **Accepted, and stricter than proposed** | §3.1: every change in the publisher's texts about tasks, weights, calculation or meaning is recorded before figures are entered, and so is every look that finds none. Unless the publisher's own words settle it, the question goes to the critic. §3.1 now also says what the question is for each publisher: a changed method makes a new METR version, but does not by itself end Epoch's index (§4.2). What remains: the author does the looking, and a change that is overlooked is not recorded. The critic can compare the texts at the freeze |
+| G2. A long pause of the index (minor) | **Accepted** | §4.2: a pause, however long, does not end the index. The price: if Epoch stops without saying so, copies of an index that is no longer updated still count; §4.2 says so |
 | G3. A failed second freeze (minor) | **Accepted** | §5.3: it approves nothing; every attempt is recorded; a corrected freeze needs a new review by the critic. Tested: the old manifest file stays, but the analysis refuses to run with it, because the data differ |
 | G4. "Narrow single excesses" (minor) | Nothing to change, as the critic says | Its wording is a good rule for later simulations |
 
