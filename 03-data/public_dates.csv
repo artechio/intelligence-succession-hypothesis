@@ -32,20 +32,23 @@ metr,claude_fable_5,2026-06-09,2026-06-09,https://platform.claude.com/docs/en/re
 metr,gpt_5_6_sol,2026-07-09,2026-07-09,https://openai.com/index/gpt-5-6/,A preview for chosen partners began on 2026-06-26. Publisher's date from Epoch's file
 metr,claude_opus_5,2026-07-24,2026-07-24,https://platform.claude.com/docs/en/release-notes/overview,
 metr,claude_fable_5_1,2026-09-01,2026-09-01,https://platform.claude.com/docs/en/release-notes/overview,
-metr,gpt_6_astra,2026-09-03,unsettled,https://blog.github.com/changelog/2026-09-04-gpt-6-astra-is-generally-available-in-github-copilot/,"On 2026-09-03 for a limited set of organisations (https://openai.com/index/gpt-6-astra/); OpenAI's API changelog says 2026-09-03, GitHub's says generally available 2026-09-04. The sources conflict; for the critic"
+metr,gpt_6_astra,2026-09-03,unsettled,https://blog.github.com/changelog/2026-09-04-gpt-6-astra-is-generally-available-in-github-copilot/,"On 2026-09-03 for a limited set of organisations (https://openai.com/index/gpt-6-astra/); OpenAI's API changelog says 2026-09-03, GitHub's says generally available 2026-09-04. The sources conflict; the critic could not settle it either"
 metr,claude_opus_5_5,2026-09-22,2026-09-22,https://platform.claude.com/docs/en/release-notes/overview,
-epoch,Doubao Seed 2.0 Lite (Apr 2026),2026-04-28,2026-04-28,https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh,The page says April 2026 without the day; the version name has 0428. In the window either way
+epoch,Doubao-Seed-2.0 Pro,2026-02-14,2026-02-14,https://seed.bytedance.com/en/blog/seed2-0-%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83,App and API. Not yet checked by the critic
+epoch,Doubao Seed 2.0 Lite (Apr 2026),2026-04-28,unsettled,https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh,The page says April 2026 without the day; the version name has 0428. Public in the window either way
 epoch,MiniMax-M3,2026-06-01,2026-06-01,https://minimax.io/blog/minimax-m3,
 epoch,Nemotron 3 Ultra,2026-06-04,2026-06-04,https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b,
-epoch,Grok 4.7,2026-09-21,2026-09-21,https://forum.cursor.com/t/grok-4-7-is-now-live/172526,Forum post of a partner; the developer's page could not be opened. In the window either way
+epoch,GLM-5.3-Flash,2026-08-20,2026-08-26,https://docs.z.ai/release-notes/new-released,"API and weights. From 2026-08-20 without its name, as Ox Alpha (https://decrypt.co/376396). Not yet checked by the critic"
+epoch,Grok 4.7,2026-09-21,2026-09-21,https://forum.cursor.com/t/grok-4-7-is-now-live/172526,Forum post of a partner; the developer's page could not be opened. Public in the window either way
 epoch,Beam 1.0,2026-10-05,2026-10-16,https://reflection.ai/blog/beam-is-available,"On 2026-10-05 for selected users, with a waitlist (https://reflection.ai/blog/introducing-beam)"
 epoch,DeepSeek V4.1 Flash 1017,2026-10-17,2026-10-17,https://api-docs.deepseek.com/updates,
-epoch,Kimi K3.1 Pro,2026-10-23,2026-10-24,https://www.moonshot.ai/,The developer's date; news reports differ by a day. In the window either way
-epoch,Tencent Hy4,2026-11-04,2026-11-04,https://cloud.tencent.com/developer/article/2777165,Article on Tencent's developer site; that Tencent wrote it was not confirmed
+epoch,Kimi K3.1 Pro,2026-10-23,2026-10-24,https://www.moonshot.ai/,The developer's date; news reports differ by a day. Public in the window either way
+epoch,Tencent Hy4,2026-11-04,2026-11-04,https://www.reuters.com/legal/litigation/tencent-rolls-out-ai-model-trained-with-limited-cybersecurity-data-amid-hacking-2026-11-04/,"News report, found by the critic; also https://cloud.tencent.com/developer/article/2777165"
+epoch,Qwen4-Max,2026-11-16,2026-11-16,https://www.alibabacloud.com/help/en/model-studio/newly-released-models,API. A preview under its own name was on a paid plan from 2026-11-11. Not yet checked by the critic
 epoch,Inkling 2 Mini,2026-11-20,2026-11-20,https://huggingface.co/blog/inkling2mini,Open weights
-epoch,GLM-5.4,2026-11-23,2026-11-23,https://news.sulat.com/2026/11/23/glm-coding-plan/,News report; another says 2026-11-22. In the window either way
+epoch,GLM-5.4,2026-11-23,unsettled,https://news.sulat.com/2026/11/23/glm-coding-plan/,News report; another says 2026-11-22. Public in the window either way
 epoch,Amazon Ergo,2026-12-01,2026-12-01,https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.md,Bedrock on demand; weights
-epoch,Qwen4-35B-A3B,2026-12-04,2026-12-04,https://github.com/QwenLM/Qwen4,Open weights
+epoch,Qwen4-35B-A3B,2026-12-04,unsettled,https://huggingface.co/blog/qwen4,Open weights by 2026-12-04; the critic found signs of 2026-12-03
 epoch,GPT-6.3 Astra,2026-12-11,2026-12-11,https://developers.openai.com/api/docs/changelog,Paid ChatGPT plans in stages; API
 epoch,Mistral 5 Flash Preview,2026-12-17,2026-12-17,https://docs.mistral.ai/llms/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview/llms.txt,Public preview
 epoch,Gemini Helium,2026-12-18,2026-12-18,https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/,

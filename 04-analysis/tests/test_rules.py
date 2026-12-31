@@ -1704,6 +1704,7 @@ def test_starting_points_from_before_the_lock():
 def test_lock_files():
     """The program of the lock day (LOCK_DAY.md): window, joint and renamed developers, names it does not know."""
     import lock_files as lf
+    decided, lf.VERSION_UNKNOWN = lf.VERSION_UNKNOWN, {}       # first without the critic's decision, so that TEXT_FIGURES is used
     lock = date(2027, 1, 5)
     assert [lf.in_window(date(*d), lock) for d in ((2026, 1, 4), (2026, 1, 5), (2027, 1, 4), (2027, 1, 5))] == [False, True, True, False]
     assert lf.in_window(date(2027, 2, 28), date(2028, 2, 29)) and lf.org_of_epoch("Mistral AI,Nvidia") == "Mistral AI"
@@ -1716,8 +1717,8 @@ def test_lock_files():
 
     def build(rows, m, **other):
         """With a list of public days that agrees with the files, except for `other`: model -> public day."""
-        days = [("metr", k, v["release_date"]) for k, v in m.items()] + [("metr", k, d) for k, d in lf.POOLED.items()]
-        days += [("metr", "gpt_5_6_sol", "2026-07-09")] + [("epoch", r["Model"], r["date"]) for r in rows]
+        days = [("metr", k, d) for k, d in dict(lf.POOLED, **{k: v["release_date"] for k, v in m.items()}).items()]
+        days += [("epoch", r["Model"], r["date"]) for r in rows]
         return lf.build(lock, rows, m, lf.read_dates([dict(file=f, model=k, publisher_date=d, public_date=other.get(k, d),
                                                           source_url="https://x.org", notes="") for f, k, d in days]))
 
@@ -1734,11 +1735,11 @@ def test_lock_files():
     before, pooled = [r for r in full if r["suite_version"] == lf.SUITE], [r for r in full if r["suite_version"] == lf.POOLED_SUITE]
     assert sorted(r["model_id"] for r in pooled) == sorted(lf.POOLED) and not any(r["horizon_minutes"] for r in pooled) and before + pooled == full
     stops_raw = dict(developers=cohort, suite_versions=[], study=dict(lock_date="2027-01-05"))
-    assert len(prep.before_lock(dict(stops_raw, before_lock=[dict(r, horizon_minutes=r["horizon_minutes"] or "9") for r in full]))) == 11
+    assert len(prep.before_lock(dict(stops_raw, before_lock=[dict(r, horizon_minutes=r["horizon_minutes"] or "9") for r in full]))) == 3 + 15
     try:
         prep.before_lock(dict(stops_raw, before_lock=full))               # a horizon that was not entered stops prepare.py
     except prep.SchemaError as e:
-        assert "claude_opus_4_7" in str(e)
+        assert "Time Horizon 1.1 and 2" in str(e)
     else:
         raise AssertionError("accepted an empty horizon")
     assert [(r["developer_id"], r["model_id"], float(r["horizon_minutes"])) for r in before] == [
@@ -1776,6 +1777,14 @@ def test_lock_files():
     stops("depends on Joint", lambda: build(eci, metr, Joint=lf.UNSETTLED))
     stops("not in NOT_PUBLIC", lambda: build(eci, metr, gpt_5_3_codex=""))
     stops("not in the list of public days", lambda: lf.build(lock, eci, metr, {}))
+    # with it: GPT-5.6 Sol is no starting point, not in k, and gives no place on METR's list
+    assert set(decided) == {"gpt_5_6_sol"}
+    lf.VERSION_UNKNOWN = decided
+    c, i, o, _, b = build(eci, metr, gpt_6_astra=lf.UNSETTLED)
+    assert dict(names(c))["OpenAI"] == "2026-04-23" and i == index and [r["model_id"] for r in o] == ["gemini_3_1_pro"]
+    assert "gpt_5_6_sol" not in [r["model_id"] for r in b] and len(b) == len(full) - 2
+    assert lf.PAIRS["gpt_4_1106_inspect"] is None and "GPT-4 Turbo (Nov 2023)" not in lf.PAIRS.values()
+    lf.VERSION_UNKNOWN = {}
     row = dict(file="metr", model="m", publisher_date="2026-01-01", public_date="2026-01-01", source_url="https://x.org")
     stops("the file 2026-01-02", lambda: lf.checked(lf.read_dates([row]), "metr", "m", date(2026, 1, 2)))
     for bad in ([row, row], [dict(row, source_url="")], [dict(row, file="x")]):
@@ -1788,6 +1797,7 @@ def test_lock_files():
             *((more(v, "OpenAI"), metr, "Epoch's value of X") for v in ("NaN", "inf", "n/a")),      # B1
             *((eci, dict(metr, gpt_5_3_codex=entry("2026-02-05", h)), "METR's horizon") for h in (float("nan"), 0, -1, None))):
         stops(words, lambda: build(rows, m))
+    lf.VERSION_UNKNOWN = decided
 
 
 def test_calibration_needs_different_models():

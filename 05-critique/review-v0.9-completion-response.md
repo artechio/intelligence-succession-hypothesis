@@ -49,6 +49,8 @@ Neither changes how H1 or Q1 is calculated, so no new grid is needed.
 
 *Rehearsed with this list:* the same developers on both lists (3 and 17), the same 21 models and k = 4.66, the same 26 starting points. Without GPT-5.6 Sol, on which the critic decides, k rests on 20 models.
 
+*(Decided by the critic the same day: neither GPT-5.6 Sol nor the pair below counts; see the [next response](review-v0.9-dates-response.md).)*
+
 **A pair to look at.** METR's `gpt_4_1106_inspect` and Epoch's "GPT-4 Turbo (Nov 2023)" have the same name, but Epoch's date, 2024-01-25, is the day a later version came out. By name they are the same model, so the pair stays (§3.1). Whether Epoch's value belongs to the later version cannot be seen in its file; the critic is asked.
 
 **Author's additions, not in the text the observer approved** (marked in §5.2): what happens to a model whose day is not settled, and which of several models with the same date is checked. Also new: `lock_files.py` writes the lines for the pooled horizons itself, and a horizon that was not entered stops `prepare.py`.

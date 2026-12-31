@@ -39,23 +39,31 @@ PAIRS = {
     "claude_4_opus_inspect": "Claude Opus 4", "claude_4_1_opus_inspect": "Claude Opus 4.1",
     "claude_opus_4_5_inspect": "Claude Opus 4.5", "claude_opus_4_6_inspect": "Claude Opus 4.6",
     "gemini_3_pro": "Gemini 3 Pro", "gemini_3_1_pro": "Gemini 3.1 Pro", "gpt_4": "GPT-4 (Mar 2023)",
-    "gpt_4_1106_inspect": "GPT-4 Turbo (Nov 2023)", "gpt_4_turbo_inspect": "GPT-4 Turbo (Apr 2024)",
+    "gpt_4_turbo_inspect": "GPT-4 Turbo (Apr 2024)",
     "gpt_4o_inspect": "GPT-4o (May 2024)", "gpt_5_2025_08_07_inspect": "GPT-5", "gpt_5_2": "GPT-5.2", "gpt_5_4": "GPT-5.4",
     "o1_preview": "o1-preview", "o1_inspect": "o1", "o3_inspect": "o3",
+    # Epoch's "GPT-4 Turbo (Nov 2023)" is the version of January 2024 by its own page (GPT-6.2, check of 2026-12-31, task 3)
+    "gpt_4_1106_inspect": None,
     "claude_mythos_preview_early_inspect": None, "davinci_002": None, "gpt2": None, "gpt_3_5_turbo_instruct": None,
     "gpt_5_1_codex_max_inspect": None, "gpt_5_3_codex": None}
 
 # models in METR's file that are not public (section 3.1, "What public means"): no figure of theirs counts
 NOT_PUBLIC = {"claude_mythos_preview_early_inspect": "chosen partners only (https://www.anthropic.com/glasswing)"}
 
+# figures that do not count because METR does not say which version of the model they belong to (section 3.1,
+# "Early versions"); decided by the critic from METR's words, without figures. Its decision is about the report of
+# 2026-06-26. The pooled horizon of the November update is left out too until the critic has decided on it (LOCK_DAY.md, step 3)
+VERSION_UNKNOWN = {"gpt_5_6_sol": "METR had two versions and does not say which one it ran (GPT-6.2, check of 2026-12-31, task 2)"}
+
 # main results on Time Horizon 1.1 that METR published only in a text (section 3.1)
 TEXT_FIGURES = [dict(key="gpt_5_6_sol", eci="GPT-5.6 Sol", minutes=11.3 * 60,
                      url="https://metr.org/blog/2026-06-26-gpt-5-6-sol/")]
 
-# models with a pooled horizon on Time Horizon 1.1 and 2 (section 3.1): they count for the list
-# of developers, not for k. METR's data file of Figure 10 (names and release dates).
+# models with a pooled horizon on Time Horizon 1.1 and 2 (section 3.1): they count for the list of
+# developers and as starting points, not for k. All 15 of METR's data file of Figure 10 (names and release dates).
 POOLED_URL = "https://metr.org/blog/2026-11-20-q4-2026-capability-update/"
-POOLED = {"claude_opus_4_7": "2026-04-16", "gpt_5_5": "2026-04-23", "claude_opus_4_8": "2026-05-28", "claude_fable_5": "2026-06-09",
+POOLED = {"gpt_4o_inspect": "2024-05-13", "o1_inspect": "2024-12-05", "gpt_5_2025_08_07_inspect": "2025-08-07", "claude_opus_4_5_inspect": "2025-11-24",
+          "claude_opus_4_6_inspect": "2026-02-05", "gpt_5_4": "2026-03-05", "gpt_5_6_sol": "2026-07-09", "claude_opus_4_7": "2026-04-16", "gpt_5_5": "2026-04-23", "claude_opus_4_8": "2026-05-28", "claude_fable_5": "2026-06-09",
           "claude_opus_5": "2026-07-24", "claude_fable_5_1": "2026-09-01", "gpt_6_astra": "2026-09-03", "claude_opus_5_5": "2026-09-22"}
 
 # Epoch's name of an organisation -> the developer it counts for: itself, or its parent (section 4.2).
@@ -180,8 +188,10 @@ def build(lock, eci_rows, metr, dates):
         raise SystemExit("METR's file has models without an entry in PAIRS: %s" % ", ".join(unknown))
     figures = [(k, date.fromisoformat(str(v["release_date"])), number(v["metrics"]["p50_horizon_length"]["estimate"], "METR's horizon of " + k, positive=True),
                 PAIRS[k], METR_URL)
-               for k, v in metr.items() if k not in NOT_PUBLIC]
+               for k, v in metr.items() if k not in NOT_PUBLIC and k not in VERSION_UNKNOWN]
     for f in TEXT_FIGURES:
+        if f["key"] in VERSION_UNKNOWN:
+            continue
         if f["key"] in metr:
             raise SystemExit("%s is now in METR's file too" % f["key"])
         if f["eci"] not in eci:                             # its release date is read there
@@ -190,7 +200,7 @@ def build(lock, eci_rows, metr, dates):
     missing = [name for *_, name, _ in figures if name and name not in eci]
     if missing:
         raise SystemExit("not in Epoch's file under this name: %s" % ", ".join(missing))
-    pooled = [(k, date.fromisoformat(d)) for k, d in POOLED.items()]
+    pooled = [(k, date.fromisoformat(d)) for k, d in POOLED.items() if k not in VERSION_UNKNOWN]
     rows_of = {k: checked(dates, "metr", k, d) for k, d in [f[:2] for f in figures] + pooled}
     for k, r in rows_of.items():
         if not r["public_date"]:
@@ -288,6 +298,7 @@ def main():
     empty = [r["model_id"] for r in before if not r["horizon_minutes"]]
     print("figures from before L on %s: %d; horizon to enter by hand, on %s: %s" % (SUITE, len(before) - len(empty), POOLED_SUITE, ", ".join(empty)))
     print("in METR's file, left out as not public: %s" % ("; ".join("%s: %s" % (k, NOT_PUBLIC[k]) for k in sorted(set(metr) & set(NOT_PUBLIC))) or "none"))
+    print("left out, version not known: %s" % ("; ".join("%s: %s" % kv for kv in sorted(VERSION_UNKNOWN.items())) or "none"))
     print("public day other than the publisher's: %s" % ("; ".join("%s: %s, not %s" % (m, r["public_date"] or "not public", r["publisher_date"])
           for (_, m), r in dates.items() if r["public_date"] != r["publisher_date"]) or "none"))
     print("rows of Epoch's file without value, date or organisation: %s" % (", ".join(left_out) or "none"))
