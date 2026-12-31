@@ -3,16 +3,17 @@
 in the tables below stop it, and so does a value that is not a number.
 
     python 03-data/scripts/lock_files.py --lock 2027-01-05 --eci eci_scores.csv \\
-        --eci-date 2027-01-04 --metr benchmark_results_1_1.yaml --out 03-data
+        --eci-date 2027-01-04 --metr benchmark_results_1_1.yaml --dates 03-data/public_dates.csv --out 03-data
 
 --eci:   Epoch's file (https://epoch.ai/data/eci_scores.csv), the last copy before L
 --metr:  METR's data file for Time Horizon 1.1 (https://metr.org/assets/benchmark_results_1_1.yaml)
+--dates: the first public day of each model, checked by hand before this program runs (section 5.2)
 
 It needs PyYAML to read METR's file; the frozen analysis does not. It writes OUT/raw/:
 study.json with the lock date, the two lists of developers, the models with both
 measures for calibrate_secondary.py, the figures on Time Horizon 1.1 of the listed
 developers as starting points (capability_before_L.csv; the pooled ones are added by
-hand, LOCK_DAY.md), copies of both files, and the other raw files with their header only. It refuses to write into a raw folder that exists.
+hand, LOCK_DAY.md), copies of the three files, and the other raw files with their header only. It refuses to write into a raw folder that exists.
 """
 
 import argparse
@@ -65,6 +66,12 @@ ORGS = dict({n: n for n in (
     **{"Google": "Google DeepMind", "Microsoft Research": "Microsoft"})
 
 
+# columns of the list of public days. `file` is metr or epoch; `public_date` is the first public day
+# (section 3.1), empty if the model is not public, or UNSETTLED if the sources do not settle it.
+DATE_COLUMNS = ["file", "model", "publisher_date", "public_date", "source_url", "notes"]
+UNSETTLED = "unsettled"
+
+
 def slug(name):
     return "-".join("".join(c.lower() if c.isalnum() else " " for c in name).split())
 
@@ -104,6 +111,30 @@ def in_window(day, lock):
     return start <= day < lock
 
 
+def read_dates(rows):
+    out = {}
+    for r in rows:
+        key = r["file"], r["model"]
+        if key in out or r["file"] not in ("metr", "epoch"):
+            raise SystemExit("list of public days: %s is there twice or for no known file" % (key,))
+        if r["public_date"] not in ("", UNSETTLED):
+            date.fromisoformat(r["public_date"])
+        if not r["source_url"].startswith("https://"):
+            raise SystemExit("list of public days: no source for %s" % r["model"])
+        out[key] = r
+    return out
+
+
+def checked(dates, file, model, day):
+    """The row of a model. Stops if it was not checked, or if the publisher's date changed since."""
+    r = dates.get((file, model))
+    if r is None:
+        raise SystemExit("not in the list of public days: %s (%s, %s)" % (model, file, day))
+    if r["publisher_date"] != day.isoformat():
+        raise SystemExit("list of public days: %s has the publisher's date %s, the file %s" % (model, r["publisher_date"], day))
+    return r
+
+
 def newest(models, lock):
     """models: (organisation, release date, model). The last release in the window, per organisation."""
     out = {}
@@ -113,7 +144,27 @@ def newest(models, lock):
     return out
 
 
-def build(lock, eci_rows, metr):
+def indexed_list(lock, eci, dates):
+    """Epoch's list: per developer its newest model that was public in the window. Only models down to that one need a row."""
+    models = {}
+    for m, r in eci.items():
+        day, row = date.fromisoformat(r["date"]), dates.get(("epoch", m))
+        late = row and row["public_date"] not in ("", UNSETTLED) and in_window(date.fromisoformat(row["public_date"]), lock)
+        if in_window(day, lock) or late:
+            models.setdefault(org_of_epoch(r["Organization"]), []).append((day, m))
+    out = {}
+    for org, found in models.items():
+        for day, m in sorted(found, key=lambda f: (-f[0].toordinal(), f[1])):       # of several on one day the first by name
+            public = checked(dates, "epoch", m, day)["public_date"]
+            if public == UNSETTLED:
+                raise SystemExit("the place of %s on Epoch's list depends on %s, whose public day is not settled" % (org, m))
+            if public and in_window(date.fromisoformat(public), lock):
+                out[org] = date.fromisoformat(public), m
+                break
+    return out
+
+
+def build(lock, eci_rows, metr, dates):
     eci = {r["Model"]: r for r in eci_rows if r["eci"] and r["date"] and r["Organization"]}
     left_out = [r["Model"] for r in eci_rows if r["Model"] not in eci]
     if len(eci) + len(left_out) != len(eci_rows):
@@ -136,9 +187,21 @@ def build(lock, eci_rows, metr):
     if missing:
         raise SystemExit("not in Epoch's file under this name: %s" % ", ".join(missing))
     pooled = [(k, date.fromisoformat(d)) for k, d in POOLED.items()]
+    rows_of = {k: checked(dates, "metr", k, d) for k, d in [f[:2] for f in figures] + pooled}
+    for k, r in rows_of.items():
+        if not r["public_date"]:
+            raise SystemExit("%s is not public by the list of public days, but not in NOT_PUBLIC" % k)
+    # an unsettled day does not remove a figure: the publisher's date is used, unless a list depends on it (below)
+    public = lambda k, d: d if rows_of[k]["public_date"] == UNSETTLED else date.fromisoformat(rows_of[k]["public_date"])  # noqa: E731
+    figures = [(k, public(k, d), *rest) for k, d, *rest in figures]
+    pooled = [(k, public(k, d)) for k, d in pooled]
     cohort = newest([(org_of_metr(k), d, k) for k, d in [f[:2] for f in figures] + pooled], lock)
+    for k, r in rows_of.items():
+        org = org_of_metr(k)
+        if r["public_date"] == UNSETTLED and (org not in cohort or cohort[org][1] == k):
+            raise SystemExit("the place of %s on METR's list depends on %s, whose public day is not settled" % (org, k))
     recent = {m: r for m, r in eci.items() if in_window(date.fromisoformat(r["date"]), lock)}
-    indexed = newest([(org_of_epoch(r["Organization"]), date.fromisoformat(r["date"]), m) for m, r in recent.items()], lock)
+    indexed = indexed_list(lock, eci, dates)
     url = dict({k: u for k, *_, u in figures}, **{k: POOLED_URL for k in POOLED})
 
     def rows(found, basis, source):
@@ -149,6 +212,8 @@ def build(lock, eci_rows, metr):
     aliases = {}
     for r in recent.values():
         aliases.setdefault(org_of_epoch(r["Organization"]), set()).add(r["Organization"])
+    for _, m in indexed.values():
+        aliases.setdefault(org_of_epoch(eci[m]["Organization"]), set()).add(eci[m]["Organization"])
     index = rows(indexed, "indexed_12m_before_L", lambda m: ECI_URL)
     for r in index:
         r["notes"] += "; names in Epoch's file: %s" % " / ".join(sorted(aliases[r["name"]]))
@@ -156,9 +221,14 @@ def build(lock, eci_rows, metr):
                     horizon_minutes=repr(minutes), source_url=u)
                for k, d, minutes, name, u in sorted(figures, key=lambda f: (f[1], f[0])) if name and d < lock]
     before = [dict(developer_id=slug(org_of_metr(k)), model_id=k, suite_version=SUITE, release_date=d.isoformat(),
-                   horizon_minutes=repr(minutes), source_url=u, notes="")
+                   horizon_minutes=repr(minutes), source_url=u, notes=public_note(rows_of[k]))
               for k, d, minutes, _, u in sorted(figures, key=lambda f: (f[1], f[0])) if org_of_metr(k) in cohort and d < lock]
     return rows(cohort, "measured_12m_before_L", lambda m: url[m]), index, overlap, left_out, before
+
+
+def public_note(r):
+    what = "public day not settled, publisher's date used" if r["public_date"] == UNSETTLED else "public day"
+    return "%s: %s" % (what, r["source_url"]) + ("" if r["public_date"] in (UNSETTLED, r["publisher_date"]) else "; publisher's date %s" % r["publisher_date"])
 
 
 def write(path, columns, rows):
@@ -170,7 +240,7 @@ def write(path, columns, rows):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    for a in ("--lock", "--eci", "--eci-date", "--metr", "--out"):
+    for a in ("--lock", "--eci", "--eci-date", "--metr", "--dates", "--out"):
         ap.add_argument(a, required=True)
     a = ap.parse_args()
     lock, copied = date.fromisoformat(a.lock), date.fromisoformat(a.eci_date)
@@ -183,7 +253,9 @@ def main():
     with open(a.eci, encoding="utf-8", newline="") as f:
         eci_rows = list(csv.DictReader(f))
     metr = yaml.safe_load(Path(a.metr).read_text(encoding="utf-8"))["results"]
-    cohort, index, overlap, left_out, before = build(lock, eci_rows, metr)
+    with open(a.dates, encoding="utf-8", newline="") as f:
+        dates = read_dates(csv.DictReader(f))
+    cohort, index, overlap, left_out, before = build(lock, eci_rows, metr, dates)
     if len(cohort) < MIN_DEVELOPERS:
         raise SystemExit("only %d developers in METR's list: H1 and Q1 need %d. Nothing was written; the observer decides"
                          % (len(cohort), MIN_DEVELOPERS))
@@ -191,6 +263,7 @@ def main():
     (raw / "metr").mkdir()
     shutil.copyfile(a.eci, raw / "eci_snapshots" / ("eci-%s.csv" % copied.isoformat()))
     shutil.copyfile(a.metr, raw / "metr" / Path(a.metr).name)
+    shutil.copyfile(a.dates, raw / "public_dates.csv")
     for t in sorted(TEMPLATES.glob("*.csv")):
         shutil.copyfile(t, raw / t.name)
     columns = (TEMPLATES / "developers.csv").read_text(encoding="utf-8").strip().split(",")
@@ -207,6 +280,8 @@ def main():
     print("models with both measures: %d" % len(overlap))
     print("figures from before L on %s: %d; to add by hand, if METR gives a pooled horizon: %s" % (SUITE, len(before), ", ".join(sorted(POOLED))))
     print("in METR's file, left out as not public: %s" % ("; ".join("%s: %s" % (k, NOT_PUBLIC[k]) for k in sorted(set(metr) & set(NOT_PUBLIC))) or "none"))
+    print("public day other than the publisher's: %s" % ("; ".join("%s: %s, not %s" % (m, r["public_date"] or "not public", r["publisher_date"])
+          for (_, m), r in dates.items() if r["public_date"] != r["publisher_date"]) or "none"))
     print("rows of Epoch's file without value, date or organisation: %s" % (", ".join(left_out) or "none"))
 
 

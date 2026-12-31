@@ -178,6 +178,8 @@ Every exclusion, every series used, every S, K and H figure used and every capab
 
 The list is defined by a rule (section 5.2) that refers to L. It is therefore filled in **at lock**, from METR's published results for the 12 months before L, and committed with the lock. It is not filled in now, because L is the day of the tag. "The 12 months before L" run from the same day a year earlier up to the day before L, and the figure must be public before L. [`scripts/lock_files.py`](scripts/lock_files.py) writes the lists and the overlap file; the steps are in [`LOCK_DAY.md`](../00-preregistration/LOCK_DAY.md). *(Approved by the observer, 2026-12-31.)*
 
+**First public days** ([`public_dates.csv`](public_dates.csv); section 5.2, observer, "Approve both", 2026-12-31). One line per model, made by hand before `lock_files.py` runs and copied into `raw/`. It holds no capability figures. Columns: `file` (`metr` or `epoch`), `model` (the name in that file), `publisher_date` (the date there), `public_date` (the first public day under section 3.1; empty if the model is not public; `unsettled` if the sources do not settle it), `source_url`, `notes`. The program uses `public_date` in every output. It stops if a model is missing, if the publisher's date has changed, or if a place on a list depends on an unsettled day.
+
 ---
 
 ## 5. Interpretations the critic should check

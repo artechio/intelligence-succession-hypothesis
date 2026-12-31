@@ -1713,7 +1713,23 @@ def test_lock_files():
         ("Old", "100", "2026-01-04", "Yi"), ("Empty", "", "2026-05-01", "Tencent"))]      # "Yi" has no entry, and no model in the window
     entry = lambda d, h: dict(release_date=d, metrics=dict(p50_horizon_length=dict(estimate=h)))  # noqa: E731
     metr = {"gemini_3_1_pro": entry("2026-02-19", 384.0), "gpt_5_3_codex": entry("2026-02-05", 349.0)}
-    cohort, index, overlap, left_out, before = lf.build(lock, eci, metr)
+
+    def build(rows, m, **other):
+        """With a list of public days that agrees with the files, except for `other`: model -> public day."""
+        days = [("metr", k, v["release_date"]) for k, v in m.items()] + [("metr", k, d) for k, d in lf.POOLED.items()]
+        days += [("metr", "gpt_5_6_sol", "2026-07-09")] + [("epoch", r["Model"], r["date"]) for r in rows]
+        return lf.build(lock, rows, m, lf.read_dates([dict(file=f, model=k, publisher_date=d, public_date=other.get(k, d),
+                                                          source_url="https://x.org", notes="") for f, k, d in days]))
+
+    def stops(words, f):
+        try:
+            f()
+        except SystemExit as e:
+            assert words in str(e), e
+        else:
+            raise AssertionError("accepted: " + words)
+
+    cohort, index, overlap, left_out, before = build(eci, metr)
     assert [(r["developer_id"], r["model_id"], float(r["horizon_minutes"])) for r in before] == [
         ("openai", "gpt_5_3_codex", 349.0), ("google-deepmind", "gemini_3_1_pro", 384.0), ("openai", "gpt_5_6_sol", 678.0)]
     assert set(before[0]) == set(prep.COLUMNS["before_lock"])
@@ -1723,12 +1739,32 @@ def test_lock_files():
     assert left_out == ["Empty"]
     # not public (section 3.1): changes nothing, even as the newest model with the highest figure
     mythos = dict(metr, claude_mythos_preview_early_inspect=entry("2026-12-01", 9999.0))
-    assert lf.build(lock, eci, mythos) == (cohort, index, overlap, left_out, before)
+    assert build(eci, mythos) == (cohort, index, overlap, left_out, before)
     assert set(lf.NOT_PUBLIC) == {"claude_mythos_preview_early_inspect"} <= set(lf.PAIRS) and not set(lf.NOT_PUBLIC) & set(lf.POOLED)
-    public = lf.build(lock, eci, dict(metr, gpt_5_1_codex_max_inspect=entry("2025-11-19", 160.0)))
+    public = build(eci, dict(metr, gpt_5_1_codex_max_inspect=entry("2025-11-19", 160.0)))
     assert "gpt_5_1_codex_max_inspect" in [r["model_id"] for r in public[4]]       # a public model does count
     more = lambda v, org: eci + [dict(Model="X", eci=v, date="2026-09-01", Organization=org)]  # noqa: E731
-    assert len(lf.build(lock, more("100", "Microsoft Research"), metr)[1]) == 4
+    assert len(build(more("100", "Microsoft Research"), metr)[1]) == 4
+    # first public days (section 5.2): the checked day counts for both lists, the starting points and k
+    names = lambda rows: [(r["name"], r["basis_date"]) for r in rows]  # noqa: E731
+    c, i, o, _, b = build(eci, metr, gemini_3_1_pro="2026-01-04", Small="")
+    assert [n for n, _ in names(c)] == ["Anthropic", "OpenAI"] and [r["model_id"] for r in b] == ["gpt_5_3_codex", "gpt_5_6_sol"]
+    assert names(i)[0] == ("Google DeepMind", "2026-02-19") and o[0]["release_date"] == "2026-01-04"      # the next model; k's row stays
+    c, _, o, _, b = build(eci, metr, gpt_5_3_codex="2026-02-10", gpt_5_6_sol="2027-01-05")
+    assert [(r["model_id"], r["release_date"]) for r in b] == [("gpt_5_3_codex", "2026-02-10"), ("gemini_3_1_pro", "2026-02-19")]
+    assert "publisher's date 2026-02-05" in b[0]["notes"] and len(o) == 1
+    assert "Yi" not in lf.ORGS and [n for n, _ in names(build(eci[:3], metr, **{"Small": "2025-12-31", "Gemini 3.1 Pro": ""})[1])] == ["OpenAI"]
+    late = [dict(r, Organization="Amazon") if r["Model"] == "Old" else r for r in eci]
+    assert ("Amazon", "2026-01-05") in names(build(late, metr, Old="2026-01-05")[1]) and "Amazon" not in dict(names(build(late, metr)[1]))
+    assert "not settled" in build(eci, metr, gpt_5_3_codex=lf.UNSETTLED)[4][0]["notes"]            # no list depends on it
+    stops("depends on gemini_3_1_pro", lambda: build(eci, metr, gemini_3_1_pro=lf.UNSETTLED))
+    stops("depends on Joint", lambda: build(eci, metr, Joint=lf.UNSETTLED))
+    stops("not in NOT_PUBLIC", lambda: build(eci, metr, gpt_5_3_codex=""))
+    stops("not in the list of public days", lambda: lf.build(lock, eci, metr, {}))
+    row = dict(file="metr", model="m", publisher_date="2026-01-01", public_date="2026-01-01", source_url="https://x.org")
+    stops("the file 2026-01-02", lambda: lf.checked(lf.read_dates([row]), "metr", "m", date(2026, 1, 2)))
+    for bad in ([row, row], [dict(row, source_url="")], [dict(row, file="x")]):
+        stops("list of public days", lambda: lf.read_dates(bad))
     for rows, m, words in (
             (eci, dict(metr, gemini_9=entry("2026-12-01", 1.0)), "without an entry in PAIRS"),
             (eci, dict(metr, gpt_5_4=entry("2026-03-05", 1.0)), "not in Epoch's file"),
@@ -1736,12 +1772,7 @@ def test_lock_files():
             (more("100", "New Subsidiary"), metr, "New Subsidiary"),                 # review of the final version, A5
             *((more(v, "OpenAI"), metr, "Epoch's value of X") for v in ("NaN", "inf", "n/a")),      # B1
             *((eci, dict(metr, gpt_5_3_codex=entry("2026-02-05", h)), "METR's horizon") for h in (float("nan"), 0, -1, None))):
-        try:
-            lf.build(lock, rows, m)
-        except SystemExit as e:
-            assert words in str(e), e
-        else:
-            raise AssertionError("accepted: " + words)
+        stops(words, lambda: build(rows, m))
 
 
 def test_calibration_needs_different_models():

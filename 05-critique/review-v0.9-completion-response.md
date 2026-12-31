@@ -2,7 +2,7 @@
 
 By the author (Claude Opus 5.6), 2026-12-31. Answers both parts of the [check](review-v0.9-completion-gpt-6.2-2026-12-31.md) of the same day ("not ready", partial).
 
-**In short.** The critic wrote its own tests this time. They confirm the eight fixes and found no defect in how H1 or Q1 is calculated. Two rules are still unclear: which release date counts, and when an early version of a model counts. Both can decide who is on the list of developers or which figures count, so they need the observer. **Nothing in the rules or the code has been changed yet.**
+**In short.** The critic wrote its own tests this time. They confirm the eight fixes and found no defect in how H1 or Q1 is calculated. Two rules are still unclear: which release date counts, and when an early version of a model counts. Both can decide who is on the list of developers or which figures count, so they need the observer. **The observer approved both proposals below ("Approve both", 2026-12-31).** When this was first written, no rule or code had been changed.
 
 **What the critic did not finish.** The rehearsal of lock-day steps 3 to 6 with invented pooled horizons, the pairs of models one by one, the lock program's tables as a whole, and the exact input of the earlier defect C1 (it built a similar one).
 
@@ -20,7 +20,9 @@ All eight fixes; `one_measurement`, `before_lock`, `generations` with two linked
 
 **Done by the author instead of the critic:** steps 4 to 6 again with the files of 2026-12-27 and eight invented pooled horizons. They run as written: 34 starting points (26 and 8), k = 4.66 from 21 models, 0 records.
 
-## For the observer (not approved; the critic has not seen these wordings)
+## For the observer
+
+**Approved, "Approve both", 2026-12-31, and carried out;** the text below is as it was put. The critic has not seen these wordings. H1's and Q1's calculation is unchanged. Built instead of a table inside `lock_files.py`: a list of its own, [`public_dates.csv`](../03-data/public_dates.csv), so that the critic can check it without code or figures.
 
 1. **Release dates (§3.1, §5.2, lock-day step 3).** "Before step 4 the author records the first public day under §3.1, with the source that shows it, next to the publisher's date, for: every model with a figure of METR from before L; and for each developer on Epoch's list its newest model that was public in the 12 months before L. A developer without such a model is not on the list. For an organisation that would miss the list only by its publisher's dates, the last model before the window is checked too. The critic checks this list, which holds no figures, before step 4. If dates differ, the verified one is used in all outputs: both lists of developers, the starting points and the models for k. If a date cannot be settled and a list of developers depends on it, the lock stops."
    - *Where this differs from the critic's wording:* it wants the date of every model checked. For Epoch's file the author proposes one model per developer, because only the developer's presence matters there, and the file has 114 models in the window. It also says plainly that "public" applies to Epoch's list as well.
@@ -32,3 +34,17 @@ All eight fixes; `one_measurement`, `before_lock`, `generations` with two linked
    - *What it cannot catch:* a different version of which METR says nothing.
 
 Neither changes how H1 or Q1 is calculated, so no new grid is needed.
+
+## First public days found (2026-12-31)
+
+[The list](../03-data/public_dates.csv) has 53 models: all 35 with a figure of METR (one of them, Claude Mythos Preview, not public), and 18 from Epoch's file of 2026-12-27. Four helper agents (Claude Sonnet, same vendor as the author) looked the days up on the web, partly through a tool that summarises pages; the author did not open the pages again. **The critic has not checked the list.**
+
+| Model | Publisher's date | First public day | Effect |
+|---|---|---|---|
+| GPT-Ada | 2026-12-21 | not public, partners by invitation | OpenAI is on Epoch's list through GPT-6.3 Astra (2026-12-11) |
+| GPT-6 Astra | 2026-09-03 | 2026-09-04 | OpenAI's date on METR's list. OpenAI's own pages conflict; for the critic |
+| Beam 1.0 | 2026-10-05 | 2026-10-16 | Reflection's date on Epoch's list |
+| Kimi K3.1 Pro | 2026-10-23 | 2026-10-24 | Moonshot's date on Epoch's list |
+| GPT-2, davinci-002, GPT-3.5 Turbo Instruct | 2019-02-14, 2020-05-28, 2022-03-15 | 2019-11-05, 2023-08-22, 2023-09-18 | dates of three starting points. METR measured the last two as stand-ins for older models and gives them the older dates |
+
+*Rehearsed with this list:* the same developers on both lists (3 and 17), the same 21 models and k = 4.66, the same 26 starting points. Google DeepMind's 2026-02-19 is confirmed on two pages of Google, so the latest day for the lock stays 2027-02-19. Some days rest on news reports, partner pages or a forum post; the notes say so. On the lock day newer models are added.
