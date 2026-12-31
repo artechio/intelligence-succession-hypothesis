@@ -126,6 +126,8 @@ def build(lock, eci_rows, metr):
     for f in TEXT_FIGURES:
         if f["key"] in metr:
             raise SystemExit("%s is now in METR's file too" % f["key"])
+        if f["eci"] not in eci:                             # its release date is read there
+            raise SystemExit("not in Epoch's file under this name: %s" % f["eci"])
         figures.append((f["key"], date.fromisoformat(eci[f["eci"]]["date"]), f["minutes"], f["eci"], f["url"]))
     missing = [name for *_, name, _ in figures if name and name not in eci]
     if missing:

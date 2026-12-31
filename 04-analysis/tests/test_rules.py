@@ -1726,6 +1726,7 @@ def test_lock_files():
     for rows, m, words in (
             (eci, dict(metr, gemini_9=entry("2026-12-01", 1.0)), "without an entry in PAIRS"),
             (eci, dict(metr, gpt_5_4=entry("2026-03-05", 1.0)), "not in Epoch's file"),
+            (eci[1:], metr, "not in Epoch's file under this name: GPT-5.6 Sol"),   # check of the corrections: ended in a KeyError
             (more("100", "New Subsidiary"), metr, "New Subsidiary"),                 # review of the final version, A5
             *((more(v, "OpenAI"), metr, "Epoch's value of X") for v in ("NaN", "inf", "n/a")),      # B1
             *((eci, dict(metr, gpt_5_3_codex=entry("2026-02-05", h)), "METR's horizon") for h in (float("nan"), 0, -1, None))):
