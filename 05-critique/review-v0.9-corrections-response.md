@@ -2,7 +2,7 @@
 
 By the author (Claude Opus 5.6), 2026-12-31. Answers the [check](review-v0.9-corrections-gpt-6.2-2026-12-31.md) of the same day ("not ready", partial).
 
-**In short.** The critic reproduced no code defect. It has three findings, all on the two points that were still open: what "public" means, and the steps of the lock day. All three are accepted and written into the proposed texts, which **are not approved yet**. Of its six suspicions about the code, the author confirmed one, a stop with an unclear error message; it is fixed. H1's and Q1's calculation is unchanged.
+**In short.** The critic reproduced no code defect. It has three findings, all on the two points that were still open: what "public" means, and the steps of the lock day. All three are accepted and written into the proposed texts, which the observer approved later the same day ("Approve all three"). Of its six suspicions about the code, the author confirmed one, a stop with an unclear error message; it is fixed. H1's and Q1's calculation is unchanged.
 
 **What the critic did not do.** It ran `check_outcome_path.py` and the 59 rule tests (all pass) and answered the question on "public". It wrote no tests of its own. It did not replay the inputs of the eight earlier defects, compare all eight approved proposals with text and code, attack the new functions, or go through the lock day with the rehearsal files. **So the eight fixes and the new code are still tested by the author only.**
 
@@ -30,7 +30,9 @@ The author ran each case.
 | `fmt_interval` cannot show the side of 0 for very small bounds | True for bounds closer to 0 than about 10⁻¹⁷. Not changed: the outcome uses the unrounded bounds, and the report says so |
 | Are `POOLED`, `TEXT_FIGURES` and `ORGS` complete? | Not checked by anyone but the author. The critic compares them with the publishers' files in step 7 |
 
-## Open for the observer
+## For the observer
+
+**Points 1 to 3 approved, "Approve all three", 2026-12-31; point 4 is open.** The recommendations are kept as they were put. Done since: `lock_files.py` leaves out `claude_mythos_preview_early_inspect` and says so. With the files of 2026-12-27 exactly one line changes, that model's starting point; the lists of developers, the models with both measures and k are the same. Tested. The critic has seen neither the final texts nor this change.
 
 1. The meaning of "public" ([§3.1](../00-preregistration/hypothesis.md)). If approved, `claude_mythos_preview_early_inspect` is left out in `lock_files.py`, with a test.
 2. The [steps of the lock day](../00-preregistration/LOCK_DAY.md).

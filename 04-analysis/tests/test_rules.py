@@ -1721,6 +1721,12 @@ def test_lock_files():
     assert [(r["name"], r["basis_date"]) for r in index] == [("Google DeepMind", "2026-08-01"), ("Mistral AI", "2026-05-01"), ("OpenAI", "2026-07-09")]
     assert [(r["model_id"], r["eci"], float(r["horizon_minutes"])) for r in overlap] == [("gemini_3_1_pro", "155", 384.0), ("gpt_5_6_sol", "160", 678.0)]
     assert left_out == ["Empty"]
+    # not public (section 3.1): changes nothing, even as the newest model with the highest figure
+    mythos = dict(metr, claude_mythos_preview_early_inspect=entry("2026-12-01", 9999.0))
+    assert lf.build(lock, eci, mythos) == (cohort, index, overlap, left_out, before)
+    assert set(lf.NOT_PUBLIC) == {"claude_mythos_preview_early_inspect"} <= set(lf.PAIRS) and not set(lf.NOT_PUBLIC) & set(lf.POOLED)
+    public = lf.build(lock, eci, dict(metr, gpt_5_1_codex_max_inspect=entry("2025-11-19", 160.0)))
+    assert "gpt_5_1_codex_max_inspect" in [r["model_id"] for r in public[4]]       # a public model does count
     more = lambda v, org: eci + [dict(Model="X", eci=v, date="2026-09-01", Organization=org)]  # noqa: E731
     assert len(lf.build(lock, more("100", "Microsoft Research"), metr)[1]) == 4
     for rows, m, words in (

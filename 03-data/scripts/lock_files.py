@@ -43,6 +43,9 @@ PAIRS = {
     "claude_mythos_preview_early_inspect": None, "davinci_002": None, "gpt2": None, "gpt_3_5_turbo_instruct": None,
     "gpt_5_1_codex_max_inspect": None, "gpt_5_3_codex": None}
 
+# models in METR's file that are not public (section 3.1, "What public means"): no figure of theirs counts
+NOT_PUBLIC = {"claude_mythos_preview_early_inspect": "chosen partners only (https://www.anthropic.com/glasswing)"}
+
 # main results on Time Horizon 1.1 that METR published only in a text (section 3.1)
 TEXT_FIGURES = [dict(key="gpt_5_6_sol", eci="GPT-5.6 Sol", minutes=11.3 * 60,
                      url="https://metr.org/blog/2026-06-26-gpt-5-6-sol/")]
@@ -122,7 +125,7 @@ def build(lock, eci_rows, metr):
         raise SystemExit("METR's file has models without an entry in PAIRS: %s" % ", ".join(unknown))
     figures = [(k, date.fromisoformat(str(v["release_date"])), number(v["metrics"]["p50_horizon_length"]["estimate"], "METR's horizon of " + k, positive=True),
                 PAIRS[k], METR_URL)
-               for k, v in metr.items()]
+               for k, v in metr.items() if k not in NOT_PUBLIC]
     for f in TEXT_FIGURES:
         if f["key"] in metr:
             raise SystemExit("%s is now in METR's file too" % f["key"])
@@ -203,6 +206,7 @@ def main():
           % (", ".join(sorted({r["name"] for r in cohort} - {r["name"] for r in index})) or "none"))
     print("models with both measures: %d" % len(overlap))
     print("figures from before L on %s: %d; to add by hand, if METR gives a pooled horizon: %s" % (SUITE, len(before), ", ".join(sorted(POOLED))))
+    print("in METR's file, left out as not public: %s" % ("; ".join("%s: %s" % (k, NOT_PUBLIC[k]) for k in sorted(set(metr) & set(NOT_PUBLIC))) or "none"))
     print("rows of Epoch's file without value, date or organisation: %s" % (", ".join(left_out) or "none"))
 
 

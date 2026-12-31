@@ -62,7 +62,7 @@ Records for an organisation not in this list are excluded and logged.
 | `developer_id` | Developer of the model |
 | `model_id` | Stable id of the model; the same model on several suite versions has the same id |
 | `model_name` | As published |
-| `release_date` | Public release of the model |
+| `release_date` | First day on which the model was public in the sense of pre-registration §3.1 ("What public means"), not the day partners got it. `notes` holds the source that shows it |
 | `announced_date` | First public announcement, if before release |
 | `first_evaluated_date` | Earliest published evaluation of the model, if known |
 | `suite_version` | Version of the benchmark suite. A METR horizon computed on several suites together gets a version named after all of them (pre-registration §3.1). For the ECI: the method version, named by the date of its changelog entry |
