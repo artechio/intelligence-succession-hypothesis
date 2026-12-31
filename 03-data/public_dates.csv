@@ -39,7 +39,7 @@ epoch,Doubao Seed 2.0 Lite (Apr 2026),2026-04-28,unsettled,https://docs.volcengi
 epoch,MiniMax-M3,2026-06-01,2026-06-01,https://minimax.io/blog/minimax-m3,
 epoch,Nemotron 3 Ultra,2026-06-04,2026-06-04,https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-ultra-550b-a55b,
 epoch,GLM-5.3,2026-08-14,2026-08-14,https://datanorth.ai/news/z-ai-releases-glm-5-3,News report: paid plan and ZCode from that day; Z.ai's release notes give 2026-08-18. The critic saw Z.ai's own post only as a search result
-epoch,GLM-5.3-Flash,2026-08-20,unsettled,https://docs.z.ai/release-notes/new-released,"2026-08-26 under its name; from 2026-08-20 without it, as Ox Alpha (https://decrypt.co/376396). The critic could not tell whether both are the same version. Public in the window either way"
+epoch,GLM-5.3-Flash,2026-08-20,2026-08-26,https://docs.z.ai/release-notes/new-released,"From 2026-08-20 without its name, as Ox Alpha (https://decrypt.co/376396); not shown to be the same version, so that day does not count (section 3.1, previews)"
 epoch,Grok 4.7,2026-09-21,2026-09-21,https://forum.cursor.com/t/grok-4-7-is-now-live/172526,Forum post of a partner; the developer's page could not be opened. Public in the window either way
 epoch,Beam 1.0,2026-10-05,2026-10-16,https://reflection.ai/blog/beam-is-available,"On 2026-10-05 for selected users, with a waitlist (https://reflection.ai/blog/introducing-beam)"
 epoch,DeepSeek V4.1 Flash 1017,2026-10-17,2026-10-17,https://api-docs.deepseek.com/updates,

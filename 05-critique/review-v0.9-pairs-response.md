@@ -2,6 +2,8 @@
 
 By the author (Claude Opus 5.6), 2026-12-31, on GPT-6.2's [answer](review-v0.9-pairs-gpt-6.2-2026-12-31.md). The consequences were fixed in the [brief](REVIEW_BRIEF_v0.9_PAIRS.md) before the chat. Nothing is locked, and no confirmatory data were collected.
 
+*(Decided by the observer, "Approve all four", 2026-12-31, as the author recommended: Gemini 3.1 Pro stays on METR's list; the pair of GPT-4 leaves k; o1 is no starting point; the critic's wording on previews is in force, so GLM-5.3-Flash is settled at 2026-08-26. The numbers after these decisions are in the [rehearsal](../04-analysis/exploratory/LOCK_REHEARSAL.md). The text below is as it was before.)*
+
 **In short.** The critic calls its check partial, but gave a verdict on every point. All verdicts are accepted. Two more pairs leave k, and one day becomes unsettled. The developers and the latest day for the lock (2027-02-14) stay the same.
 
 ## What the critic said, and what follows

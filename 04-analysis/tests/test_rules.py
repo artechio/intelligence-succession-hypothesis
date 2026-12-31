@@ -1706,7 +1706,8 @@ def test_lock_files():
     import lock_files as lf
     decided, lf.VERSION_UNKNOWN = lf.VERSION_UNKNOWN, {}       # first without the critic's decision, so that TEXT_FIGURES is used
     pairs = lf.PAIRS
-    assert pairs["o1_inspect"] is None and pairs["gemini_3_1_pro"] is None and sum(v is not None for v in pairs.values()) == 17
+    assert pairs["o1_inspect"] is None and pairs["gemini_3_1_pro"] is None and pairs["gpt_4"] is None
+    assert sum(v is not None for v in pairs.values()) == 16
     lf.PAIRS = dict(pairs, gemini_3_1_pro="Gemini 3.1 Pro")             # and with one more pair, to have two
     lock = date(2027, 1, 5)
     assert [lf.in_window(date(*d), lock) for d in ((2026, 1, 4), (2026, 1, 5), (2027, 1, 4), (2027, 1, 5))] == [False, True, True, False]
@@ -1780,12 +1781,12 @@ def test_lock_files():
     stops("depends on Joint", lambda: build(eci, metr, Joint=lf.UNSETTLED))
     stops("not in NOT_PUBLIC", lambda: build(eci, metr, gpt_5_3_codex=""))
     stops("not in the list of public days", lambda: lf.build(lock, eci, metr, {}))
-    # with it: GPT-5.6 Sol is no starting point, not in k, and gives no place on METR's list
-    assert set(decided) == {"gpt_5_6_sol"}
+    # with it: GPT-5.6 Sol and o1 are no starting points, not in k, and give no place on METR's list
+    assert set(decided) == {"gpt_5_6_sol", "o1_inspect"}
     lf.VERSION_UNKNOWN = decided
     c, i, o, _, b = build(eci, metr, gpt_6_astra=lf.UNSETTLED)
     assert dict(names(c))["OpenAI"] == "2026-04-23" and i == index and [r["model_id"] for r in o] == ["gemini_3_1_pro"]
-    assert "gpt_5_6_sol" not in [r["model_id"] for r in b] and len(b) == len(full) - 2
+    assert not set(decided) & {r["model_id"] for r in b} and len(b) == len(full) - 3
     assert lf.PAIRS["gpt_4_1106_inspect"] is None and "GPT-4 Turbo (Nov 2023)" not in lf.PAIRS.values()
     # a model without a pair keeps its place on METR's list and as a starting point; it only leaves k
     lf.PAIRS = pairs

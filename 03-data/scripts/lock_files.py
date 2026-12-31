@@ -38,7 +38,7 @@ PAIRS = {
     "claude_3_5_sonnet_20241022_inspect": "Claude 3.5 Sonnet (October 2024)", "claude_3_7_sonnet_inspect": "Claude 3.7 Sonnet",
     "claude_4_opus_inspect": "Claude Opus 4", "claude_4_1_opus_inspect": "Claude Opus 4.1",
     "claude_opus_4_5_inspect": "Claude Opus 4.5", "claude_opus_4_6_inspect": "Claude Opus 4.6",
-    "gemini_3_pro": "Gemini 3 Pro", "gpt_4": "GPT-4 (Mar 2023)",
+    "gemini_3_pro": "Gemini 3 Pro",
     "gpt_4_turbo_inspect": "GPT-4 Turbo (Apr 2024)",
     "gpt_4o_inspect": "GPT-4o (May 2024)", "gpt_5_2025_08_07_inspect": "GPT-5", "gpt_5_2": "GPT-5.2", "gpt_5_4": "GPT-5.4",
     "o1_preview": "o1-preview", "o3_inspect": "o3",
@@ -47,6 +47,8 @@ PAIRS = {
     # the critic cannot tell whether both files mean the same version (GPT-6.2, check of the pairs, 2026-12-31, task 3):
     # OpenAI had two versions of o1 in December 2024, Google has two endpoints of Gemini 3.1 Pro
     "o1_inspect": None, "gemini_3_1_pro": None,
+    # METR ran "GPT-4-32k-0314" (footnote of its post on Time Horizon 1.1); Epoch does not say which one (observer, 2026-12-31)
+    "gpt_4": None,
     "claude_mythos_preview_early_inspect": None, "davinci_002": None, "gpt2": None, "gpt_3_5_turbo_instruct": None,
     "gpt_5_1_codex_max_inspect": None, "gpt_5_3_codex": None}
 
@@ -55,8 +57,11 @@ NOT_PUBLIC = {"claude_mythos_preview_early_inspect": "chosen partners only (http
 
 # figures that do not count because METR does not say which version of the model they belong to (section 3.1,
 # "Early versions"); decided by the critic from METR's words, without figures: the report of 2026-06-26 (check of
-# the dates, task 2) and the pooled horizon of the November update (check of the pairs, task 2)
-VERSION_UNKNOWN = {"gpt_5_6_sol": "METR had two versions and does not say which one it ran (GPT-6.2, two checks of 2026-12-31, for the figures of June and November)"}
+# the dates, task 2) and the pooled horizon of the November update (check of the pairs, task 2).
+# o1: removed as a starting point by the observer, "Approve all four", 2026-12-31. gemini_3_1_pro is not here: both of its
+# endpoints were public under that name, so it keeps its place on METR's list (same decision)
+VERSION_UNKNOWN = {"o1_inspect": "METR had a pre-deployment version and does not say which one this figure is from (observer, 2026-12-31)",
+                   "gpt_5_6_sol": "METR had two versions and does not say which one it ran (GPT-6.2, two checks of 2026-12-31, for the figures of June and November)"}
 
 # main results on Time Horizon 1.1 that METR published only in a text (section 3.1)
 TEXT_FIGURES = [dict(key="gpt_5_6_sol", eci="GPT-5.6 Sol", minutes=11.3 * 60,
