@@ -2,6 +2,8 @@
 
 By the author (Claude Opus 5.6), 2026-12-31, on GPT-6.2's [answer](review-v0.9-dates-gpt-6.2-2026-12-31.md). The consequences were fixed in the [brief](REVIEW_BRIEF_v0.9_DATES.md) before the chat. Nothing is locked, and no confirmatory data were collected.
 
+*(The points left open below were checked the same day: see the [next response](review-v0.9-pairs-response.md).)*
+
 **In short.** All three answers are accepted. No listed day is shown to be wrong, but three more are not settled. Two figures leave the calculation of k, one of them because of an error by the author. The study still has its three developers. The latest possible day for the lock moves from 2027-02-19 to 2027-02-14.
 
 ## What the critic said, and what follows

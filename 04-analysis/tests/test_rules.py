@@ -1705,6 +1705,9 @@ def test_lock_files():
     """The program of the lock day (LOCK_DAY.md): window, joint and renamed developers, names it does not know."""
     import lock_files as lf
     decided, lf.VERSION_UNKNOWN = lf.VERSION_UNKNOWN, {}       # first without the critic's decision, so that TEXT_FIGURES is used
+    pairs = lf.PAIRS
+    assert pairs["o1_inspect"] is None and pairs["gemini_3_1_pro"] is None and sum(v is not None for v in pairs.values()) == 17
+    lf.PAIRS = dict(pairs, gemini_3_1_pro="Gemini 3.1 Pro")             # and with one more pair, to have two
     lock = date(2027, 1, 5)
     assert [lf.in_window(date(*d), lock) for d in ((2026, 1, 4), (2026, 1, 5), (2027, 1, 4), (2027, 1, 5))] == [False, True, True, False]
     assert lf.in_window(date(2027, 2, 28), date(2028, 2, 29)) and lf.org_of_epoch("Mistral AI,Nvidia") == "Mistral AI"
@@ -1784,6 +1787,11 @@ def test_lock_files():
     assert dict(names(c))["OpenAI"] == "2026-04-23" and i == index and [r["model_id"] for r in o] == ["gemini_3_1_pro"]
     assert "gpt_5_6_sol" not in [r["model_id"] for r in b] and len(b) == len(full) - 2
     assert lf.PAIRS["gpt_4_1106_inspect"] is None and "GPT-4 Turbo (Nov 2023)" not in lf.PAIRS.values()
+    # a model without a pair keeps its place on METR's list and as a starting point; it only leaves k
+    lf.PAIRS = pairs
+    c, _, o, _, b = build(eci, metr, gpt_6_astra=lf.UNSETTLED)
+    assert o == [] and "Google DeepMind" in dict(names(c)) and "gemini_3_1_pro" in [r["model_id"] for r in b]
+    lf.PAIRS = dict(pairs, gemini_3_1_pro="Gemini 3.1 Pro")
     lf.VERSION_UNKNOWN = {}
     row = dict(file="metr", model="m", publisher_date="2026-01-01", public_date="2026-01-01", source_url="https://x.org")
     stops("the file 2026-01-02", lambda: lf.checked(lf.read_dates([row]), "metr", "m", date(2026, 1, 2)))
@@ -1797,7 +1805,7 @@ def test_lock_files():
             *((more(v, "OpenAI"), metr, "Epoch's value of X") for v in ("NaN", "inf", "n/a")),      # B1
             *((eci, dict(metr, gpt_5_3_codex=entry("2026-02-05", h)), "METR's horizon") for h in (float("nan"), 0, -1, None))):
         stops(words, lambda: build(rows, m))
-    lf.VERSION_UNKNOWN = decided
+    lf.VERSION_UNKNOWN, lf.PAIRS = decided, pairs
 
 
 def test_calibration_needs_different_models():

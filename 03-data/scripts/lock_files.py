@@ -38,12 +38,15 @@ PAIRS = {
     "claude_3_5_sonnet_20241022_inspect": "Claude 3.5 Sonnet (October 2024)", "claude_3_7_sonnet_inspect": "Claude 3.7 Sonnet",
     "claude_4_opus_inspect": "Claude Opus 4", "claude_4_1_opus_inspect": "Claude Opus 4.1",
     "claude_opus_4_5_inspect": "Claude Opus 4.5", "claude_opus_4_6_inspect": "Claude Opus 4.6",
-    "gemini_3_pro": "Gemini 3 Pro", "gemini_3_1_pro": "Gemini 3.1 Pro", "gpt_4": "GPT-4 (Mar 2023)",
+    "gemini_3_pro": "Gemini 3 Pro", "gpt_4": "GPT-4 (Mar 2023)",
     "gpt_4_turbo_inspect": "GPT-4 Turbo (Apr 2024)",
     "gpt_4o_inspect": "GPT-4o (May 2024)", "gpt_5_2025_08_07_inspect": "GPT-5", "gpt_5_2": "GPT-5.2", "gpt_5_4": "GPT-5.4",
-    "o1_preview": "o1-preview", "o1_inspect": "o1", "o3_inspect": "o3",
+    "o1_preview": "o1-preview", "o3_inspect": "o3",
     # Epoch's "GPT-4 Turbo (Nov 2023)" is the version of January 2024 by its own page (GPT-6.2, check of 2026-12-31, task 3)
     "gpt_4_1106_inspect": None,
+    # the critic cannot tell whether both files mean the same version (GPT-6.2, check of the pairs, 2026-12-31, task 3):
+    # OpenAI had two versions of o1 in December 2024, Google has two endpoints of Gemini 3.1 Pro
+    "o1_inspect": None, "gemini_3_1_pro": None,
     "claude_mythos_preview_early_inspect": None, "davinci_002": None, "gpt2": None, "gpt_3_5_turbo_instruct": None,
     "gpt_5_1_codex_max_inspect": None, "gpt_5_3_codex": None}
 
@@ -51,9 +54,9 @@ PAIRS = {
 NOT_PUBLIC = {"claude_mythos_preview_early_inspect": "chosen partners only (https://www.anthropic.com/glasswing)"}
 
 # figures that do not count because METR does not say which version of the model they belong to (section 3.1,
-# "Early versions"); decided by the critic from METR's words, without figures. Its decision is about the report of
-# 2026-06-26. The pooled horizon of the November update is left out too until the critic has decided on it (LOCK_DAY.md, step 3)
-VERSION_UNKNOWN = {"gpt_5_6_sol": "METR had two versions and does not say which one it ran (report of June: GPT-6.2, check of 2026-12-31, task 2; pooled horizon of November: left out by the author until the critic decides)"}
+# "Early versions"); decided by the critic from METR's words, without figures: the report of 2026-06-26 (check of
+# the dates, task 2) and the pooled horizon of the November update (check of the pairs, task 2)
+VERSION_UNKNOWN = {"gpt_5_6_sol": "METR had two versions and does not say which one it ran (GPT-6.2, two checks of 2026-12-31, for the figures of June and November)"}
 
 # main results on Time Horizon 1.1 that METR published only in a text (section 3.1)
 TEXT_FIGURES = [dict(key="gpt_5_6_sol", eci="GPT-5.6 Sol", minutes=11.3 * 60,
