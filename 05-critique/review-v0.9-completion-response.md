@@ -42,9 +42,15 @@ Neither changes how H1 or Q1 is calculated, so no new grid is needed.
 | Model | Publisher's date | First public day | Effect |
 |---|---|---|---|
 | GPT-Ada | 2026-12-21 | not public, partners by invitation | OpenAI is on Epoch's list through GPT-6.3 Astra (2026-12-11) |
-| GPT-6 Astra | 2026-09-03 | 2026-09-04 | OpenAI's date on METR's list. OpenAI's own pages conflict; for the critic |
+| GPT-6 Astra | 2026-09-03 | not settled (3 or 4 September) | The sources conflict; for the critic. OpenAI is on METR's list through GPT-5.6 Sol (2026-07-09), and would be through GPT-5.5 without it |
 | Beam 1.0 | 2026-10-05 | 2026-10-16 | Reflection's date on Epoch's list |
 | Kimi K3.1 Pro | 2026-10-23 | 2026-10-24 | Moonshot's date on Epoch's list |
 | GPT-2, davinci-002, GPT-3.5 Turbo Instruct | 2019-02-14, 2020-05-28, 2022-03-15 | 2019-11-05, 2023-08-22, 2023-09-18 | dates of three starting points. METR measured the last two as stand-ins for older models and gives them the older dates |
 
-*Rehearsed with this list:* the same developers on both lists (3 and 17), the same 21 models and k = 4.66, the same 26 starting points. Google DeepMind's 2026-02-19 is confirmed on two pages of Google, so the latest day for the lock stays 2027-02-19. Some days rest on news reports, partner pages or a forum post; the notes say so. On the lock day newer models are added.
+*Rehearsed with this list:* the same developers on both lists (3 and 17), the same 21 models and k = 4.66, the same 26 starting points. Without GPT-5.6 Sol, on which the critic decides, k rests on 20 models.
+
+**A pair to look at.** METR's `gpt_4_1106_inspect` and Epoch's "GPT-4 Turbo (Nov 2023)" have the same name, but Epoch's date, 2024-01-25, is the day a later version came out. By name they are the same model, so the pair stays (§3.1). Whether Epoch's value belongs to the later version cannot be seen in its file; the critic is asked.
+
+**Author's additions, not in the text the observer approved** (marked in §5.2): what happens to a model whose day is not settled, and which of several models with the same date is checked. Also new: `lock_files.py` writes the lines for the pooled horizons itself, and a horizon that was not entered stops `prepare.py`.
+
+*Other checks.* Google DeepMind's 2026-02-19 is confirmed on two pages of Google, so the latest day for the lock stays 2027-02-19. Some days rest on news reports, partner pages or a forum post; the notes say so. On the lock day newer models are added.

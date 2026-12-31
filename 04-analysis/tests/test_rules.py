@@ -1730,6 +1730,17 @@ def test_lock_files():
             raise AssertionError("accepted: " + words)
 
     cohort, index, overlap, left_out, before = build(eci, metr)
+    full = before
+    before, pooled = [r for r in full if r["suite_version"] == lf.SUITE], [r for r in full if r["suite_version"] == lf.POOLED_SUITE]
+    assert sorted(r["model_id"] for r in pooled) == sorted(lf.POOLED) and not any(r["horizon_minutes"] for r in pooled) and before + pooled == full
+    stops_raw = dict(developers=cohort, suite_versions=[], study=dict(lock_date="2027-01-05"))
+    assert len(prep.before_lock(dict(stops_raw, before_lock=[dict(r, horizon_minutes=r["horizon_minutes"] or "9") for r in full]))) == 11
+    try:
+        prep.before_lock(dict(stops_raw, before_lock=full))               # a horizon that was not entered stops prepare.py
+    except prep.SchemaError as e:
+        assert "claude_opus_4_7" in str(e)
+    else:
+        raise AssertionError("accepted an empty horizon")
     assert [(r["developer_id"], r["model_id"], float(r["horizon_minutes"])) for r in before] == [
         ("openai", "gpt_5_3_codex", 349.0), ("google-deepmind", "gemini_3_1_pro", 384.0), ("openai", "gpt_5_6_sol", 678.0)]
     assert set(before[0]) == set(prep.COLUMNS["before_lock"])
@@ -1739,7 +1750,7 @@ def test_lock_files():
     assert left_out == ["Empty"]
     # not public (section 3.1): changes nothing, even as the newest model with the highest figure
     mythos = dict(metr, claude_mythos_preview_early_inspect=entry("2026-12-01", 9999.0))
-    assert build(eci, mythos) == (cohort, index, overlap, left_out, before)
+    assert build(eci, mythos) == (cohort, index, overlap, left_out, full)
     assert set(lf.NOT_PUBLIC) == {"claude_mythos_preview_early_inspect"} <= set(lf.PAIRS) and not set(lf.NOT_PUBLIC) & set(lf.POOLED)
     public = build(eci, dict(metr, gpt_5_1_codex_max_inspect=entry("2025-11-19", 160.0)))
     assert "gpt_5_1_codex_max_inspect" in [r["model_id"] for r in public[4]]       # a public model does count
@@ -1748,16 +1759,20 @@ def test_lock_files():
     # first public days (section 5.2): the checked day counts for both lists, the starting points and k
     names = lambda rows: [(r["name"], r["basis_date"]) for r in rows]  # noqa: E731
     c, i, o, _, b = build(eci, metr, gemini_3_1_pro="2026-01-04", Small="")
-    assert [n for n, _ in names(c)] == ["Anthropic", "OpenAI"] and [r["model_id"] for r in b] == ["gpt_5_3_codex", "gpt_5_6_sol"]
+    assert [n for n, _ in names(c)] == ["Anthropic", "OpenAI"] and [r["model_id"] for r in b if r["horizon_minutes"]] == ["gpt_5_3_codex", "gpt_5_6_sol"]
     assert names(i)[0] == ("Google DeepMind", "2026-02-19") and o[0]["release_date"] == "2026-01-04"      # the next model; k's row stays
     c, _, o, _, b = build(eci, metr, gpt_5_3_codex="2026-02-10", gpt_5_6_sol="2027-01-05")
-    assert [(r["model_id"], r["release_date"]) for r in b] == [("gpt_5_3_codex", "2026-02-10"), ("gemini_3_1_pro", "2026-02-19")]
+    assert [(r["model_id"], r["release_date"]) for r in b if r["horizon_minutes"]] == [("gpt_5_3_codex", "2026-02-10"), ("gemini_3_1_pro", "2026-02-19")]
     assert "publisher's date 2026-02-05" in b[0]["notes"] and len(o) == 1
     assert "Yi" not in lf.ORGS and [n for n, _ in names(build(eci[:3], metr, **{"Small": "2025-12-31", "Gemini 3.1 Pro": ""})[1])] == ["OpenAI"]
     late = [dict(r, Organization="Amazon") if r["Model"] == "Old" else r for r in eci]
     assert ("Amazon", "2026-01-05") in names(build(late, metr, Old="2026-01-05")[1]) and "Amazon" not in dict(names(build(late, metr)[1]))
     assert "not settled" in build(eci, metr, gpt_5_3_codex=lf.UNSETTLED)[4][0]["notes"]            # no list depends on it
     stops("depends on gemini_3_1_pro", lambda: build(eci, metr, gemini_3_1_pro=lf.UNSETTLED))
+    c, _, _, _, b = build(eci, metr, gpt_6_astra=lf.UNSETTLED)                                 # OpenAI has another model: no stop
+    assert dict(names(c))["OpenAI"] == "2026-07-09" and "not settled" in [r for r in b if r["model_id"] == "gpt_6_astra"][0]["notes"]
+    two = more("100", "Mistral AI")
+    assert dict(names(build(two, metr, X=lf.UNSETTLED)[1]))["Mistral AI"] == "2026-05-01"
     stops("depends on Joint", lambda: build(eci, metr, Joint=lf.UNSETTLED))
     stops("not in NOT_PUBLIC", lambda: build(eci, metr, gpt_5_3_codex=""))
     stops("not in the list of public days", lambda: lf.build(lock, eci, metr, {}))

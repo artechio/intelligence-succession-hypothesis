@@ -23,4 +23,4 @@ By the author, 2026-12-30. **Exploratory.** Nothing here is part of the lock, an
 - *Corrected the same day:* the first version of the program left out the pooled horizons of METR's November update, which count for the list. The developers are the same; two dates changed.
 - No trend over time and no growth rate was calculated.
 - *Repeated 2026-12-31,* after Claude Mythos Preview was left out as not public (pre-registration §3.1): the same lists, 21 models and k. The starting points on Time Horizon 1.1 are 26 instead of 27.
-- *Repeated again 2026-12-31,* with the [first public days](../../03-data/public_dates.csv) instead of the publishers' dates: the same developers, 21 models, k and 26 starting points. OpenAI's date on METR's list becomes 2026-09-04.
+- *Repeated again 2026-12-31,* with the [first public days](../../03-data/public_dates.csv) instead of the publishers' dates: the same developers, 21 models, k and 26 starting points. OpenAI's date on METR's list becomes 2026-07-09, because the day of GPT-6 Astra is not settled.

@@ -3,7 +3,7 @@ metr,gpt2,2019-02-14,2019-11-05,https://openai.com/index/gpt-2-1-5b-release/,The
 metr,davinci_002,2020-05-28,2023-08-22,https://openai.com/index/gpt-3-5-turbo-fine-tuning-and-api-updates/,"METR measured this later API model as a stand-in for GPT-3 and gives it the day of the GPT-3 paper (https://arxiv.org/html/2503.14499v3, footnote 6). An earlier opening was not found"
 metr,gpt_3_5_turbo_instruct,2022-03-15,2023-09-18,https://the-decoder.com/openai-releases-new-language-model-instructgpt-3-5/,News report of 2023-09-19; OpenAI's email of 2023-09-18 is quoted at https://news.ycombinator.com/item?id=37558911. A stand-in like davinci_002
 metr,gpt_4,2023-03-14,2023-03-14,https://openai.com/index/gpt-4-research/,ChatGPT Plus; the API had a waitlist
-metr,gpt_4_1106_inspect,2023-11-06,2023-11-06,https://openai.com/index/new-models-and-developer-products-announced-at-devday/,"API, all paying developers. Epoch's date is that of a later version"
+metr,gpt_4_1106_inspect,2023-11-06,2023-11-06,https://openai.com/index/new-models-and-developer-products-announced-at-devday/,"API, all paying developers. Epoch calls it Nov 2023 too, but gives the date of a later version (2024-01-25)"
 metr,claude_3_opus_inspect,2024-03-04,2024-03-04,https://www.anthropic.com/news/claude-3-family,API and paid plans. Epoch's date is the one in the model's name
 metr,gpt_4_turbo_inspect,2024-04-09,2024-04-09,https://developers.openai.com/api/docs/changelog,API
 metr,gpt_4o_inspect,2024-05-13,2024-05-13,https://openai.com/index/hello-gpt-4o/,API; ChatGPT from that day in stages
@@ -32,7 +32,7 @@ metr,claude_fable_5,2026-06-09,2026-06-09,https://platform.claude.com/docs/en/re
 metr,gpt_5_6_sol,2026-07-09,2026-07-09,https://openai.com/index/gpt-5-6/,A preview for chosen partners began on 2026-06-26. Publisher's date from Epoch's file
 metr,claude_opus_5,2026-07-24,2026-07-24,https://platform.claude.com/docs/en/release-notes/overview,
 metr,claude_fable_5_1,2026-09-01,2026-09-01,https://platform.claude.com/docs/en/release-notes/overview,
-metr,gpt_6_astra,2026-09-03,2026-09-04,https://blog.github.com/changelog/2026-09-04-gpt-6-astra-is-generally-available-in-github-copilot/,On 2026-09-03 for a limited set of organisations (https://openai.com/index/gpt-6-astra/); OpenAI's API changelog says 2026-09-03. Sources conflict; for the critic
+metr,gpt_6_astra,2026-09-03,unsettled,https://blog.github.com/changelog/2026-09-04-gpt-6-astra-is-generally-available-in-github-copilot/,"On 2026-09-03 for a limited set of organisations (https://openai.com/index/gpt-6-astra/); OpenAI's API changelog says 2026-09-03, GitHub's says generally available 2026-09-04. The sources conflict; for the critic"
 metr,claude_opus_5_5,2026-09-22,2026-09-22,https://platform.claude.com/docs/en/release-notes/overview,
 epoch,Doubao Seed 2.0 Lite (Apr 2026),2026-04-28,2026-04-28,https://docs.volcengine.com/docs/ark/model-release-announcement?lang=zh,The page says April 2026 without the day; the version name has 0428. In the window either way
 epoch,MiniMax-M3,2026-06-01,2026-06-01,https://minimax.io/blog/minimax-m3,

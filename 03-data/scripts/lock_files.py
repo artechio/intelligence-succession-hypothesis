@@ -12,8 +12,8 @@ in the tables below stop it, and so does a value that is not a number.
 It needs PyYAML to read METR's file; the frozen analysis does not. It writes OUT/raw/:
 study.json with the lock date, the two lists of developers, the models with both
 measures for calibrate_secondary.py, the figures on Time Horizon 1.1 of the listed
-developers as starting points (capability_before_L.csv; the pooled ones are added by
-hand, LOCK_DAY.md), copies of the three files, and the other raw files with their header only. It refuses to write into a raw folder that exists.
+developers as starting points (capability_before_L.csv; the pooled ones have a line
+without a horizon, which is entered by hand, LOCK_DAY.md), copies of the three files, and the other raw files with their header only. It refuses to write into a raw folder that exists.
 """
 
 import argparse
@@ -28,7 +28,8 @@ TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 ECI_URL = "https://epoch.ai/data/eci_scores.csv"
 METR_URL = "https://metr.org/assets/benchmark_results_1_1.yaml"
 MIN_DEVELOPERS = 3
-SUITE = "Time Horizon 1.1"                    # the name of this version in every raw file
+SUITE = "Time Horizon 1.1"                    # the names of these versions in every raw file
+POOLED_SUITE = "Time Horizon 1.1 and 2"
 
 # METR's name -> the same model in Epoch's file; None if Epoch's file does not have it.
 # Never the nearest variant. Fixed from the names alone (04-analysis/exploratory/eci_check.py).
@@ -154,13 +155,16 @@ def indexed_list(lock, eci, dates):
             models.setdefault(org_of_epoch(r["Organization"]), []).append((day, m))
     out = {}
     for org, found in models.items():
+        open_day = None
         for day, m in sorted(found, key=lambda f: (-f[0].toordinal(), f[1])):       # of several on one day the first by name
             public = checked(dates, "epoch", m, day)["public_date"]
             if public == UNSETTLED:
-                raise SystemExit("the place of %s on Epoch's list depends on %s, whose public day is not settled" % (org, m))
-            if public and in_window(date.fromisoformat(public), lock):
+                open_day = m                           # it gives no place; does another model?
+            elif public and in_window(date.fromisoformat(public), lock):
                 out[org] = date.fromisoformat(public), m
                 break
+        if org not in out and open_day:
+            raise SystemExit("the place of %s on Epoch's list depends on %s, whose public day is not settled" % (org, open_day))
     return out
 
 
@@ -195,11 +199,11 @@ def build(lock, eci_rows, metr, dates):
     public = lambda k, d: d if rows_of[k]["public_date"] == UNSETTLED else date.fromisoformat(rows_of[k]["public_date"])  # noqa: E731
     figures = [(k, public(k, d), *rest) for k, d, *rest in figures]
     pooled = [(k, public(k, d)) for k, d in pooled]
-    cohort = newest([(org_of_metr(k), d, k) for k, d in [f[:2] for f in figures] + pooled], lock)
+    settled = [(org_of_metr(k), d, k) for k, d in [f[:2] for f in figures] + pooled if rows_of[k]["public_date"] != UNSETTLED]
+    cohort = newest(settled, lock)
     for k, r in rows_of.items():
-        org = org_of_metr(k)
-        if r["public_date"] == UNSETTLED and (org not in cohort or cohort[org][1] == k):
-            raise SystemExit("the place of %s on METR's list depends on %s, whose public day is not settled" % (org, k))
+        if r["public_date"] == UNSETTLED and org_of_metr(k) not in cohort:
+            raise SystemExit("the place of %s on METR's list depends on %s, whose public day is not settled" % (org_of_metr(k), k))
     recent = {m: r for m, r in eci.items() if in_window(date.fromisoformat(r["date"]), lock)}
     indexed = indexed_list(lock, eci, dates)
     url = dict({k: u for k, *_, u in figures}, **{k: POOLED_URL for k in POOLED})
@@ -223,6 +227,9 @@ def build(lock, eci_rows, metr, dates):
     before = [dict(developer_id=slug(org_of_metr(k)), model_id=k, suite_version=SUITE, release_date=d.isoformat(),
                    horizon_minutes=repr(minutes), source_url=u, notes=public_note(rows_of[k]))
               for k, d, minutes, _, u in sorted(figures, key=lambda f: (f[1], f[0])) if org_of_metr(k) in cohort and d < lock]
+    before += [dict(developer_id=slug(org_of_metr(k)), model_id=k, suite_version=POOLED_SUITE, release_date=d.isoformat(),
+                    horizon_minutes="", source_url=POOLED_URL, notes=public_note(rows_of[k]))
+               for k, d in sorted(pooled, key=lambda f: (f[1], f[0])) if org_of_metr(k) in cohort and d < lock]
     return rows(cohort, "measured_12m_before_L", lambda m: url[m]), index, overlap, left_out, before
 
 
@@ -278,7 +285,8 @@ def main():
     print("METR's developers that the ECI does not cover: %s"
           % (", ".join(sorted({r["name"] for r in cohort} - {r["name"] for r in index})) or "none"))
     print("models with both measures: %d" % len(overlap))
-    print("figures from before L on %s: %d; to add by hand, if METR gives a pooled horizon: %s" % (SUITE, len(before), ", ".join(sorted(POOLED))))
+    empty = [r["model_id"] for r in before if not r["horizon_minutes"]]
+    print("figures from before L on %s: %d; horizon to enter by hand, on %s: %s" % (SUITE, len(before) - len(empty), POOLED_SUITE, ", ".join(empty)))
     print("in METR's file, left out as not public: %s" % ("; ".join("%s: %s" % (k, NOT_PUBLIC[k]) for k in sorted(set(metr) & set(NOT_PUBLIC))) or "none"))
     print("public day other than the publisher's: %s" % ("; ".join("%s: %s, not %s" % (m, r["public_date"] or "not public", r["publisher_date"])
           for (_, m), r in dates.items() if r["public_date"] != r["publisher_date"]) or "none"))
