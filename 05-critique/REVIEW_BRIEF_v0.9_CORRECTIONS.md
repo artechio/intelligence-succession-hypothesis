@@ -3,7 +3,8 @@
 **Why.** The review of 2026-12-30 found the final version not ready. The author fixed eight defects, and the observer approved eight proposals ([response](review-v0.9-final-response.md)). Only the author has tested these changes. Two points are still open: what "public" means for a model (pre-registration §3.1), and the [steps of the lock day](../00-preregistration/LOCK_DAY.md).
 
 **How it is run.**
-- One new temporary, unpersonalized chat, GPT-6.2 (Medium). It gets one archive: a fresh clone of the public branch **with its commit history** at the commit named in the prompt, so that `check_outcome_path.py` can run, and `CHANGES.patch`, the difference from the last reviewed commit (`861c971`).
+- One new temporary, unpersonalized chat, GPT-6.2 (Medium). It gets one archive: the public branch **with its commit history** at the commit named in the prompt, so that `check_outcome_path.py` can run, and `CHANGES.patch`, the difference from the last reviewed commit (`861c971`).
+- *Names and email addresses are left out of the history sent.* They are replaced in every commit, so the commit hashes in the archive differ from the public ones. Files, dates and messages are the same; the author compared the files of the four commits that matter. Three branches in the archive carry the short public hashes `21e3650`, `3606553` and `861c971`, so that the check finds them.
 - The prompt below is sent with `<COMMIT SHA>`, `<ARCHIVE>` and `<SHA-256>` filled in, and nothing else changed. The browser may turn its line breaks into spaces.
 - The author runs the chat at the observer's direction ("Run the check", 2026-12-31). *Deviation:* the observer should run the critic.
 - The answer is committed verbatim. The author reproduces every reported defect before fixing it.
@@ -23,8 +24,11 @@ corrections made since then.
 An archive is attached: <ARCHIVE>
 SHA-256: <SHA-256>
 Check the hash and unpack it. It holds the folder ish/ (a clone of the public
-repository with its Git history, at commit <COMMIT SHA>) and CHANGES.patch
-(the difference from the version reviewed on 2026-12-30, 861c971). It needs
+repository with its Git history, public commit <COMMIT SHA>) and CHANGES.patch
+(the difference from the version reviewed on 2026-12-30, 861c971). Names and
+email addresses were removed from the history, so its commit hashes differ
+from the public ones; branches named 21e3650, 3606553 and 861c971 stand for
+the public commits with these short hashes. It needs
 Python 3 with numpy and scipy. If git reports "dubious ownership", mark the
 folder as safe. If git is missing, say so at the top and go on with the
 patch. If you cannot open the archive or cannot run code, say so and stop.
