@@ -22,6 +22,7 @@
 | Methodology v0.9 (PR #2, the redesigned Q1, with repository archive) | GPT-6.2 (OpenAI) | Request major changes | [review](methodology-v0.9-gpt-6.2-2026-12-25-rereview.md) | [response](methodology-v0.9-gpt-6.2-2026-12-25-rereview-response.md) |
 | Final version of v0.9 before the lock (PR #2, three parts, [brief](REVIEW_BRIEF_v0.9_FINAL.md)) | GPT-6.2 (OpenAI) | A and B: not ready; C: ready after minor changes. All partial | [A methodology](review-v0.9-final-gpt-6.2-2026-12-30-part-A.md), [B data code](review-v0.9-final-gpt-6.2-2026-12-30-part-B.md), [C analysis code](review-v0.9-final-gpt-6.2-2026-12-30-part-C.md) | [response](review-v0.9-final-response.md) |
 | Corrections after that review (PR #2, [brief](REVIEW_BRIEF_v0.9_CORRECTIONS.md), archive with Git history) | GPT-6.2 (OpenAI) | Not ready; partial. Three findings on rules, no code defect reproduced | [check](review-v0.9-corrections-gpt-6.2-2026-12-31.md) | [response](review-v0.9-corrections-response.md) |
+| Rest of that check, on the approved texts (PR #2, [brief](REVIEW_BRIEF_v0.9_COMPLETION.md), archive with Git history) | GPT-6.2 (OpenAI) | *Running* | | |
 
 In this folder, critic models from a vendor other than the author's review the author's work. Exception: a review by a model from the author's own vendor, requested by the observer, is kept here as a supplementary "internal review". It does not replace or count as the cross-vendor critique.
 
