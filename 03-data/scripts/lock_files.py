@@ -53,7 +53,7 @@ NOT_PUBLIC = {"claude_mythos_preview_early_inspect": "chosen partners only (http
 # figures that do not count because METR does not say which version of the model they belong to (section 3.1,
 # "Early versions"); decided by the critic from METR's words, without figures. Its decision is about the report of
 # 2026-06-26. The pooled horizon of the November update is left out too until the critic has decided on it (LOCK_DAY.md, step 3)
-VERSION_UNKNOWN = {"gpt_5_6_sol": "METR had two versions and does not say which one it ran (GPT-6.2, check of 2026-12-31, task 2)"}
+VERSION_UNKNOWN = {"gpt_5_6_sol": "METR had two versions and does not say which one it ran (report of June: GPT-6.2, check of 2026-12-31, task 2; pooled horizon of November: left out by the author until the critic decides)"}
 
 # main results on Time Horizon 1.1 that METR published only in a text (section 3.1)
 TEXT_FIGURES = [dict(key="gpt_5_6_sol", eci="GPT-5.6 Sol", minutes=11.3 * 60,

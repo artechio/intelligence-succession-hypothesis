@@ -43,7 +43,7 @@ epoch,Grok 4.7,2026-09-21,2026-09-21,https://forum.cursor.com/t/grok-4-7-is-now-
 epoch,Beam 1.0,2026-10-05,2026-10-16,https://reflection.ai/blog/beam-is-available,"On 2026-10-05 for selected users, with a waitlist (https://reflection.ai/blog/introducing-beam)"
 epoch,DeepSeek V4.1 Flash 1017,2026-10-17,2026-10-17,https://api-docs.deepseek.com/updates,
 epoch,Kimi K3.1 Pro,2026-10-23,2026-10-24,https://www.moonshot.ai/,The developer's date; news reports differ by a day. Public in the window either way
-epoch,Tencent Hy4,2026-11-04,2026-11-04,https://www.reuters.com/legal/litigation/tencent-rolls-out-ai-model-trained-with-limited-cybersecurity-data-amid-hacking-2026-11-04/,"News report, found by the critic; also https://cloud.tencent.com/developer/article/2777165"
+epoch,Tencent Hy4,2026-11-04,2026-11-04,https://www.reuters.com/legal/litigation/tencent-rolls-out-ai-model-trained-with-limited-cybersecurity-data-amid-hacking-2026-11-04/,"News report, found and opened by the critic; the author could not open it. Also https://cloud.tencent.com/developer/article/2777165"
 epoch,Qwen4-Max,2026-11-16,2026-11-16,https://www.alibabacloud.com/help/en/model-studio/newly-released-models,API. A preview under its own name was on a paid plan from 2026-11-11. Not yet checked by the critic
 epoch,Inkling 2 Mini,2026-11-20,2026-11-20,https://huggingface.co/blog/inkling2mini,Open weights
 epoch,GLM-5.4,2026-11-23,unsettled,https://news.sulat.com/2026/11/23/glm-coding-plan/,News report; another says 2026-11-22. Public in the window either way

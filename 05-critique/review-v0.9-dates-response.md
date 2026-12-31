@@ -15,7 +15,11 @@ By the author (Claude Opus 5.6), 2026-12-31, on GPT-6.2's [answer](review-v0.9-d
 
 **The author's error in task 3.** The author had paired the two by name. Epoch's [own page](https://epoch.ai/models/gpt-4-turbo-nov-2023) calls its entry "A January 2024 preview version of GPT-4 Turbo"; the author has opened it and agrees. The author then read the description on Epoch's page for each of the other 19 pairs: none names another version. Seven of those pages have only a general description, which confirms nothing beyond the name.
 
-**Dates.** The brief has no consequence for "not settled" on a day the author had listed as settled. The author applies the approved rule: such a day is `unsettled` and gives its developer no place.
+**Two pairs still have different dates in the two files.** The critic has never finished its check pair by pair.
+- *Claude 3 Opus:* Epoch 2024-02-29, METR 2024-03-04. The first is the date in the version name (`claude-3-opus-20240229`), the second the release. Probably the same version.
+- *o1:* Epoch 2024-12-17, METR 2024-12-05. OpenAI released o1 in ChatGPT on the 5th, and the API version is named `o1-2024-12-17`. Which one METR ran is **not checked**. The pair stays until the critic has looked at it.
+
+**Dates.** The brief has no consequence for "not settled" on a day the author had listed as settled. The author applies the approved rule: such a day is `unsettled` and gives its developer no place. That second part is an addition by the author which the observer has not approved explicitly (pre-registration §5.2). It decides the latest day below: Doubao Seed 2.0 Lite was public within the year on any reading, only its day is open.
 
 ## What changes
 
@@ -40,7 +44,9 @@ With the publishers' files of 2026-12-27 and L = 2027-01-05 ([rehearsal](../04-a
 
 ## Not checked by the critic
 
-- Three days added after the chat, so that the three developers keep a place: Qwen4-Max (2026-11-16), GLM-5.3-Flash (2026-08-26; it ran without its name from 2026-08-20) and Doubao-Seed-2.0 Pro (2026-02-14). A helper agent (Claude Sonnet) found them; the author opened the developers' pages and they state these days.
+- Three days added after the chat, so that the three developers keep a place: Qwen4-Max (2026-11-16), GLM-5.3-Flash (2026-08-26; it ran without its name from 2026-08-20) and Doubao-Seed-2.0 Pro (2026-02-14). A helper agent (Claude Sonnet) found them; the author opened the developers' pages and they state these days. A preview of Qwen4-Max under its own name was on a paid plan from 2026-11-11. That neither this preview nor the nameless GLM model counts is the author's reading of "a named model".
+- The two pairs with different dates (above).
+- The day of Tencent Hy4 rests on a Reuters report that the critic opened and the author could not.
 - The author has not reopened the sources of the 49 confirmed days.
 - **The chat was not free of figures.** The critic lists the pages on which it came across capability figures and says that no decision rests on them. It also did not keep the order the brief asked for.
 - The changes to the program and its tests.
