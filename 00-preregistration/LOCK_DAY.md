@@ -1,6 +1,6 @@
 # Steps of the lock day
 
-**Status:** author's proposal, 2026-12-30, changed 2026-12-31 after the critic's [review](../05-critique/review-v0.9-final-gpt-6.2-2026-12-30-part-A.md) (A4, A5, A8) and its [check of the corrections](../05-critique/review-v0.9-corrections-gpt-6.2-2026-12-31.md) (D2, D3); **approved by the observer, "Approve all three", 2026-12-31**, as are the rules they carry out ("Approve all eight" and "Approve all three", 2026-12-31). This is not the approval of the lock (step 9). **Target date: 2027-01-05.** Nothing here is done before the observer says so. L is the day the tag `prereg-v1` is created. If that is another day, steps 1 to 8 are done again for it, because the lists depend on L.
+**Status:** author's proposal, 2026-12-30, changed 2026-12-31 after the critic's [review](../05-critique/review-v0.9-final-gpt-6.2-2026-12-30-part-A.md) (A4, A5, A8) and its [check of the corrections](../05-critique/review-v0.9-corrections-gpt-6.2-2026-12-31.md) (D2, D3); **approved by the observer, "Approve all three", 2026-12-31**, as are the rules they carry out ("Approve all eight" and "Approve all three", 2026-12-31). This is not the approval of the lock (step 9). **Target date: 2027-01-05** (confirmed by the observer, 2027-01-01)**.** Nothing here is done before the observer says so. L is the day the tag `prereg-v1` is created. If that is another day, steps 1 to 8 are done again for it, because the lists depend on L.
 
 **Before the day.** The critic's review of the final version is answered and the observer has approved the open proposals (pre-registration §10).
 
@@ -29,7 +29,7 @@ python 03-data/scripts/prepare.py
 ## What stops the lock
 
 - Fewer than three developers on METR's list. By what is known on 2026-12-31 there are three up to a lock on 2027-02-19.
-- A developer whose place depends on a day that is not settled. By what is known on 2026-12-31 this is ByteDance for a lock from 2027-02-15 on, so the latest day is 2027-02-14, unless the day of Doubao Seed 2.0 Lite is settled.
+- A developer whose place depends on a day that is not settled, because no other model gives it a place (pre-registration §5.2; approved by the observer, "Approve both", 2027-01-01). By what is known on 2026-12-31 this is ByteDance for a lock from 2027-02-15 on, so the latest day is 2027-02-14, unless the day of Doubao Seed 2.0 Lite is settled.
 - A model that is not in the list of first public days, or whose date in the publisher's file has changed since; a developer whose place on a list depends on a public day that the sources do not settle.
 - A model or an organisation that the tables of `lock_files.py` do not know, a value that is not a number, or any failing test. For a new organisation the author records whether it is a developer of its own or part of another, with a source, and the critic checks it in step 7.
 - An unanswered finding of the critic that must be fixed before the lock.
