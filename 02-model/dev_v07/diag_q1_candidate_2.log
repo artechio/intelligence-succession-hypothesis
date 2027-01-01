@@ -1,0 +1,8 @@
+Q1-13  sel=record     tgt=path     n= 20000 P(lo>t)=0.0202 P(hi<t)=0.0145 falseSup=0.0052 falseCon=0.0029 sup=0.022 con=0.027
+Q1-13  sel=designated tgt=path     n= 20000 P(lo>t)=0.0201 P(hi<t)=0.0145 falseSup=0.0053 falseCon=0.0030 sup=0.022 con=0.027
+Q1-13  sel=record     tgt=releases n= 20000 P(lo>t)=0.0173 P(hi<t)=0.0121 falseSup=0.0042 falseCon=0.0029 sup=0.022 con=0.027
+Q1-13  sel=designated tgt=releases n= 20000 P(lo>t)=0.0169 P(hi<t)=0.0118 falseSup=0.0042 falseCon=0.0029 sup=0.022 con=0.027
+IS+turnover precise 20 sel=record     tgt=path     n= 20000 P(lo>t)=0.0313 P(hi<t)=0.0311 falseSup=0.0016 falseCon=0.0014 sup=0.252 con=0.255
+IS+turnover precise 20 sel=designated tgt=path     n= 20000 P(lo>t)=0.0311 P(hi<t)=0.0309 falseSup=0.0016 falseCon=0.0014 sup=0.252 con=0.255
+IS+turnover precise 20 sel=record     tgt=releases n= 20000 P(lo>t)=0.0174 P(hi<t)=0.0126 falseSup=0.0006 falseCon=0.0006 sup=0.252 con=0.255
+IS+turnover precise 20 sel=designated tgt=releases n= 20000 P(lo>t)=0.0173 P(hi<t)=0.0125 falseSup=0.0006 falseCon=0.0006 sup=0.252 con=0.255

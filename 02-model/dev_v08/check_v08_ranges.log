@@ -1,0 +1,14 @@
+{'release_timing': 0.0} | releases/dev 15.6 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'release_timing': 2.0} | releases/dev 31.2 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'release_timing': 2.0, 'variant': 'industry shocks', 'idio': 0.5} | releases/dev 33.5 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'turnover': 'scale', 'gap': (0.25, 0.25), 'scale': (0.3, 2.0)} | releases/dev 15.6 | share of devs whose last slot is within 5 years 0.000 | versions max 20 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'turnover': 'offset', 'gap': (0.25, 0.3)} | releases/dev 15.5 | share of devs whose last slot is within 5 years 0.000 | versions max 19 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'designation_miss': 0.5} | releases/dev 15.6 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.514 | ran: H1 40 Q1 40
+{'designation_low': 0.5, 'turnover': 'scale', 'gap': (0.25, 0.5)} | releases/dev 15.5 | share of devs whose last slot is within 5 years 0.000 | versions max 16 | S missing 0.000 | not designated 0.013 | ran: H1 40 Q1 40
+{'s_mult': 4.0, 's_ar': 0.9} | releases/dev 15.5 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'s_ar': -0.9} | releases/dev 15.7 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'s_missing': 0.5, 's_missing_slow': 0.8} | releases/dev 15.6 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.558 | not designated 0.000 | ran: H1 40 Q1 40
+{'k_sigma': 0.0} | releases/dev 15.6 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'rho_zk': 0.9, 'rho_zk_year': -0.9, 'idio': 0.5} | releases/dev 15.4 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'variant': 'heterogeneous', 'idio': 0.5} | releases/dev 15.5 | share of devs whose last slot is within 5 years 0.000 | versions max 1 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40
+{'variant': 'smooth', 'release_timing': 2.0, 'turnover': 'scale', 'gap': (0.25, 0.25)} | releases/dev 42.9 | share of devs whose last slot is within 5 years 0.000 | versions max 20 | S missing 0.000 | not designated 0.000 | ran: H1 40 Q1 40

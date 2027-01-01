@@ -1,0 +1,17 @@
+Part A: true beta at the lock grid's lambda (calibrated on population seed 1), on 20 populations of 20000
+dgp | lambda | beta, seed 1 | mean of 20 | sd | SE of mean | min-max | d beta/d lambda | lambda shift to make the mean 0.5
+main (H1-3) | 0.7030 | 0.5001 | 0.5039 | 0.0042 | 0.0009 | 0.4949-0.5115 | 1.008 | -0.0039
+industry + developer shocks 0.15 (H1-13) | 0.6681 | 0.5000 | 0.5116 | 0.0080 | 0.0018 | 0.4971-0.5226 | 1.049 | -0.0110
+
+Part B: false 'supported' (all runs) at lambda calibrated to each true beta; very precise noise, 20 developers, 30000 replications, seed 20300701 + j for every target of dgp j
+dgp | target beta | lambda | supported / runs | rate | pass limit at this n
+main (H1-3) | 0.490 | 0.6927 | 313 / 30000 | 1.043% | 835 (2.78%)
+main (H1-3) | 0.495 | 0.6978 | 323 / 30000 | 1.077% | 835 (2.78%)
+main (H1-3) | 0.500 | 0.7030 | 334 / 30000 | 1.113% | 835 (2.78%)
+main (H1-3) | 0.505 | 0.7077 | 343 / 30000 | 1.143% | 835 (2.78%)
+main (H1-3) | 0.510 | 0.7129 | 352 / 30000 | 1.173% | 835 (2.78%)
+industry + developer shocks 0.15 (H1-13) | 0.490 | 0.6585 | 454 / 30000 | 1.513% | 835 (2.78%)
+industry + developer shocks 0.15 (H1-13) | 0.495 | 0.6633 | 470 / 30000 | 1.567% | 835 (2.78%)
+industry + developer shocks 0.15 (H1-13) | 0.500 | 0.6681 | 477 / 30000 | 1.590% | 835 (2.78%)
+industry + developer shocks 0.15 (H1-13) | 0.505 | 0.6729 | 495 / 30000 | 1.650% | 835 (2.78%)
+industry + developer shocks 0.15 (H1-13) | 0.510 | 0.6777 | 508 / 30000 | 1.693% | 835 (2.78%)

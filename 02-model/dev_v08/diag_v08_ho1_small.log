@@ -1,0 +1,25 @@
+done row 0
+done row 1
+done row 2
+done row 3
+done row 4
+done row 5
+done row 6
+done row 7
+done row 8
+done row 9
+done row 10
+done row 11
+row | lambda | false supported, all runs | identifiable runs | median beta-hat
+HO-1 form (industry + dev 0.2), selective x0.02 | 0.671 | 605 / 25000 = 2.420% | 2.421% | 0.577
+HO-1 form (industry + dev 0.2), selective x0.05 | 0.671 | 885 / 25000 = 3.540% | 3.544% | 0.660
+HO-1 form (industry + dev 0.2), selective x0.1 | 0.671 | 1240 / 25000 = 4.960% | 4.976% | 0.728
+HO-1 form (industry + dev 0.2), selective x0.15 | 0.671 | 1441 / 25000 = 5.764% | 5.797% | 0.758
+developer shocks 0.2, selective x0.02 | 0.700 | 569 / 25000 = 2.276% | 2.276% | 0.582
+developer shocks 0.2, selective x0.05 | 0.700 | 898 / 25000 = 3.592% | 3.592% | 0.677
+developer shocks 0.2, selective x0.1 | 0.700 | 1461 / 25000 = 5.844% | 5.844% | 0.781
+developer shocks 0.2, selective x0.15 | 0.700 | 1904 / 25000 = 7.616% | 7.616% | 0.827
+developer shocks 0.15, selective x0.02 | 0.700 | 489 / 25000 = 1.956% | 1.956% | 0.545
+developer shocks 0.15, selective x0.05 | 0.700 | 659 / 25000 = 2.636% | 2.636% | 0.601
+developer shocks 0.15, selective x0.1 | 0.700 | 945 / 25000 = 3.780% | 3.780% | 0.660
+developer shocks 0.15, selective x0.15 | 0.700 | 1148 / 25000 = 4.592% | 4.592% | 0.683

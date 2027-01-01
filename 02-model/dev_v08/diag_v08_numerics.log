@@ -1,0 +1,22 @@
+A. H1 designs: 36891 (41 rows x 1000 replications, those reaching the regression)
+condition number of X: median 24.5, 99.9% 89, max 474
+normal equations against SVD: largest difference in the estimate 1.7e-11, in the lower bound 1.2e-09
+condition number after scaling the columns: median 10.7, 99.9% 59.9, max 185
+decisions that differ: 0
+
+B. Nearly collinear designs (10 developers, 4 windows): lower bound
+eps | condition number | with scaled columns | full rank by matrix_rank | exact | simulator | analysis script | SVD
+1e-02 | 3.9e+02 | 2.9e+02 | yes | -1.62008 | -1.62008 | -1.62008 (inconclusive) | -1.62008
+1e-04 | 3.9e+04 | 2.9e+04 | yes | -197.912 | -197.912 | -197.912 (inconclusive) | -197.912
+1e-06 | 3.9e+06 | 2.9e+06 | yes | -19828 | -19836.1 | -19836.1 (inconclusive) | -19827.5
+1e-07 | 3.9e+07 | 2.9e+07 | yes | -198283 | -254744 | -254744 (inconclusive) | -197072
+1e-08 | 3.9e+08 | 2.9e+08 | yes | -1.98283e+06 | -1.01452e+07 | -1.01452e+07 (inconclusive) | -1.97848e+06
+1e-09 | 3.9e+09 | 2.9e+09 | yes | -1.98283e+07 | -6.05352e+07 | -6.05352e+07 (inconclusive) | -1.91793e+07
+1e-10 | 3.9e+10 | 2.9e+10 | yes | -1.98284e+08 | -2.31615e+06 | -2.31615e+06 (inconclusive) | -2.71107e+10
+1e-12 | 3.9e+12 | 2.9e+12 | yes | -1.98318e+10 | ValueError | nan (inconclusive) | -1.92551e+14
+1e-14 | 3.9e+14 | 2.8e+14 | no | -2.0074e+12 | ValueError | not run | -3.45463e+18
+
+C. Q1 developer fits reaching the scale check: 213239 (37 rows x 500 replications)
+accepted at the grid point, a scale not positive at the refined g: 0
+rejected at the grid point, every scale positive at the refined g: 0
+rejected at both: 34

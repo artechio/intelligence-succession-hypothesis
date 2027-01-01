@@ -1,0 +1,29 @@
+## E3: numbers quoted but not in power_results.md (true beta WITHOUT window fixed effects)
+main, lam 0.3, no window FE: beta = 0.352 (response quotes 0.35)
+industry shocks, lam 0, no window FE: beta = 0.333 (quoted 0.33)
+main, no window FE: beta = 0.5 at lam = 0.407 (quoted 0.41)
+## E9: how often the linking rule links two versions that measure the same thing (true b = 1)
+noise 0.3 per measurement,  5 overlap models, true span 1 doublings: linked 9%, median b 0.47
+noise 0.3 per measurement,  5 overlap models, true span 2 doublings: linked 27%, median b 0.80
+noise 0.3 per measurement,  5 overlap models, true span 4 doublings: linked 55%, median b 0.94
+noise 0.3 per measurement,  5 overlap models, true span 8 doublings: linked 85%, median b 0.98
+noise 0.3 per measurement, 10 overlap models, true span 1 doublings: linked 6%, median b 0.38
+noise 0.3 per measurement, 10 overlap models, true span 2 doublings: linked 25%, median b 0.72
+noise 0.3 per measurement, 10 overlap models, true span 4 doublings: linked 64%, median b 0.92
+noise 0.3 per measurement, 10 overlap models, true span 8 doublings: linked 92%, median b 0.98
+noise 0.3 per measurement, 30 overlap models, true span 1 doublings: linked 0%, median b 0.33
+noise 0.3 per measurement, 30 overlap models, true span 2 doublings: linked 8%, median b 0.66
+noise 0.3 per measurement, 30 overlap models, true span 4 doublings: linked 68%, median b 0.89
+noise 0.3 per measurement, 30 overlap models, true span 8 doublings: linked 90%, median b 0.97
+noise 0.1 per measurement,  5 overlap models, true span 1 doublings: linked 21%, median b 0.82
+noise 0.1 per measurement,  5 overlap models, true span 2 doublings: linked 73%, median b 0.98
+noise 0.1 per measurement,  5 overlap models, true span 4 doublings: linked 94%, median b 0.99
+noise 0.1 per measurement,  5 overlap models, true span 8 doublings: linked 95%, median b 1.00
+noise 0.1 per measurement, 10 overlap models, true span 1 doublings: linked 30%, median b 0.83
+noise 0.1 per measurement, 10 overlap models, true span 2 doublings: linked 84%, median b 0.96
+noise 0.1 per measurement, 10 overlap models, true span 4 doublings: linked 95%, median b 0.99
+noise 0.1 per measurement, 10 overlap models, true span 8 doublings: linked 95%, median b 1.00
+noise 0.1 per measurement, 30 overlap models, true span 1 doublings: linked 34%, median b 0.81
+noise 0.1 per measurement, 30 overlap models, true span 2 doublings: linked 86%, median b 0.95
+noise 0.1 per measurement, 30 overlap models, true span 4 doublings: linked 92%, median b 0.99
+noise 0.1 per measurement, 30 overlap models, true span 8 doublings: linked 94%, median b 1.00

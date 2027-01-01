@@ -1,0 +1,26 @@
+lam 0.665 none                      v05: n=2000 cover=0.996 sup=54 con=45 fS=0 fC=0 medReal=0.104  g: n=2000 cover=0.997 sup=47 con=52 fS=0 fC=0 medReal=0.104
+lam 0.665 none 3 devs               v05: n=2000 cover=0.984 sup=61 con=42 fS=2 fC=1 medReal=0.105  g: n=2000 cover=0.984 sup=54 con=43 fS=2 fC=2 medReal=0.105
+lam 0.665 none 20 devs              v05: n=2000 cover=0.997 sup=65 con=40 fS=2 fC=0 medReal=0.105  g: n=2000 cover=0.997 sup=59 con=46 fS=2 fC=0 medReal=0.104
+lam 0.665 industry shocks           v05: n=2000 cover=0.991 sup=490 con=511 fS=1 fC=0 medReal=0.099  g: n=2000 cover=0.994 sup=477 con=528 fS=0 fC=0 medReal=0.099
+lam 0.665 industry shocks 20        v05: n=2000 cover=0.991 sup=634 con=677 fS=0 fC=0 medReal=0.101  g: n=2000 cover=0.995 sup=617 con=692 fS=0 fC=0 medReal=0.101
+lam 0.665 developer shocks          v05: n=2000 cover=0.997 sup=69 con=53 fS=1 fC=0 medReal=0.104  g: n=2000 cover=0.997 sup=61 con=50 fS=1 fC=0 medReal=0.103
+lam 0.665 offset 1-2y               v05: n=2000 cover=0.983 sup=62 con=32 fS=6 fC=1 medReal=0.105  g: n=2000 cover=0.948 sup=43 con=63 fS=15 fC=28 medReal=0.105
+lam 0.665 scale .85-1.15            v05: n=2000 cover=0.873 sup=163 con=160 fS=36 fC=35 medReal=0.105  g: n=2000 cover=0.953 sup=37 con=55 fS=11 fC=24 medReal=0.105
+lam 0.665 scale .85-1.15, 20 devs   v05: n=2000 cover=0.729 sup=314 con=285 fS=81 fC=74 medReal=0.105  g: n=2000 cover=0.950 sup=42 con=64 fS=15 fC=23 medReal=0.105
+lam 0.665 scale .85-1.15 precise 20 v05: n=2000 cover=0.587 sup=407 con=454 fS=114 fC=141 medReal=0.105  g: n=2000 cover=0.958 sup=56 con=45 fS=19 fC=13 medReal=0.105
+lam 0.665 scale .7-1.3              v05: n=2000 cover=0.633 sup=371 con=388 fS=133 fC=136 medReal=0.105  g: n=2000 cover=0.953 sup=44 con=54 fS=14 fC=20 medReal=0.104
+lam 0.665 scale every .5-1y         v05: n=2000 cover=0.929 sup=61 con=105 fS=15 fC=28 medReal=0.105  g: n=680 cover=0.946 sup=18 con=19 fS=9 fC=10 medReal=0.111
+lam 0.665 scale every 2-3y          v05: n=2000 cover=0.731 sup=322 con=288 fS=85 fC=67 medReal=0.105  g: n=2000 cover=0.959 sup=37 con=52 fS=10 fC=12 medReal=0.105
+lam 1.200 none                      v05: n=2000 cover=1.000 sup=772 con=1 fS=0 fC=0 medReal=0.163  g: n=2000 cover=1.000 sup=728 con=1 fS=0 fC=0 medReal=0.162
+lam 1.200 none 3 devs               v05: n=2000 cover=0.992 sup=189 con=9 fS=1 fC=1 medReal=0.165  g: n=2000 cover=0.992 sup=190 con=8 fS=0 fC=1 medReal=0.163
+lam 1.200 none 20 devs              v05: n=2000 cover=1.000 sup=1415 con=0 fS=0 fC=0 medReal=0.163  g: n=2000 cover=1.000 sup=1363 con=0 fS=0 fC=0 medReal=0.161
+lam 1.200 industry shocks           v05: n=2000 cover=0.996 sup=842 con=224 fS=0 fC=0 medReal=0.155  g: n=2000 cover=0.998 sup=829 con=232 fS=0 fC=0 medReal=0.153
+lam 1.200 industry shocks 20        v05: n=2000 cover=0.998 sup=1052 con=303 fS=0 fC=0 medReal=0.158  g: n=2000 cover=1.000 sup=1040 con=317 fS=0 fC=0 medReal=0.156
+lam 1.200 developer shocks          v05: n=2000 cover=1.000 sup=679 con=2 fS=0 fC=0 medReal=0.163  g: n=2000 cover=1.000 sup=640 con=2 fS=0 fC=0 medReal=0.162
+lam 1.200 offset 1-2y               v05: n=2000 cover=0.994 sup=653 con=1 fS=0 fC=0 medReal=0.164  g: n=2000 cover=0.947 sup=86 con=24 fS=1 fC=22 medReal=0.163
+lam 1.200 scale .85-1.15            v05: n=2000 cover=0.916 sup=658 con=10 fS=1 fC=7 medReal=0.163  g: n=2000 cover=0.955 sup=102 con=21 fS=0 fC=17 medReal=0.162
+lam 1.200 scale .85-1.15, 20 devs   v05: n=2000 cover=0.769 sup=1087 con=14 fS=1 fC=13 medReal=0.163  g: n=2000 cover=0.947 sup=127 con=17 fS=0 fC=16 medReal=0.162
+lam 1.200 scale .85-1.15 precise 20 v05: n=2000 cover=0.735 sup=1252 con=15 fS=0 fC=14 medReal=0.164  g: n=2000 cover=0.951 sup=439 con=3 fS=0 fC=2 medReal=0.163
+lam 1.200 scale .7-1.3              v05: n=2000 cover=0.669 sup=787 con=102 fS=8 fC=97 medReal=0.163  g: n=2000 cover=0.949 sup=117 con=25 fS=0 fC=23 medReal=0.162
+lam 1.200 scale every .5-1y         v05: n=2000 cover=0.946 sup=343 con=11 fS=0 fC=7 medReal=0.163  g: n=836 cover=0.941 sup=26 con=24 fS=2 fC=23 medReal=0.173
+lam 1.200 scale every 2-3y          v05: n=2000 cover=0.814 sup=814 con=22 fS=6 fC=17 medReal=0.164  g: n=2000 cover=0.958 sup=227 con=4 fS=3 fC=3 medReal=0.162

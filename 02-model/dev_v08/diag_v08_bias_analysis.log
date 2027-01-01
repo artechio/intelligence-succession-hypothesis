@@ -1,0 +1,13 @@
+Bias analysis (section 6.1) in runs giving 'supported'; development seeds 20300601 + i; very precise noise, 20 developers.
+ratio = sd of the tipping error in Z / median reported SE of dZ; 'none' = no tipping point for k up to 100.
+
+row | lambda | true beta | supported / runs | analysed | none | ratio: q10 / median / q90 | share ratio < 1 / < 2 / < 5 | sd error Z: median | S points (first-order): median
+no selective attribution: developer shocks 0.2 | 0.6995 | 0.5 | 339 / 25000 (1.36%) | 339 | 0 | 0.07 / 0.39 / 1.17 | 0.83 / 0.99 / 1.00 | 0.0073 | 0.31
+H1-R1 form: selective x0.02 + developer shocks 0.2 | 0.6995 | 0.5 | 529 / 25000 (2.12%) | 400 | 0 | 0.08 / 0.46 / 1.31 | 0.80 / 0.98 / 1.00 | 0.0079 | 0.35
+H1-R2 form: selective x0.05 + developer shocks 0.2 | 0.6995 | 0.5 | 842 / 25000 (3.37%) | 400 | 0 | 0.08 / 0.39 / 1.30 | 0.82 / 0.97 / 1.00 | 0.0068 | 0.30
+no selective attribution: industry + developer shocks 0.2 | 0.6712 | 0.5 | 384 / 25000 (1.54%) | 384 | 0 | 0.07 / 0.44 / 1.42 | 0.81 / 0.95 / 1.00 | 0.0073 | 0.32
+H1-R3 form: selective x0.25 + industry + developer shocks 0.2 | 0.6712 | 0.5 | 1691 / 25000 (6.76%) | 400 | 0 | 0.14 / 0.74 / 2.12 | 0.62 / 0.87 / 1.00 | 0.0120 | 0.59
+HO7-1 form: selective x1 + industry + developer shocks 0.2 | 0.6712 | 0.5 | 1033 / 25000 (4.13%) | 400 | 0 | 0.18 / 1.04 / 2.97 | 0.49 / 0.77 / 0.98 | 0.0145 | 0.81
+true effect, no selective attribution: developer shocks 0.2 | 0.8831 | 0.7 | 63 / 2000 (3.15%) | 63 | 0 | 0.04 / 0.35 / 0.90 | 0.90 / 1.00 / 1.00 | 0.0064 | 0.25
+true effect + selective x0.05 + developer shocks 0.2 | 0.8831 | 0.7 | 171 / 2000 (8.55%) | 171 | 0 | 0.09 / 0.47 / 1.46 | 0.78 / 0.98 / 1.00 | 0.0093 | 0.39
+exit 0

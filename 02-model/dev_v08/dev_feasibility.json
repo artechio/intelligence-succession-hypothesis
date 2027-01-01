@@ -1,0 +1,2982 @@
+{
+ "seed": 20271227,
+ "runs": 1000,
+ "truth": {
+  "0.0": [
+   0.000250011650443079,
+   -0.0016357025176443785,
+   0.059699999999999975
+  ],
+  "0.3": [
+   0.16596927223922534,
+   0.05125736198338732,
+   0.059699999999999975
+  ],
+  "0.9": [
+   0.7169125460480551,
+   0.13279341692335894,
+   0.059699999999999975
+  ],
+  "1.2": [
+   1.1181635638558611,
+   0.16264518416603196,
+   0.059699999999999975
+  ]
+ },
+ "cells": [
+  {
+   "cell": [
+    "today",
+    5,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 577,
+    "not identifiable|inconclusive": 72,
+    "not identifiable|contradicted": 172,
+    "inconclusive|inconclusive": 177,
+    "supported|contradicted": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 226,
+    "not identifiable|inconclusive": 202,
+    "inconclusive|inconclusive": 517,
+    "not identifiable|contradicted": 51,
+    "supported|contradicted": 1,
+    "supported|inconclusive": 3
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 691,
+    "not identifiable|inconclusive": 215,
+    "inconclusive|supported": 59,
+    "not identifiable|supported": 24,
+    "not identifiable|contradicted": 3,
+    "supported|inconclusive": 2,
+    "inconclusive|contradicted": 6
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|supported": 45,
+    "inconclusive|inconclusive": 647,
+    "not identifiable|inconclusive": 203,
+    "inconclusive|supported": 99,
+    "supported|inconclusive": 5,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 617,
+    "inconclusive|inconclusive": 281,
+    "not identifiable|contradicted": 64,
+    "inconclusive|contradicted": 33,
+    "supported|contradicted": 1,
+    "not identifiable|supported": 3,
+    "inconclusive|supported": 1
+   },
+   "wrong_q1": 4
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 640,
+    "inconclusive|inconclusive": 296,
+    "not identifiable|contradicted": 41,
+    "not identifiable|supported": 12,
+    "inconclusive|contradicted": 10,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 12
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 654,
+    "inconclusive|inconclusive": 291,
+    "not identifiable|supported": 26,
+    "inconclusive|supported": 14,
+    "not identifiable|contradicted": 8,
+    "inconclusive|contradicted": 6,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 4
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 281,
+    "not identifiable|supported": 66,
+    "not identifiable|inconclusive": 616,
+    "inconclusive|supported": 30,
+    "supported|inconclusive": 2,
+    "inconclusive|contradicted": 5
+   },
+   "wrong_q1": 3
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|contradicted": 32,
+    "not identifiable|inconclusive": 871,
+    "inconclusive|inconclusive": 78,
+    "not identifiable|supported": 8,
+    "supported|inconclusive": 2,
+    "inconclusive|contradicted": 3,
+    "not identifiable|not identifiable": 3,
+    "inconclusive|supported": 2,
+    "inconclusive|not identifiable": 1
+   },
+   "wrong_q1": 10
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 858,
+    "inconclusive|inconclusive": 84,
+    "not identifiable|contradicted": 29,
+    "not identifiable|supported": 17,
+    "inconclusive|contradicted": 6,
+    "supported|inconclusive": 2,
+    "not identifiable|not identifiable": 3,
+    "inconclusive|supported": 1
+   },
+   "wrong_q1": 18
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 870,
+    "inconclusive|inconclusive": 81,
+    "not identifiable|supported": 30,
+    "not identifiable|contradicted": 11,
+    "not identifiable|not identifiable": 4,
+    "supported|inconclusive": 1,
+    "inconclusive|supported": 2,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 12
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 864,
+    "inconclusive|inconclusive": 75,
+    "inconclusive|supported": 4,
+    "supported|inconclusive": 2,
+    "not identifiable|supported": 46,
+    "not identifiable|contradicted": 6,
+    "not identifiable|not identifiable": 2,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 7
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 999,
+    "inconclusive|not identifiable": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 996,
+    "inconclusive|not identifiable": 4
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 994,
+    "inconclusive|not identifiable": 6
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 996,
+    "inconclusive|not identifiable": 4
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 990,
+    "not identifiable|contradicted": 2,
+    "supported|contradicted": 2,
+    "inconclusive|inconclusive": 6
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 381,
+    "inconclusive|contradicted": 613,
+    "supported|contradicted": 1,
+    "not identifiable|inconclusive": 3,
+    "not identifiable|contradicted": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 864,
+    "inconclusive|supported": 125,
+    "not identifiable|inconclusive": 6,
+    "not identifiable|supported": 2,
+    "inconclusive|contradicted": 3
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 641,
+    "inconclusive|supported": 344,
+    "not identifiable|supported": 10,
+    "supported|inconclusive": 3,
+    "not identifiable|inconclusive": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 542,
+    "not identifiable|inconclusive": 240,
+    "not identifiable|contradicted": 47,
+    "inconclusive|contradicted": 168,
+    "inconclusive|supported": 1,
+    "supported|inconclusive": 2
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 661,
+    "not identifiable|inconclusive": 228,
+    "inconclusive|supported": 3,
+    "inconclusive|contradicted": 81,
+    "not identifiable|contradicted": 22,
+    "supported|inconclusive": 2,
+    "not identifiable|supported": 3
+   },
+   "wrong_q1": 6
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 682,
+    "not identifiable|inconclusive": 220,
+    "inconclusive|supported": 63,
+    "inconclusive|contradicted": 11,
+    "not identifiable|supported": 20,
+    "supported|inconclusive": 4
+   },
+   "wrong_q1": 8
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 624,
+    "not identifiable|inconclusive": 220,
+    "inconclusive|supported": 106,
+    "not identifiable|supported": 39,
+    "supported|inconclusive": 6,
+    "inconclusive|contradicted": 3,
+    "not identifiable|contradicted": 1,
+    "supported|supported": 1
+   },
+   "wrong_q1": 3
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 279,
+    "not identifiable|inconclusive": 649,
+    "not identifiable|contradicted": 34,
+    "inconclusive|contradicted": 30,
+    "inconclusive|supported": 5,
+    "not identifiable|supported": 2,
+    "not identifiable|not identifiable": 1
+   },
+   "wrong_q1": 7
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 615,
+    "inconclusive|inconclusive": 336,
+    "not identifiable|supported": 13,
+    "not identifiable|contradicted": 20,
+    "inconclusive|contradicted": 11,
+    "inconclusive|supported": 4,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 17
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 655,
+    "inconclusive|inconclusive": 291,
+    "inconclusive|supported": 16,
+    "not identifiable|supported": 19,
+    "supported|inconclusive": 3,
+    "inconclusive|contradicted": 6,
+    "not identifiable|contradicted": 10
+   },
+   "wrong_q1": 19
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 648,
+    "inconclusive|supported": 21,
+    "inconclusive|inconclusive": 288,
+    "not identifiable|supported": 35,
+    "supported|inconclusive": 2,
+    "not identifiable|contradicted": 4,
+    "inconclusive|contradicted": 2
+   },
+   "wrong_q1": 5
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 988,
+    "inconclusive|not identifiable": 12
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 988,
+    "inconclusive|not identifiable": 11,
+    "not identifiable|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 990,
+    "inconclusive|not identifiable": 8,
+    "not identifiable|inconclusive": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 990,
+    "inconclusive|not identifiable": 10
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 999,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 76,
+    "inconclusive|contradicted": 924
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|supported": 262,
+    "inconclusive|inconclusive": 737,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|supported": 669,
+    "inconclusive|inconclusive": 329,
+    "supported|inconclusive": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 537,
+    "inconclusive|contradicted": 406,
+    "not identifiable|inconclusive": 37,
+    "not identifiable|contradicted": 20
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 738,
+    "inconclusive|contradicted": 191,
+    "not identifiable|inconclusive": 58,
+    "not identifiable|contradicted": 9,
+    "inconclusive|supported": 2,
+    "supported|inconclusive": 2
+   },
+   "wrong_q1": 2
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 834,
+    "inconclusive|supported": 94,
+    "not identifiable|inconclusive": 53,
+    "supported|inconclusive": 5,
+    "inconclusive|contradicted": 8,
+    "not identifiable|supported": 5,
+    "supported|supported": 1
+   },
+   "wrong_q1": 5
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 704,
+    "inconclusive|supported": 237,
+    "not identifiable|inconclusive": 48,
+    "not identifiable|supported": 8,
+    "supported|inconclusive": 3
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 571,
+    "not identifiable|inconclusive": 339,
+    "inconclusive|contradicted": 55,
+    "inconclusive|supported": 2,
+    "not identifiable|contradicted": 26,
+    "not identifiable|supported": 4,
+    "supported|inconclusive": 3
+   },
+   "wrong_q1": 6
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 595,
+    "not identifiable|inconclusive": 342,
+    "inconclusive|contradicted": 39,
+    "not identifiable|contradicted": 18,
+    "inconclusive|supported": 2,
+    "not identifiable|supported": 3,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 5
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 591,
+    "not identifiable|inconclusive": 342,
+    "inconclusive|supported": 38,
+    "not identifiable|contradicted": 2,
+    "inconclusive|contradicted": 8,
+    "not identifiable|supported": 14,
+    "supported|inconclusive": 4,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 7
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 316,
+    "inconclusive|inconclusive": 571,
+    "not identifiable|contradicted": 4,
+    "not identifiable|supported": 34,
+    "inconclusive|supported": 67,
+    "supported|inconclusive": 3,
+    "inconclusive|contradicted": 4,
+    "supported|supported": 1
+   },
+   "wrong_q1": 6
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 932,
+    "inconclusive|not identifiable": 63,
+    "not identifiable|inconclusive": 5
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 926,
+    "inconclusive|not identifiable": 68,
+    "not identifiable|inconclusive": 6
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 944,
+    "inconclusive|not identifiable": 53,
+    "not identifiable|inconclusive": 2,
+    "inconclusive|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    20,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 933,
+    "inconclusive|not identifiable": 57,
+    "not identifiable|inconclusive": 9,
+    "supported|not identifiable": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 820,
+    "not identifiable|contradicted": 163,
+    "inconclusive|inconclusive": 13,
+    "not identifiable|inconclusive": 2,
+    "supported|contradicted": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 378,
+    "inconclusive|inconclusive": 450,
+    "not identifiable|inconclusive": 107,
+    "not identifiable|contradicted": 60,
+    "supported|inconclusive": 5
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 765,
+    "not identifiable|supported": 27,
+    "not identifiable|inconclusive": 129,
+    "inconclusive|supported": 62,
+    "supported|inconclusive": 13,
+    "supported|supported": 2,
+    "inconclusive|contradicted": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 658,
+    "inconclusive|supported": 145,
+    "not identifiable|inconclusive": 124,
+    "supported|inconclusive": 24,
+    "not identifiable|supported": 41,
+    "supported|supported": 7,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|contradicted": 272,
+    "inconclusive|inconclusive": 188,
+    "inconclusive|contradicted": 219,
+    "not identifiable|inconclusive": 320,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 524,
+    "inconclusive|contradicted": 72,
+    "inconclusive|inconclusive": 289,
+    "not identifiable|contradicted": 109,
+    "not identifiable|supported": 1,
+    "supported|contradicted": 2,
+    "supported|inconclusive": 3
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 349,
+    "not identifiable|inconclusive": 568,
+    "inconclusive|supported": 21,
+    "not identifiable|supported": 48,
+    "inconclusive|contradicted": 3,
+    "supported|inconclusive": 8,
+    "not identifiable|contradicted": 2,
+    "supported|supported": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 539,
+    "inconclusive|inconclusive": 321,
+    "inconclusive|supported": 43,
+    "not identifiable|contradicted": 2,
+    "not identifiable|supported": 84,
+    "supported|inconclusive": 8,
+    "inconclusive|contradicted": 1,
+    "supported|supported": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 797,
+    "not identifiable|contradicted": 94,
+    "inconclusive|inconclusive": 88,
+    "inconclusive|contradicted": 14,
+    "not identifiable|not identifiable": 4,
+    "supported|contradicted": 1,
+    "not identifiable|supported": 2
+   },
+   "wrong_q1": 2
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|contradicted": 53,
+    "not identifiable|inconclusive": 833,
+    "inconclusive|inconclusive": 99,
+    "not identifiable|supported": 9,
+    "not identifiable|not identifiable": 1,
+    "inconclusive|contradicted": 4,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 8
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 839,
+    "supported|inconclusive": 4,
+    "not identifiable|contradicted": 11,
+    "inconclusive|inconclusive": 89,
+    "not identifiable|supported": 44,
+    "inconclusive|contradicted": 3,
+    "not identifiable|not identifiable": 3,
+    "inconclusive|supported": 7
+   },
+   "wrong_q1": 3
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 784,
+    "inconclusive|inconclusive": 111,
+    "not identifiable|supported": 85,
+    "supported|inconclusive": 6,
+    "inconclusive|supported": 5,
+    "not identifiable|contradicted": 6,
+    "not identifiable|not identifiable": 3
+   },
+   "wrong_q1": 4
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 999,
+    "inconclusive|not identifiable": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 998,
+    "inconclusive|not identifiable": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    5,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 998,
+    "inconclusive|not identifiable": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 999,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 862,
+    "inconclusive|inconclusive": 136,
+    "supported|contradicted": 1,
+    "not identifiable|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 811,
+    "inconclusive|supported": 171,
+    "inconclusive|contradicted": 3,
+    "supported|inconclusive": 15
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 565,
+    "inconclusive|supported": 390,
+    "supported|inconclusive": 28,
+    "supported|supported": 15,
+    "not identifiable|inconclusive": 1,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 692,
+    "inconclusive|inconclusive": 92,
+    "not identifiable|inconclusive": 50,
+    "not identifiable|contradicted": 165,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 318,
+    "inconclusive|inconclusive": 468,
+    "not identifiable|inconclusive": 145,
+    "not identifiable|contradicted": 64,
+    "supported|inconclusive": 4,
+    "inconclusive|supported": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 652,
+    "not identifiable|inconclusive": 207,
+    "supported|inconclusive": 17,
+    "inconclusive|supported": 93,
+    "not identifiable|supported": 28,
+    "inconclusive|contradicted": 3
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|supported": 212,
+    "inconclusive|inconclusive": 544,
+    "not identifiable|supported": 71,
+    "not identifiable|inconclusive": 150,
+    "supported|inconclusive": 11,
+    "supported|supported": 11,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 110,
+    "inconclusive|inconclusive": 243,
+    "not identifiable|contradicted": 177,
+    "not identifiable|inconclusive": 469,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 49,
+    "not identifiable|inconclusive": 587,
+    "inconclusive|inconclusive": 304,
+    "not identifiable|contradicted": 55,
+    "not identifiable|supported": 3,
+    "supported|inconclusive": 1,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 3
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 572,
+    "inconclusive|inconclusive": 347,
+    "inconclusive|contradicted": 5,
+    "not identifiable|supported": 44,
+    "inconclusive|supported": 24,
+    "not identifiable|contradicted": 4,
+    "supported|inconclusive": 4
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "supported|inconclusive": 16,
+    "not identifiable|inconclusive": 523,
+    "not identifiable|supported": 90,
+    "inconclusive|inconclusive": 297,
+    "inconclusive|supported": 69,
+    "not identifiable|contradicted": 1,
+    "supported|supported": 2,
+    "inconclusive|not identifiable": 1,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 979,
+    "supported|not identifiable": 1,
+    "inconclusive|not identifiable": 16,
+    "not identifiable|inconclusive": 4
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 985,
+    "inconclusive|not identifiable": 14,
+    "not identifiable|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 991,
+    "inconclusive|not identifiable": 8,
+    "not identifiable|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    10,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 978,
+    "inconclusive|not identifiable": 21,
+    "not identifiable|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 997,
+    "inconclusive|inconclusive": 3
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 682,
+    "inconclusive|supported": 303,
+    "supported|supported": 3,
+    "supported|inconclusive": 12
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|supported": 701,
+    "inconclusive|inconclusive": 236,
+    "supported|inconclusive": 13,
+    "supported|supported": 50
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 938,
+    "not identifiable|contradicted": 45,
+    "inconclusive|inconclusive": 14,
+    "not identifiable|inconclusive": 2,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 264,
+    "inconclusive|contradicted": 699,
+    "not identifiable|contradicted": 19,
+    "not identifiable|inconclusive": 17,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 764,
+    "inconclusive|supported": 176,
+    "supported|supported": 4,
+    "not identifiable|inconclusive": 42,
+    "not identifiable|supported": 5,
+    "inconclusive|contradicted": 1,
+    "supported|inconclusive": 8
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 419,
+    "not identifiable|supported": 23,
+    "inconclusive|supported": 505,
+    "supported|inconclusive": 15,
+    "supported|supported": 25,
+    "not identifiable|inconclusive": 13
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 328,
+    "inconclusive|inconclusive": 323,
+    "not identifiable|inconclusive": 190,
+    "not identifiable|contradicted": 157,
+    "not identifiable|supported": 1,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 527,
+    "not identifiable|inconclusive": 270,
+    "not identifiable|contradicted": 56,
+    "inconclusive|contradicted": 145,
+    "not identifiable|supported": 2
+   },
+   "wrong_q1": 2
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 289,
+    "inconclusive|inconclusive": 590,
+    "inconclusive|supported": 69,
+    "not identifiable|supported": 34,
+    "inconclusive|contradicted": 5,
+    "supported|inconclusive": 10,
+    "not identifiable|contradicted": 2,
+    "supported|supported": 1
+   },
+   "wrong_q1": 4
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 442,
+    "not identifiable|inconclusive": 242,
+    "inconclusive|supported": 202,
+    "not identifiable|supported": 93,
+    "supported|supported": 5,
+    "supported|inconclusive": 15,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 928,
+    "inconclusive|not identifiable": 61,
+    "not identifiable|inconclusive": 9,
+    "inconclusive|inconclusive": 1,
+    "not identifiable|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 918,
+    "inconclusive|not identifiable": 72,
+    "not identifiable|inconclusive": 8,
+    "inconclusive|inconclusive": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 910,
+    "inconclusive|not identifiable": 77,
+    "not identifiable|inconclusive": 8,
+    "not identifiable|contradicted": 1,
+    "supported|not identifiable": 2,
+    "not identifiable|supported": 1,
+    "inconclusive|inconclusive": 1
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "precise",
+    20,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 930,
+    "inconclusive|not identifiable": 64,
+    "inconclusive|inconclusive": 2,
+    "not identifiable|inconclusive": 3,
+    "supported|not identifiable": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 824,
+    "not identifiable|contradicted": 170,
+    "inconclusive|inconclusive": 4,
+    "not identifiable|inconclusive": 1,
+    "supported|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 423,
+    "inconclusive|inconclusive": 423,
+    "not identifiable|inconclusive": 108,
+    "not identifiable|contradicted": 41,
+    "supported|contradicted": 3,
+    "supported|inconclusive": 1,
+    "inconclusive|supported": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 744,
+    "not identifiable|inconclusive": 129,
+    "inconclusive|supported": 70,
+    "not identifiable|supported": 24,
+    "supported|inconclusive": 29,
+    "inconclusive|contradicted": 2,
+    "supported|supported": 1,
+    "not identifiable|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|supported": 108,
+    "inconclusive|inconclusive": 692,
+    "not identifiable|inconclusive": 131,
+    "supported|inconclusive": 27,
+    "not identifiable|supported": 35,
+    "supported|supported": 6,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 344,
+    "inconclusive|inconclusive": 153,
+    "inconclusive|contradicted": 199,
+    "not identifiable|contradicted": 297,
+    "supported|inconclusive": 3,
+    "supported|contradicted": 4
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 523,
+    "inconclusive|inconclusive": 294,
+    "not identifiable|contradicted": 112,
+    "inconclusive|contradicted": 65,
+    "supported|inconclusive": 6
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 556,
+    "inconclusive|inconclusive": 356,
+    "inconclusive|supported": 20,
+    "not identifiable|contradicted": 5,
+    "not identifiable|supported": 46,
+    "inconclusive|contradicted": 8,
+    "supported|inconclusive": 9
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 324,
+    "not identifiable|inconclusive": 514,
+    "not identifiable|supported": 96,
+    "inconclusive|supported": 49,
+    "supported|inconclusive": 16,
+    "inconclusive|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 765,
+    "supported|inconclusive": 1,
+    "inconclusive|inconclusive": 97,
+    "not identifiable|not identifiable": 2,
+    "not identifiable|contradicted": 113,
+    "inconclusive|contradicted": 17,
+    "not identifiable|supported": 5
+   },
+   "wrong_q1": 5
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 850,
+    "not identifiable|contradicted": 45,
+    "inconclusive|inconclusive": 87,
+    "inconclusive|not identifiable": 1,
+    "inconclusive|contradicted": 7,
+    "not identifiable|supported": 7,
+    "supported|inconclusive": 1,
+    "not identifiable|not identifiable": 2
+   },
+   "wrong_q1": 7
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 820,
+    "inconclusive|inconclusive": 113,
+    "not identifiable|contradicted": 13,
+    "not identifiable|supported": 41,
+    "inconclusive|supported": 6,
+    "not identifiable|not identifiable": 2,
+    "supported|inconclusive": 5
+   },
+   "wrong_q1": 3
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 91,
+    "not identifiable|inconclusive": 819,
+    "not identifiable|supported": 70,
+    "supported|supported": 1,
+    "not identifiable|contradicted": 10,
+    "inconclusive|supported": 7,
+    "supported|not identifiable": 1,
+    "supported|inconclusive": 1
+   },
+   "wrong_q1": 5
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 998,
+    "inconclusive|not identifiable": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 999,
+    "inconclusive|not identifiable": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 997,
+    "inconclusive|not identifiable": 3
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    5,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 996,
+    "inconclusive|not identifiable": 4
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 998,
+    "supported|contradicted": 1,
+    "not identifiable|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 843,
+    "inconclusive|inconclusive": 149,
+    "not identifiable|contradicted": 4,
+    "supported|contradicted": 2,
+    "not identifiable|inconclusive": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 807,
+    "inconclusive|supported": 153,
+    "supported|inconclusive": 32,
+    "inconclusive|contradicted": 3,
+    "supported|supported": 3,
+    "not identifiable|inconclusive": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 575,
+    "inconclusive|supported": 359,
+    "supported|supported": 23,
+    "supported|inconclusive": 42,
+    "not identifiable|supported": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|contradicted": 160,
+    "inconclusive|contradicted": 701,
+    "inconclusive|inconclusive": 89,
+    "not identifiable|inconclusive": 50
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 337,
+    "not identifiable|inconclusive": 166,
+    "inconclusive|inconclusive": 429,
+    "not identifiable|contradicted": 64,
+    "supported|contradicted": 2,
+    "supported|inconclusive": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 665,
+    "not identifiable|inconclusive": 204,
+    "inconclusive|supported": 85,
+    "supported|inconclusive": 20,
+    "not identifiable|supported": 22,
+    "inconclusive|contradicted": 1,
+    "supported|supported": 3
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 556,
+    "not identifiable|inconclusive": 131,
+    "inconclusive|supported": 202,
+    "not identifiable|supported": 73,
+    "supported|inconclusive": 30,
+    "supported|supported": 8
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|contradicted": 139,
+    "not identifiable|inconclusive": 488,
+    "inconclusive|inconclusive": 261,
+    "inconclusive|contradicted": 111,
+    "inconclusive|not identifiable": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 559,
+    "inconclusive|inconclusive": 308,
+    "not identifiable|contradicted": 76,
+    "inconclusive|contradicted": 54,
+    "not identifiable|supported": 2,
+    "inconclusive|not identifiable": 1
+   },
+   "wrong_q1": 2
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 320,
+    "not identifiable|inconclusive": 609,
+    "not identifiable|supported": 39,
+    "inconclusive|supported": 18,
+    "inconclusive|contradicted": 3,
+    "supported|inconclusive": 7,
+    "not identifiable|contradicted": 3,
+    "supported|supported": 1
+   },
+   "wrong_q1": 3
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 503,
+    "inconclusive|inconclusive": 297,
+    "not identifiable|supported": 123,
+    "supported|inconclusive": 11,
+    "inconclusive|supported": 60,
+    "not identifiable|contradicted": 2,
+    "supported|supported": 4
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 990,
+    "inconclusive|not identifiable": 9,
+    "supported|not identifiable": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 988,
+    "inconclusive|not identifiable": 11,
+    "not identifiable|supported": 1
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 978,
+    "inconclusive|not identifiable": 15,
+    "supported|not identifiable": 3,
+    "not identifiable|inconclusive": 3,
+    "inconclusive|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    10,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 986,
+    "inconclusive|not identifiable": 14
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    0,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    0,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 996,
+    "inconclusive|inconclusive": 4
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    0,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 672,
+    "inconclusive|supported": 290,
+    "supported|inconclusive": 27,
+    "supported|supported": 11
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    0,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "supported|inconclusive": 49,
+    "inconclusive|supported": 623,
+    "supported|supported": 117,
+    "inconclusive|inconclusive": 211
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    1,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 932,
+    "not identifiable|contradicted": 53,
+    "supported|contradicted": 1,
+    "inconclusive|inconclusive": 13,
+    "not identifiable|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    1,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|contradicted": 689,
+    "not identifiable|contradicted": 36,
+    "inconclusive|inconclusive": 256,
+    "not identifiable|inconclusive": 17,
+    "supported|inconclusive": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    1,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 779,
+    "not identifiable|inconclusive": 27,
+    "inconclusive|supported": 165,
+    "supported|inconclusive": 16,
+    "supported|supported": 4,
+    "not identifiable|supported": 7,
+    "inconclusive|contradicted": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    1,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|supported": 448,
+    "inconclusive|inconclusive": 421,
+    "supported|inconclusive": 41,
+    "not identifiable|supported": 28,
+    "not identifiable|inconclusive": 17,
+    "supported|supported": 45
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    2,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 180,
+    "inconclusive|inconclusive": 322,
+    "inconclusive|contradicted": 360,
+    "not identifiable|contradicted": 138
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    2,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 493,
+    "not identifiable|inconclusive": 295,
+    "inconclusive|contradicted": 150,
+    "not identifiable|contradicted": 59,
+    "inconclusive|supported": 1,
+    "supported|contradicted": 2
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    2,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 305,
+    "inconclusive|inconclusive": 582,
+    "inconclusive|supported": 64,
+    "supported|supported": 1,
+    "supported|inconclusive": 15,
+    "not identifiable|supported": 27,
+    "inconclusive|contradicted": 1,
+    "not identifiable|contradicted": 5
+   },
+   "wrong_q1": 5
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    2,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "inconclusive|inconclusive": 459,
+    "not identifiable|inconclusive": 248,
+    "inconclusive|supported": 183,
+    "not identifiable|supported": 73,
+    "supported|inconclusive": 21,
+    "supported|supported": 16
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    3,
+    0.0,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 928,
+    "not identifiable|inconclusive": 7,
+    "inconclusive|not identifiable": 63,
+    "supported|not identifiable": 1,
+    "not identifiable|supported": 1
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    3,
+    0.3,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 901,
+    "inconclusive|not identifiable": 90,
+    "not identifiable|inconclusive": 8,
+    "inconclusive|inconclusive": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    3,
+    0.9,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 913,
+    "inconclusive|not identifiable": 70,
+    "not identifiable|inconclusive": 12,
+    "not identifiable|supported": 1,
+    "inconclusive|inconclusive": 2,
+    "not identifiable|contradicted": 1,
+    "supported|not identifiable": 1
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "very precise",
+    20,
+    3,
+    1.2,
+    0.0
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 930,
+    "inconclusive|not identifiable": 56,
+    "not identifiable|inconclusive": 12,
+    "supported|not identifiable": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    0,
+    0.0,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 55,
+    "not identifiable|inconclusive": 666,
+    "not identifiable|contradicted": 279
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    0,
+    0.3,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|contradicted": 97,
+    "not identifiable|inconclusive": 844,
+    "not identifiable|not identifiable": 58,
+    "not identifiable|supported": 1
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    0,
+    0.9,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 879,
+    "not identifiable|not identifiable": 57,
+    "not identifiable|supported": 60,
+    "not identifiable|contradicted": 4
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    0,
+    1.2,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 825,
+    "not identifiable|supported": 133,
+    "not identifiable|not identifiable": 39,
+    "not identifiable|contradicted": 3
+   },
+   "wrong_q1": 2
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    1,
+    0.0,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 492,
+    "not identifiable|not identifiable": 481,
+    "not identifiable|contradicted": 23,
+    "not identifiable|supported": 4
+   },
+   "wrong_q1": 4
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    1,
+    0.3,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 476,
+    "not identifiable|inconclusive": 504,
+    "not identifiable|contradicted": 17,
+    "not identifiable|supported": 3
+   },
+   "wrong_q1": 4
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    1,
+    0.9,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 487,
+    "not identifiable|inconclusive": 495,
+    "not identifiable|contradicted": 7,
+    "not identifiable|supported": 11
+   },
+   "wrong_q1": 4
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    1,
+    1.2,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 463,
+    "not identifiable|inconclusive": 512,
+    "not identifiable|supported": 19,
+    "not identifiable|contradicted": 6
+   },
+   "wrong_q1": 4
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    2,
+    0.0,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 972,
+    "not identifiable|inconclusive": 27,
+    "not identifiable|contradicted": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    2,
+    0.3,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 961,
+    "not identifiable|inconclusive": 38,
+    "not identifiable|supported": 1
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    2,
+    0.9,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 963,
+    "not identifiable|inconclusive": 35,
+    "not identifiable|supported": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    2,
+    1.2,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 951,
+    "not identifiable|inconclusive": 48,
+    "not identifiable|supported": 1
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    3,
+    0.0,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    3,
+    0.3,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    3,
+    0.9,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    5,
+    3,
+    1.2,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    0,
+    0.0,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|contradicted": 656,
+    "not identifiable|inconclusive": 344
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    0,
+    0.3,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 755,
+    "not identifiable|contradicted": 245
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    0,
+    0.9,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 890,
+    "not identifiable|supported": 108,
+    "not identifiable|contradicted": 2
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    0,
+    1.2,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 758,
+    "not identifiable|supported": 239,
+    "not identifiable|contradicted": 3
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    1,
+    0.0,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 73,
+    "not identifiable|inconclusive": 870,
+    "not identifiable|contradicted": 47,
+    "not identifiable|supported": 10
+   },
+   "wrong_q1": 10
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    1,
+    0.3,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 892,
+    "not identifiable|contradicted": 39,
+    "not identifiable|supported": 11,
+    "not identifiable|not identifiable": 58
+   },
+   "wrong_q1": 12
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    1,
+    0.9,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 893,
+    "not identifiable|not identifiable": 67,
+    "not identifiable|supported": 27,
+    "not identifiable|contradicted": 13
+   },
+   "wrong_q1": 6
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    1,
+    1.2,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|inconclusive": 872,
+    "not identifiable|not identifiable": 64,
+    "not identifiable|supported": 60,
+    "not identifiable|contradicted": 4
+   },
+   "wrong_q1": 2
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    2,
+    0.0,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 819,
+    "not identifiable|inconclusive": 171,
+    "not identifiable|contradicted": 8,
+    "not identifiable|supported": 2
+   },
+   "wrong_q1": 2
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    2,
+    0.3,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 797,
+    "not identifiable|inconclusive": 191,
+    "not identifiable|contradicted": 9,
+    "not identifiable|supported": 3
+   },
+   "wrong_q1": 3
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    2,
+    0.9,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 800,
+    "not identifiable|supported": 6,
+    "not identifiable|inconclusive": 192,
+    "not identifiable|contradicted": 2
+   },
+   "wrong_q1": 3
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    2,
+    1.2,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 828,
+    "not identifiable|inconclusive": 169,
+    "not identifiable|contradicted": 1,
+    "not identifiable|supported": 2
+   },
+   "wrong_q1": 1
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    3,
+    0.0,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    3,
+    0.3,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    3,
+    0.9,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  },
+  {
+   "cell": [
+    "today",
+    10,
+    3,
+    1.2,
+    0.5
+   ],
+   "counts": {
+    "not identifiable|not identifiable": 1000
+   },
+   "wrong_q1": 0
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+Q1-12                    record     n= 20000 z: mean=-0.082 sd=1.042 skew=+0.031 P(lo>t)=0.0191 P(hi<t)=0.0268
+                                      D=19 n=  1300 P(lo>t)=0.0177 P(hi<t)=0.0285 z mean=-0.028 sd=1.049
+                                      D=20 n= 18519 P(lo>t)=0.0191 P(hi<t)=0.0267 z mean=-0.085 sd=1.041
+Q1-12                    designated n= 20000 z: mean=+0.033 sd=1.046 skew=+0.054 P(lo>t)=0.0268 P(hi<t)=0.0200
+                                      D=18 n=  1262 P(lo>t)=0.0396 P(hi<t)=0.0206 z mean=+0.094 sd=1.075
+                                      D=19 n=  4253 P(lo>t)=0.0256 P(hi<t)=0.0209 z mean=+0.042 sd=1.049
+                                      D=20 n= 14115 P(lo>t)=0.0261 P(hi<t)=0.0199 z mean=+0.023 sd=1.042
+Q1-15                    record     n= 21221 z: mean=-0.074 sd=2.122 skew=+1.727 P(lo>t)=0.0222 P(hi<t)=0.0279
+                                      D= 3 n=  8786 P(lo>t)=0.0206 P(hi<t)=0.0254 z mean=-0.056 sd=2.795
+                                      D= 4 n=  5986 P(lo>t)=0.0224 P(hi<t)=0.0321 z mean=-0.086 sd=1.605
+                                      D= 5 n=  3501 P(lo>t)=0.0237 P(hi<t)=0.0277 z mean=-0.100 sd=1.404
+                                      D= 6 n=  1814 P(lo>t)=0.0287 P(hi<t)=0.0292 z mean=-0.082 sd=1.300
+                                      D= 7 n=   795 P(lo>t)=0.0189 P(hi<t)=0.0226 z mean=-0.055 sd=1.183
+Q1-15                    designated n= 25643 z: mean=-0.048 sd=1.989 skew=-0.795 P(lo>t)=0.0258 P(hi<t)=0.0274
+                                      D= 3 n=  9750 P(lo>t)=0.0264 P(hi<t)=0.0245 z mean=-0.032 sd=2.580
+                                      D= 4 n=  6988 P(lo>t)=0.0259 P(hi<t)=0.0290 z mean=-0.026 sd=1.708
+                                      D= 5 n=  4572 P(lo>t)=0.0249 P(hi<t)=0.0313 z mean=-0.084 sd=1.426
+                                      D= 6 n=  2582 P(lo>t)=0.0252 P(hi<t)=0.0287 z mean=-0.103 sd=1.297
+                                      D= 7 n=  1193 P(lo>t)=0.0243 P(hi<t)=0.0285 z mean=-0.091 sd=1.208
+Q1-18                    record     n= 20000 z: mean=-0.086 sd=1.078 skew=+0.016 P(lo>t)=0.0233 P(hi<t)=0.0306
+                                      D=19 n=  1621 P(lo>t)=0.0222 P(hi<t)=0.0370 z mean=-0.129 sd=1.069
+                                      D=20 n= 17922 P(lo>t)=0.0233 P(hi<t)=0.0300 z mean=-0.083 sd=1.078
+Q1-18                    designated n= 20000 z: mean=+0.013 sd=1.083 skew=+0.021 P(lo>t)=0.0288 P(hi<t)=0.0261
+                                      D=17 n=   582 P(lo>t)=0.0223 P(hi<t)=0.0344 z mean=-0.125 sd=1.091
+                                      D=18 n=  1479 P(lo>t)=0.0291 P(hi<t)=0.0223 z mean=+0.036 sd=1.076
+                                      D=19 n=  3910 P(lo>t)=0.0353 P(hi<t)=0.0230 z mean=+0.064 sd=1.088
+                                      D=20 n= 13762 P(lo>t)=0.0267 P(hi<t)=0.0271 z mean=-0.000 sd=1.078
+IS+turnover precise 10   record     n= 20000 z: mean=+0.002 sd=1.117 skew=+0.090 P(lo>t)=0.0241 P(hi<t)=0.0231
+                                      D=10 n= 19993 P(lo>t)=0.0241 P(hi<t)=0.0231 z mean=+0.002 sd=1.117
+IS+turnover precise 10   designated n= 20000 z: mean=+0.003 sd=1.116 skew=+0.086 P(lo>t)=0.0239 P(hi<t)=0.0228
+                                      D=10 n= 19926 P(lo>t)=0.0240 P(hi<t)=0.0229 z mean=+0.002 sd=1.116
+IS+turnover precise 20   record     n= 20000 z: mean=-0.021 sd=1.123 skew=+0.041 P(lo>t)=0.0335 P(hi<t)=0.0321
+                                      D=20 n= 19985 P(lo>t)=0.0335 P(hi<t)=0.0321 z mean=-0.021 sd=1.123
+IS+turnover precise 20   designated n= 20000 z: mean=-0.020 sd=1.123 skew=+0.052 P(lo>t)=0.0331 P(hi<t)=0.0314
+                                      D=20 n= 19843 P(lo>t)=0.0331 P(hi<t)=0.0314 z mean=-0.021 sd=1.123

@@ -1,0 +1,62 @@
+A and B: calibration on 20 populations of 20000 (seeds 1-20), checked on seeds 21-40
+process | rows | grid lambda | mean beta there (SE) | recalibrated lambda | mean beta, seeds 1-20 | mean beta, seeds 21-40 (SE)
+main | H1-1, H1-2, H1-3, H1-7, H1-8, H1-9, H1-10, H1-11, H1-16, H1-25, H1-27, H1-28, H1-29, H1-31, H1-32 | 0.7030 | 0.5039 (0.0009) | 0.6991 | 0.5000 | 0.5001 (0.0013)
+variant=industry shocks | H1-4, H1-5, H1-14, H1-15 | 0.6602 | 0.5048 (0.0009) | 0.6557 | 0.5000 | 0.4985 (0.0015)
+idio=0.15 | H1-6, H1-26 | 0.6995 | 0.4967 (0.0016) | 0.7028 | 0.5000 | 0.5044 (0.0021)
+idio=0.15, variant=industry shocks | H1-13, H1-30 | 0.6681 | 0.5116 (0.0018) | 0.6571 | 0.5000 | 0.4991 (0.0024)
+rho_zk=0.5 | H1-17, H1-18 | 0.7088 | 0.4957 (0.0008) | 0.7132 | 0.5000 | 0.5000 (0.0011)
+rho_zk=0.8 | H1-19, H1-20 | 0.6900 | 0.4957 (0.0008) | 0.6945 | 0.5000 | 0.5001 (0.0012)
+rho_zk_year=0.5 | H1-21, H1-22 | 0.5481 | 0.5003 (0.0010) | 0.5479 | 0.5000 | 0.4998 (0.0014)
+rho_zk_year=0.8 | H1-23, H1-24 | 0.3512 | 0.5010 (0.0011) | 0.3505 | 0.5000 | 0.5000 (0.0013)
+idio=0.2, variant=industry shocks | HO7-1, H1-R3 | 0.6712 | 0.5137 (0.0023) | 0.6582 | 0.5000 | 0.4993 (0.0029)
+idio=0.15, rho_zk_year=0.4, variant=heterogeneous | HO7-2 | 0.5372 | 0.4910 (0.0022) | 0.5447 | 0.5000 | 0.5049 (0.0021)
+rho_zk_year=0.6 | HO7-3 | 0.4992 | 0.5003 (0.0010) | 0.4990 | 0.5000 | 0.5000 (0.0014)
+idio=0.2 | H1-R1, H1-R2 | 0.6995 | 0.4948 (0.0021) | 0.7048 | 0.5000 | 0.5058 (0.0025)
+idio=0.1, rho_zk=0.8, rho_zk_year=0.85 | HO-1 | 0.2398 | 0.4932 (0.0018) | 0.2449 | 0.5000 | 0.5000 (0.0021)
+idio=0.15, rho_zk_year=0.6, variant=industry shocks | HO-2 | 0.4736 | 0.5020 (0.0023) | 0.4719 | 0.5000 | 0.5089 (0.0021)
+idio=0.3 | HO-3 | 0.7016 | 0.4919 (0.0030) | 0.7096 | 0.5000 | 0.5087 (0.0034)
+Range of the estimated mean beta at the grid's lambda: 0.4910 to 0.5137
+
+C: 'supported' at the recalibrated lambda (estimated true beta = 0.5), the same rows, new seeds
+row | lambda | replications | tested rates | verdict under the grid's rule
+H1-1 | 0.6991 | 80000 | false supported, all runs 435 / 80000 = 0.544% (pass if ≤ 2138) pass; false supported, identifiable runs 435 / 26123 = 1.665% (pass if ≤ 732) pass | pass
+H1-2 | 0.6991 | 30000 | false supported, all runs 226 / 30000 = 0.753% (pass if ≤ 835) pass; false supported, identifiable runs 226 / 29958 = 0.754% (pass if ≤ 834) pass | pass
+H1-3 | 0.6991 | 25000 | false supported, all runs 267 / 25000 = 1.068% (pass if ≤ 703) pass; false supported, identifiable runs 267 / 25000 = 1.068% (pass if ≤ 703) pass | pass
+H1-4 | 0.6557 | 30000 | false supported, all runs 270 / 30000 = 0.900% (pass if ≤ 835) pass; false supported, identifiable runs 270 / 29684 = 0.910% (pass if ≤ 827) pass | pass
+H1-5 | 0.6557 | 30000 | false supported, all runs 452 / 30000 = 1.507% (pass if ≤ 835) pass; false supported, identifiable runs 452 / 29994 = 1.507% (pass if ≤ 835) pass | pass
+H1-6 | 0.7028 | 25000 | false supported, all runs 346 / 25000 = 1.384% (pass if ≤ 703) pass; false supported, identifiable runs 346 / 25000 = 1.384% (pass if ≤ 703) pass | pass
+H1-7 | 0.6991 | 25000 | false supported, all runs 186 / 25000 = 0.744% (pass if ≤ 703) pass; false supported, identifiable runs 186 / 25000 = 0.744% (pass if ≤ 703) pass | pass
+H1-8 | 0.6991 | 25000 | false supported, all runs 112 / 25000 = 0.448% (pass if ≤ 703) pass; false supported, identifiable runs 112 / 25000 = 0.448% (pass if ≤ 703) pass | pass
+H1-9 | 0.6991 | 25000 | false supported, all runs 280 / 25000 = 1.120% (pass if ≤ 703) pass; false supported, identifiable runs 280 / 25000 = 1.120% (pass if ≤ 703) pass | pass
+H1-10 | 0.6991 | 70000 | false supported, all runs 334 / 70000 = 0.477% (pass if ≤ 1879) pass; false supported, identifiable runs 334 / 25422 = 1.314% (pass if ≤ 714) pass | pass
+H1-11 | 0.6991 | 40000 | false supported, all runs 407 / 40000 = 1.018% (pass if ≤ 1098) pass; false supported, identifiable runs 407 / 27141 = 1.500% (pass if ≤ 759) pass | pass
+H1-13 | 0.6571 | 30000 | false supported, all runs 486 / 30000 = 1.620% (pass if ≤ 835) pass; false supported, identifiable runs 486 / 29988 = 1.621% (pass if ≤ 835) pass | pass
+H1-14 | 0.6557 | 30000 | false supported, all runs 464 / 30000 = 1.547% (pass if ≤ 835) pass; false supported, identifiable runs 464 / 26636 = 1.742% (pass if ≤ 746) pass | pass
+H1-15 | 0.6557 | 30000 | false supported, all runs 308 / 30000 = 1.027% (pass if ≤ 835) pass; false supported, identifiable runs 308 / 29993 = 1.027% (pass if ≤ 835) pass | pass
+H1-16 | 0.6991 | 40000 | false supported, all runs 389 / 40000 = 0.972% (pass if ≤ 1098) pass; false supported, identifiable runs 389 / 26843 = 1.449% (pass if ≤ 751) pass | pass
+H1-17 | 0.7132 | 25000 | false supported, all runs 287 / 25000 = 1.148% (pass if ≤ 703) pass; false supported, identifiable runs 287 / 25000 = 1.148% (pass if ≤ 703) pass | pass
+H1-18 | 0.7132 | 25000 | false supported, all runs 295 / 25000 = 1.180% (pass if ≤ 703) pass; false supported, identifiable runs 295 / 25000 = 1.180% (pass if ≤ 703) pass | pass
+H1-19 | 0.6945 | 25000 | false supported, all runs 267 / 25000 = 1.068% (pass if ≤ 703) pass; false supported, identifiable runs 267 / 25000 = 1.068% (pass if ≤ 703) pass | pass
+H1-20 | 0.6945 | 25000 | false supported, all runs 276 / 25000 = 1.104% (pass if ≤ 703) pass; false supported, identifiable runs 276 / 25000 = 1.104% (pass if ≤ 703) pass | pass
+H1-21 | 0.5479 | 25000 | false supported, all runs 313 / 25000 = 1.252% (pass if ≤ 703) pass; false supported, identifiable runs 313 / 25000 = 1.252% (pass if ≤ 703) pass | pass
+H1-22 | 0.5479 | 25000 | false supported, all runs 284 / 25000 = 1.136% (pass if ≤ 703) pass; false supported, identifiable runs 284 / 25000 = 1.136% (pass if ≤ 703) pass | pass
+H1-23 | 0.3505 | 25000 | false supported, all runs 121 / 25000 = 0.484% (pass if ≤ 703) pass; false supported, identifiable runs 121 / 25000 = 0.484% (pass if ≤ 703) pass | pass
+H1-24 | 0.3505 | 25000 | false supported, all runs 119 / 25000 = 0.476% (pass if ≤ 703) pass; false supported, identifiable runs 119 / 25000 = 0.476% (pass if ≤ 703) pass | pass
+HO7-1 (reported, not tested) | 0.6582 | 30000 | false supported, all runs 1177 / 30000 = 3.923% (pass if ≤ 835) FAIL; false supported, identifiable runs 1177 / 26319 = 4.472% (pass if ≤ 738) FAIL | FAIL
+HO7-2 | 0.5447 | 35000 | false supported, all runs 516 / 35000 = 1.474% (pass if ≤ 967) pass; false supported, identifiable runs 516 / 28275 = 1.825% (pass if ≤ 789) pass | pass
+HO7-3 | 0.4990 | 100000 | false supported, all runs 18 / 100000 = 0.018% (pass if ≤ 2654) pass; false supported, identifiable runs 18 / 785 = 2.293% (pass if ≤ 34) pass (tested at reduced power: power against 3% is 1%) | pass
+H1-25 | 0.6991 | 30000 | false supported, all runs 386 / 30000 = 1.287% (pass if ≤ 835) pass; false supported, identifiable runs 386 / 27853 = 1.386% (pass if ≤ 778) pass | pass
+H1-26 | 0.7028 | 25000 | false supported, all runs 321 / 25000 = 1.284% (pass if ≤ 703) pass; false supported, identifiable runs 321 / 25000 = 1.284% (pass if ≤ 703) pass | pass
+H1-27 | 0.6991 | 25000 | false supported, all runs 281 / 25000 = 1.124% (pass if ≤ 703) pass; false supported, identifiable runs 281 / 25000 = 1.124% (pass if ≤ 703) pass | pass
+H1-28 | 0.6991 | 25000 | false supported, all runs 276 / 25000 = 1.104% (pass if ≤ 703) pass; false supported, identifiable runs 276 / 25000 = 1.104% (pass if ≤ 703) pass | pass
+H1-29 | 0.6991 | 25000 | false supported, all runs 223 / 25000 = 0.892% (pass if ≤ 703) pass; false supported, identifiable runs 223 / 25000 = 0.892% (pass if ≤ 703) pass | pass
+H1-30 | 0.6571 | 30000 | false supported, all runs 446 / 30000 = 1.487% (pass if ≤ 835) pass; false supported, identifiable runs 446 / 29985 = 1.487% (pass if ≤ 835) pass | pass
+H1-31 | 0.6991 | 35000 | false supported, all runs 462 / 35000 = 1.320% (pass if ≤ 967) pass; false supported, identifiable runs 462 / 25880 = 1.785% (pass if ≤ 726) pass | pass
+H1-32 | 0.6991 | 40000 | false supported, all runs 407 / 40000 = 1.018% (pass if ≤ 1098) pass; false supported, identifiable runs 407 / 26827 = 1.517% (pass if ≤ 751) pass | pass
+H1-R1 (reported, not tested) | 0.7048 | 25000 | false supported, all runs 553 / 25000 = 2.212% (pass if ≤ 703) pass; false supported, identifiable runs 553 / 25000 = 2.212% (pass if ≤ 703) pass | pass
+H1-R2 (reported, not tested) | 0.7048 | 25000 | false supported, all runs 837 / 25000 = 3.348% (pass if ≤ 703) FAIL; false supported, identifiable runs 837 / 25000 = 3.348% (pass if ≤ 703) FAIL | FAIL
+H1-R3 (reported, not tested) | 0.6582 | 30000 | false supported, all runs 2000 / 30000 = 6.667% (pass if ≤ 835) FAIL; false supported, identifiable runs 2000 / 29612 = 6.754% (pass if ≤ 825) FAIL | FAIL
+HO-1 | 0.2449 | 25000 | false supported, all runs 37 / 25000 = 0.148% (pass if ≤ 703) pass; false supported, identifiable runs 37 / 25000 = 0.148% (pass if ≤ 703) pass | pass
+HO-2 | 0.4719 | 30000 | false supported, all runs 316 / 30000 = 1.053% (pass if ≤ 835) pass; false supported, identifiable runs 316 / 29995 = 1.054% (pass if ≤ 835) pass | pass
+HO-3 | 0.7096 | 30000 | false supported, all runs 341 / 30000 = 1.137% (pass if ≤ 835) pass; false supported, identifiable runs 341 / 29998 = 1.137% (pass if ≤ 835) pass | pass
+Highest tested rate at full size: 1.825% (HO7-2); tested rows above a limit: none
